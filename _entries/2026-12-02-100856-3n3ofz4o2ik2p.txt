@@ -1,0 +1,10 @@
+---
+date: 2026-12-02 10:08:56 +0100
+log: sunrise-on-the-reaping
+chapter:
+source_url: https://bsky.app/profile/booksbyspec.bsky.social/post/3n3ofz4o2ik2p
+images:
+  - src: "/assets/images/entries/3n3ofz4o2ik2p-1.webp"
+    alt: ""
+---
+My thoughts as I read through sunrise on the reaping by Suzanne Collins
