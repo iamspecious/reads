@@ -121,8 +121,34 @@ def recent_openers(handle, now):
         first_line = (record.get("text") or "").strip().splitlines()[0] if record.get("text") else ""
         m = OPENER_RE.match(first_line)
         if m:
-            found.append((m.group("title").strip(), m.group("author").strip(), post))
+            found.append((tidy_title(m.group("title").strip()), m.group("author").strip(), post))
     return found
+
+
+# Little words that stay lowercase in a title, unless they come first or last.
+SMALL_WORDS = {"a", "an", "the", "and", "but", "or", "nor", "for", "so", "yet",
+               "of", "on", "in", "at", "to", "by", "up", "as", "with", "from", "into"}
+
+
+def tidy_title(title):
+    """Give an all-lowercase title capital letters: "sunrise on the reaping" -> "Sunrise on the Reaping".
+
+    Only a title typed ENTIRELY in lowercase is changed. If any capital
+    letter is in it, Spec typed it on purpose ("A Court of Silver Flames",
+    "iZombie"), so it's kept exactly as written.
+    Tripped me up: the Sunrise on the Reaping opener was typed in lowercase,
+    and the log and its title on the site came out in lowercase too.
+    """
+    if title != title.lower():
+        return title
+    words = title.split()
+    out = []
+    for i, w in enumerate(words):
+        if 0 < i < len(words) - 1 and w in SMALL_WORDS:
+            out.append(w)
+        else:
+            out.append(w[:1].upper() + w[1:])
+    return " ".join(out)
 
 
 def write_log(path, title, creator, started, thread):

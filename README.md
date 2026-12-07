@@ -148,7 +148,7 @@ The page stores no keys or passwords. (A version that saved straight from the pa
 
 If a log has a `bluesky_thread:` line (a link to the **first post** of the thread) and is `status: reading`, new posts in that thread are copied to the site automatically.
 
-- **Starting a new book (automatic):** open its thread with a first post that starts **"My thoughts as I go through *[title]* by *[author]*"** ("read through" works too). The next sync spots it and starts the book's log by itself (status reading, started that day, linked to the thread), then pulls the thread in.
+- **Starting a new book (automatic):** open its thread with a first post that starts **"My thoughts as I go through *[title]* by *[author]*"** ("read through" works too). A title typed all in lowercase gets capital letters automatically ("sunrise on the reaping" becomes "Sunrise on the Reaping"). The next sync spots it and starts the book's log by itself (status reading, started that day, linked to the thread), then pulls the thread in.
   - Only the first post needs that phrase. Replies like "Chapter 1: …" sync because they're in the thread.
   - If the author is close to one already on the site, the site's spelling is used ("Sarah J Mass" becomes Sarah J. Maas).
   - A new thread never finishes the previous book. You still do that yourself, with your rating.

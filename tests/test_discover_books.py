@@ -67,6 +67,14 @@ class DiscoverTests(unittest.TestCase):
             self.assertEqual(m.group("author"), "Sarah J Maas")
         self.assertIsNone(db.OPENER_RE.match("My thoughts as I finished A Court of Silver Flames by Sarah J Maas"))
 
+    def test_lowercase_title_gets_capitals(self):
+        # The real Sunrise on the Reaping opener was typed all in lowercase.
+        self.assertEqual(db.tidy_title("sunrise on the reaping"), "Sunrise on the Reaping")
+        self.assertEqual(db.tidy_title("the hunger games"), "The Hunger Games")
+        self.assertEqual(db.tidy_title("a court of mist and fury"), "A Court of Mist and Fury")
+        self.assertEqual(db.tidy_title("iZombie"), "iZombie")                    # has a capital: kept
+        self.assertEqual(db.tidy_title("A Court of Silver Flames"), "A Court of Silver Flames")
+
     def test_ignores_everything_else(self):
         self.feed = [
             item("oldroot", "My thoughts as I go through A Court of Silver Flames by Sarah J Mass"),  # already linked

@@ -1,5 +1,5 @@
 ---
-title: "sunrise on the reaping"
+title: "Sunrise on the Reaping"
 creator: "Suzanne Collins"
 type: book
 status: reading
