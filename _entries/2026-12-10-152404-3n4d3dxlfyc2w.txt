@@ -1,0 +1,11 @@
+---
+date: 2026-12-10 15:24:04 +0100
+log: sunrise-on-the-reaping
+chapter: 8
+source_url: https://bsky.app/profile/booksbyspec.bsky.social/post/3n4d3dxlfyc2w
+videos:
+  - src: "/assets/images/entries/3n4d3dxlfyc2w-1.mp4"
+    alt: "Dragon Balls"
+    gif: true
+---
+Chapter 8: Haymitch and Ampert doing their best dragon ball gathering
