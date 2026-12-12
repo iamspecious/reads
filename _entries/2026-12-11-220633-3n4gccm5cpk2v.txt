@@ -1,0 +1,11 @@
+---
+date: 2026-12-11 22:06:33 +0100
+log: sunrise-on-the-reaping
+chapter: 14
+source_url: https://bsky.app/profile/booksbyspec.bsky.social/post/3n4gccm5cpk2v
+videos:
+  - src: "/assets/images/entries/3n4gccm5cpk2v-1.mp4"
+    alt: "You See It Is All Part of the Plan Meme"
+    gif: true
+---
+Chapter 14:
