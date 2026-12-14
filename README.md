@@ -195,6 +195,7 @@ To re-import a whole thread from scratch: delete that log's entries that have a 
 
 ## Ratings, finished books and DNFs
 
+- **Finishing a book from Bluesky (automatic):** post your score in the book's thread written as a number over 5, like "That was a solid 3/5" or "3.5/5". The next sync marks the book finished, with that rating and the date of that post. It has to be "x/5": words alone ("I finished it!") never close a book. Posts after the score won't sync, so put the score in your last post (or post your final thoughts at the same time). If a book closes by mistake, ask Claude to reopen it.
 - **Ratings** are out of 5, decimals allowed (`rating: 2.53`). They show as stars, partly filled for exact values, on the book's page and in the Logs list.
 - **Did not finish:** set `status: dropped`. The site shows it as **Did not finish**, and the Logs list can filter for it.
 - **Books from before the site** (the reading-list back catalogue) can have **no dates at all**. Only something you're currently reading needs a `started:` date. Your note about the book goes under the second `---` in its log file and shows at the top of its page.
