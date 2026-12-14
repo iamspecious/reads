@@ -1,0 +1,11 @@
+---
+date: 2026-12-14 03:11:19 +0100
+log: sunrise-on-the-reaping
+chapter: 19
+source_url: https://bsky.app/profile/booksbyspec.bsky.social/post/3n4lubh6ih22a
+videos:
+  - src: "/assets/images/entries/3n4lubh6ih22a-1.mp4"
+    alt: "David Rose's iconic 'Ewww' reaction from Schitt's Creek"
+    gif: true
+---
+Chapter 19:
