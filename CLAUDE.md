@@ -40,7 +40,9 @@ Spec opens each reading thread with "My thoughts as I go through <title> by <aut
 
 ## Finishing a book or game
 
-Run **Sync Bluesky threads** first if the log has a `bluesky_thread`, because syncing stops once it's finished. Then in `_logs/<slug>.md`: `status: finished`, `finished: YYYY-MM-DD`, and `rating:` out of 5 if Spec gives one (decimals allowed, use their number exactly). Open a PR and ask before merging.
+A book with a `bluesky_thread` finishes **by itself** when one of Spec's posts in the thread has a score written as "x/5" (see `scripts/close_books.py`): status finished, that post's date, rating as written. Spec asked that only "x/5" closes a book, never words alone. To reopen one closed by mistake: `status: reading`, remove `finished:` and `rating:`.
+
+To finish one by hand, run **Sync Bluesky threads** first if the log has a `bluesky_thread`, because syncing stops once it's finished. Then in `_logs/<slug>.md`: `status: finished`, `finished: YYYY-MM-DD`, and `rating:` out of 5 if Spec gives one (decimals allowed, use their number exactly). Open a PR and ask before merging.
 
 ## Adding books from Spec's reading list
 

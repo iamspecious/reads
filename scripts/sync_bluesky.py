@@ -17,6 +17,11 @@ NEW BOOKS START BY THEMSELVES
  through <title> by <author>" and starts that book's log (see
  discover_books.py). Replies in the thread then sync as normal.
 
+BOOKS FINISH BY THEMSELVES (only with a score)
+ After each thread syncs, if one of Spec's posts in it has a score written
+ as "x/5" (like "That was a solid 3/5"), the book is marked finished with
+ that rating and that post's date. See close_books.py.
+
 WHY ONLY "reading" LOGS
  Once you mark a book finished (or dropped), there's nothing more to fetch,
  so it stops asking Bluesky about it. That keeps each run quick and polite
@@ -38,6 +43,7 @@ import re
 import sys
 from pathlib import Path
 
+import close_books
 import discover_books
 import import_bluesky
 
@@ -94,9 +100,16 @@ def main(argv=None):
             if err.code not in (0, None):
                 print(f"Could not sync {slug}: {err.code}")
                 failed.append(slug)
+                continue
         except Exception as err:  # a network error or a surprise in Bluesky's answer
             print(f"Could not sync {slug}: {err!r}")
             failed.append(slug)
+            continue
+        # The whole thread is in now, so check for a score post ("3/5").
+        # Only after a sync that worked, so a half-synced thread never closes.
+        done = close_books.close_if_scored(Path(args.repo), slug, dry_run=args.dry_run)
+        if done:
+            print(done)
 
     if failed:
         print(f"\nThese logs did not sync: {', '.join(failed)}")

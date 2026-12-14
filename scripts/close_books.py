@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""
+close_books.py: finish a book by itself when Spec posts its score.
+
+THE RULE
+ A book being read closes ONLY when one of Spec's own posts in that book's
+ Bluesky thread has a score written as a number over 5:
+     "That was a solid 3/5."      -> finished, rating 3
+     "3.5/5 for this one"         -> finished, rating 3.5
+ Spec asked for exactly this: the "x/5" has to be there, so there's real
+ context that the book is done. Words alone ("I finished it!") never close
+ a book.
+
+WHAT IT CHANGES
+ In _logs/<book>.md: status: finished, finished: the date of that post, and
+ rating: the number exactly as written. Nothing else.
+
+WHAT COUNTS AS A SCORE
+ A number from 0 to 5 (decimals allowed), a slash, then 5. Spaces around
+ the slash are fine ("3 / 5"). These do NOT count:
+     "13/5" or "3/50"   (bigger numbers, not a score out of 5)
+     "3/5/2026"         (a date)
+     "6/5"              (more than 5 out of 5)
+ Tripped me up (nearly): a plain search for "3/5" also matches inside a
+ date like "13/5/2026", so the numbers either side are checked too.
+
+WHICH POST WINS
+ The first post in the thread (oldest) with a score. Once the book is
+ closed the sync stops visiting it, so a later post can't change it.
+
+TO UNDO
+ If a book closes by mistake (say a post compared it to another book's
+ score), set status: reading again and remove the finished/rating lines.
+ The thread starts syncing again on the next run.
+
+HOW IT RUNS
+ Called by sync_bluesky.py after each book's thread is synced, on GitHub.
+"""
+
+import re
+from pathlib import Path
+
+# A score out of 5. (?<![\d./]) and (?![\d/]) stop it matching part of a
+# bigger number or a date.
+SCORE_RE = re.compile(r"(?<![\d./])([0-5](?:\.\d{1,2})?)\s*/\s*5(?![\d/])")
+DATE_RE = re.compile(r"^date:\s*(\d{4}-\d{2}-\d{2})", re.MULTILINE)
+
+
+def find_score(text):
+    """The score in a post as written ("3", "3.5"), or None."""
+    m = SCORE_RE.search(text or "")
+    return m.group(1) if m else None
+
+
+def entries_for(repo, slug):
+    """(date, body) for each Bluesky entry of this log, oldest first."""
+    out = []
+    for path in sorted((repo / "_entries").glob("*.txt")):
+        text = path.read_text(encoding="utf-8")
+        if not text.startswith("---\n"):
+            continue
+        head, _, body = text[4:].partition("\n---\n")
+        if not re.search(rf"^log:\s*{re.escape(slug)}\s*$", head, re.MULTILINE):
+            continue
+        if not re.search(r"^source_url:\s*https://bsky\.app/", head, re.MULTILINE):
+            continue  # only posts from the Bluesky thread count
+        date = DATE_RE.search(head)
+        if date:
+            out.append((date.group(1), body))
+    return out
+
+
+def close_if_scored(repo, slug, dry_run=False):
+    """Finish the book if a post in its thread has a score. Returns a message, or None."""
+    log = repo / "_logs" / f"{slug}.md"
+    text = log.read_text(encoding="utf-8")
+    head, sep, rest = text[4:].partition("\n---\n")
+    if not re.search(r"^status:\s*reading\s*$", head, re.MULTILINE):
+        return None
+    for date, body in entries_for(repo, slug):
+        score = find_score(body)
+        if score is None:
+            continue
+        head = re.sub(r"(?m)^status:.*$", "status: finished", head, count=1)
+        head = re.sub(r"(?m)^(finished|rating):.*\n?", "", head).rstrip("\n")
+        head += f"\nfinished: {date}\nrating: {score}"
+        if not dry_run:
+            log.write_text("---\n" + head + sep + rest, encoding="utf-8")
+        return f"Finished {slug}: rated {score}/5 on {date}"
+    return None
