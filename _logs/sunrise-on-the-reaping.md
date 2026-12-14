@@ -2,9 +2,10 @@
 title: "Sunrise on the Reaping"
 creator: "Suzanne Collins"
 type: book
-status: reading
+status: finished
 started: 2026-12-02
-finished:
+finished: 2026-12-14
+rating: 3
 tags: []
 bluesky_thread: https://bsky.app/profile/booksbyspec.bsky.social/post/3n3ofz4o2ik2p
 ---
