@@ -13,10 +13,12 @@ layout: default
 {% endcomment %}
 {% assign log_entries = site.entries | where: "log", page.slug | sort: "date" %}
 
-<section class="log-head">
+<section class="log-head{% if page.poster %} log-head-poster{% endif %}">
+  {% comment %} A film's poster (downloaded from Letterboxd by scripts/sync_letterboxd.py), beside its title. {% endcomment %}
+  {% if page.poster %}<img class="log-poster" src="{{ page.poster | relative_url }}" alt="Poster for {{ page.title | escape }}" loading="lazy">{% endif %}
   <p class="label">{{ page.type }}</p>
   <h1>{{ page.title }}</h1>
-  <p class="log-creator">{{ page.creator }}</p>
+  <p class="log-creator">{{ page.creator | default: page.year }}</p>
   {% comment %}
     A <dl> is a list of "label: value" pairs. Screen readers announce it that way,
     which is why it's used instead of loose text.
@@ -24,11 +26,12 @@ layout: default
   <dl class="log-facts">
     <div><dt>Status</dt><dd><span class="status status-{{ page.status }}">{% include section.html %}{% include status-label.html status=page.status %}</span></dd></div>
     {% if page.started %}<div><dt>Started</dt><dd><time datetime="{{ page.started | date: '%Y-%m-%d' }}">{{ page.started | date: "%-d %b %Y" }}</time></dd></div>{% endif %}
-    {% if page.finished %}<div><dt>Finished</dt><dd><time datetime="{{ page.finished | date: '%Y-%m-%d' }}">{{ page.finished | date: "%-d %b %Y" }}</time></dd></div>{% endif %}
+    {% if page.finished %}<div><dt>{% if page.type == "film" %}Watched{% else %}Finished{% endif %}</dt><dd><time datetime="{{ page.finished | date: '%Y-%m-%d' }}">{{ page.finished | date: "%-d %b %Y" }}</time></dd></div>{% endif %}
     {% if page.rating %}<div><dt>Rating</dt><dd>{% include rating.html value=page.rating %}</dd></div>{% endif %}
     {% if log_entries.size > 0 %}<div><dt>Entries</dt><dd>{{ log_entries.size }}</dd></div>{% endif %}
   </dl>
   {% if page.bluesky_thread %}<p class="log-thread"><a href="{{ page.bluesky_thread }}" rel="noopener">Thread on Bluesky ↗</a></p>{% endif %}
+  {% if page.letterboxd %}<p class="log-thread"><a href="{{ page.letterboxd }}" rel="noopener">On Letterboxd ↗</a></p>{% endif %}
   {% if page.tags.size > 0 %}
     <p class="log-tags">{% for t in page.tags %}<span class="chip chip-quiet">{{ t }}</span>{% endfor %}</p>
   {% endif %}

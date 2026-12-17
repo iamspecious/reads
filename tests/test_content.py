@@ -26,7 +26,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 RAW_OPEN, RAW_CLOSE = "{" + "% raw %" + "}", "{" + "% endraw %" + "}"
-TYPES = {"book", "game", "show"}
+TYPES = {"book", "game", "show", "film"}
 STATUSES = {"reading", "finished", "dropped"}
 
 
@@ -56,7 +56,11 @@ class ContentTests(unittest.TestCase):
             with self.subTest(log=slug):
                 self.assertRegex(slug, r"^[a-z0-9]+(-[a-z0-9]+)*$", "file name must be lowercase-with-dashes")
                 self.assertTrue(f.get("title"), "needs a title")
-                self.assertTrue(f.get("creator"), "needs a creator")
+                # Films have a year instead (Letterboxd's feed has no director).
+                if f.get("type") == "film":
+                    self.assertTrue(f.get("creator") or f.get("year"), "a film needs a creator or a year")
+                else:
+                    self.assertTrue(f.get("creator"), "needs a creator")
                 self.assertIn(f.get("type"), TYPES)
                 self.assertIn(f.get("status"), STATUSES)
                 # Dates are only required for something you're on right now.
@@ -97,7 +101,10 @@ class ContentTests(unittest.TestCase):
                 ch = f.get("chapter", "")
                 self.assertRegex(ch, r'^$|^\d+$|^".*"$', "chapter must be blank, a number, or quoted text")
                 if f.get("source_url"):
-                    self.assertRegex(f["source_url"], r"^https://bsky\.app/profile/[^/]+/post/[A-Za-z0-9]+$")
+                    # A Bluesky post, or a film's page on Letterboxd.
+                    self.assertRegex(f["source_url"], r"^https://(bsky\.app/profile/[^/]+/post/[A-Za-z0-9]+|letterboxd\.com/[A-Za-z0-9_]+/film/[a-z0-9-]+/(\d+/)?)$")
+                if f.get("rating"):
+                    self.assertRegex(f["rating"], r"^\d(\.\d+)?$", "rating must be a number like 4 or 3.5")
                 text = body.strip()
                 # A post can be just a GIF or picture, with no words. That's fine,
                 # as long as it has something to show.

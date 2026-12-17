@@ -29,7 +29,9 @@
   {% assign entry_link = "#" | append: anchor %}
 {% endif %}
 
-<article class="entry" id="{{ anchor }}">
+<article class="entry{% if include.show_log and parent.poster %} entry-has-poster{% endif %}" id="{{ anchor }}">
+  {% comment %} On a half's Latest page, a film's review shows its poster small, so you can see which film at a glance. {% endcomment %}
+  {% if include.show_log and parent.poster %}<a class="entry-poster" href="{{ parent.url | relative_url }}" aria-hidden="true" tabindex="-1"><img src="{{ parent.poster | relative_url }}" alt="" loading="lazy"></a>{% endif %}
   <header class="entry-meta">
     {% comment %}
       The timestamp IS the share link. Tapping it jumps to this exact reaction
@@ -52,6 +54,14 @@
       <span class="entry-log">{{ e.log }}</span>
     {% endif %}
     {% comment %} "S23" for games played in seasons (progress: season), "Ch 12" for everything else. {% endcomment %}
+    {% comment %}
+      Film reviews (from Letterboxd) also show: the stars given for that
+      watch, the day it was watched (which can be long before the review
+      was posted), and a "Spoilers" label when Letterboxd marked it.
+    {% endcomment %}
+    {% if e.rating %}{% include rating.html value=e.rating %}{% endif %}
+    {% if e.watched %}<span class="entry-watched">Watched {{ e.watched | date: "%-d %b %Y" }}</span>{% endif %}
+    {% if e.spoilers %}<span class="chip chip-spoiler">Spoilers</span>{% endif %}
     {% if e.chapter %}<span class="chip">{% if parent.progress == "season" %}{% include chapter-label.html chapter=e.chapter season=true %}{% else %}{% include chapter-label.html chapter=e.chapter %}{% endif %}</span>{% endif %}
   </header>
 
@@ -99,6 +109,7 @@
   {% endif %}
 
   {% if e.source_url %}
-    <a class="entry-source" href="{{ e.source_url }}" rel="noopener">Bluesky ↗</a>
+    {% comment %} Name the place the entry came from: Letterboxd for film reviews, Bluesky for posts. {% endcomment %}
+    <a class="entry-source" href="{{ e.source_url }}" rel="noopener">{% if e.source_url contains "letterboxd.com" %}Letterboxd{% else %}Bluesky{% endif %} ↗</a>
   {% endif %}
 </article>

@@ -10,24 +10,35 @@ It's a plain Jekyll site built by GitHub Pages. No server, no paid services, no 
 
 ## What's on the site
 
-The site has two halves, switched with the **Books | Games** tabs at the top.
+The site has three halves, switched with the **Books | Games | Films** tabs at the top.
 
-| | Books by Spec | Tech by Spec |
-|---|---|---|
-| Address | `/reads/` | `/reads/games/` |
-| What's in it | books (and shows, for now) | games |
-| Logo and colours | book logo, pink → violet → teal | Tech logo, deep purple → blue |
-| Top box | Currently reading | Currently playing |
-| Log pages open | oldest first (from chapter 1 down) | newest first (latest session on top) |
-| RSS feed | `/reads/feed.xml` | `/reads/games/feed.xml` |
+| | Books by Spec | Tech by Spec | Films by Spec |
+|---|---|---|---|
+| Address | `/reads/` | `/reads/games/` | `/reads/films/` |
+| What's in it | books (and shows, for now) | games | films, from Letterboxd |
+| Logo and colours | book logo, pink → violet → teal | Tech logo, deep purple → blue | clapperboard logo, purple → cyan |
+| Top box | Currently reading | Currently playing | none (films are logged once watched) |
+| Log pages open | oldest first (from chapter 1 down) | newest first (latest session on top) | newest first |
+| RSS feed | `/reads/feed.xml` | `/reads/games/feed.xml` | `/reads/films/feed.xml` |
 
-Each half has its own **Latest** page (newest entries first), **Logs** list (filter by status) and **Search**. A log goes in whichever half matches its `type:`. On the Games side, `status: reading` shows as "Playing".
+Each half has its own **Latest** page (newest entries first), **Logs** list (filter by status) and **Search**. A log goes in whichever half matches its `type:`. On the Games side, `status: reading` shows as "Playing"; on Films, a finished film shows as "Watched".
 
 - **Each log** has its own page, oldest entry first, so it reads like the journey.
 - **Tap an entry's timestamp** to get a link to that one entry, to share it.
 - **The look:** always dark, whatever the phone's setting. Each half wears its logo's colours: a gradient band behind the header, a soft glow at the top, a gradient border round the Currently box, and its own link and tag colour.
 
 Names, logos, which types go where, and words like "reading/playing" are all in `_data/sections.yml`. Colours are in `assets/css/reads.css` (`.theme-books` and `.theme-games`). The heading font is Bebas Neue, stored in the repo (free licence in `assets/fonts/OFL.txt`).
+
+## Films (from Letterboxd)
+
+The **Films** tab (Films by Spec) fills itself from your Letterboxd diary (letterboxd.com/filmsbyspec). Every 30 minutes the *Sync Letterboxd* action reads your public Letterboxd feed. No password or key is needed. For each film you log there:
+
+- the film gets its own log (title, year, your star rating, the date you watched it, and the poster, downloaded into the site);
+- your review becomes its entry, word for word. A film logged with no review still shows, with its stars;
+- a **rewatch** adds a second entry to the same film, labelled "Rewatch", and the film's rating and date update to the newest watch;
+- Letterboxd's "may contain spoilers" warning shows as a small **Spoilers** label.
+
+Only films you log from now on come in (the feed holds your newest ~50). Lists aren't brought over. Your full name from Letterboxd is never put on the site. To sync straight away, press *Run workflow* on the *Sync Letterboxd* action. The name of the account is `letterboxd:` in `_config.yml`.
 
 ## Games played in seasons (Wild Rift)
 

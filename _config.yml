@@ -26,6 +26,8 @@ branch: main
 
 # Your Bluesky handle, for the footer link.
 bluesky: booksbyspec.bsky.social
+# The Letterboxd profile whose diary fills the Films half (scripts/sync_letterboxd.py).
+letterboxd: filmsbyspec
 
 # Times are shown in this time zone. The Bluesky importer also reads this
 # line, so a post made at 23:30 in Berlin lands on the right day.

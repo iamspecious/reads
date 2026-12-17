@@ -82,6 +82,22 @@
   --glow: radial-gradient(120% 60% at 50% 0%, rgba(127, 43, 190, 0.20), transparent 70%);
 }
 
+/* Films by Spec: from the clapperboard logo, bright purple (#8b5afd),
+   periwinkle (#89a1fb) and cyan (#60ddec). The page leans a little blue,
+   so it feels different from the other two halves. */
+.theme-films {
+  --bg: #0e1019;
+  --surface: #161a27;
+  --line: #262d40;
+  --quiet-bg: #1d2333;
+  --accent: #8fd7f0;
+  --chip-bg: #1d2f44;
+  --chip-ink: #b4e6f6;
+  --gradient: linear-gradient(90deg, #8b5afd, #89a1fb 50%, #60ddec);
+  --band: linear-gradient(120deg, rgba(139, 90, 253, 0.55), rgba(137, 161, 251, 0.35) 55%, rgba(96, 221, 236, 0.30));
+  --glow: radial-gradient(120% 60% at 50% 0%, rgba(96, 160, 240, 0.18), transparent 70%);
+}
+
 /* box-sizing: border-box means padding counts inside a box's width,
    so nothing pokes out past the edge of a narrow phone screen. */
 *, *::before, *::after { box-sizing: border-box; }
@@ -534,3 +550,17 @@ mark { background: color-mix(in srgb, #e06a95 25%, transparent); color: inherit;
 .order-toggle button { border: 0; background: none; padding: 5px 12px; border-radius: 999px; font: inherit; font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); cursor: pointer; }
 .order-toggle button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .order-toggle button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ── Films (from Letterboxd) ──
+   A film's page puts its poster beside the title; on Latest, each review
+   shows its poster small on the left; the stars and the watched date sit
+   in the card's top line. */
+.log-head-poster { display: grid; grid-template-columns: 110px 1fr; column-gap: 16px; align-items: start; }
+.log-head-poster > :not(.log-poster) { grid-column: 2; }
+.log-poster { grid-column: 1; grid-row: 1 / span 20; width: 110px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; box-shadow: var(--shadow); }
+.entry-has-poster { display: grid; grid-template-columns: 64px 1fr; column-gap: 12px; }
+.entry-has-poster > :not(.entry-poster) { grid-column: 2; }
+.entry-poster { grid-column: 1; grid-row: 1 / span 10; }
+.entry-poster img { width: 64px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; display: block; }
+.entry-watched { color: var(--muted); font-size: 0.8rem; }
+.chip-spoiler { background: var(--dropped-bg); color: var(--dropped); }
