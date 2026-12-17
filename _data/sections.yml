@@ -1,4 +1,4 @@
-# sections.yml — the site's two halves: Books by Spec and Games by Spec.
+# sections.yml — the site's halves: Books by Spec, Tech by Spec (games) and Films by Spec.
 #
 # Why this file exists: every page needs to know which half it belongs to,
 # so it can show the right name, links and logs. Keeping that in one place
@@ -35,3 +35,15 @@ games:
   logo: /assets/images/logo-tech-160.jpg
   about: Play-by-play gaming logs by Spec.
   tab: Games
+# Films by Spec: filled by Spec's Letterboxd diary (scripts/sync_letterboxd.py),
+# with the clapperboard logo and its purple-to-cyan colours. Films are
+# watched in one go, so they're logged as "finished" ("Watched" on the
+# site) and there's never a "Currently watching" box.
+films:
+  name: Films by Spec
+  home: /films/
+  types: [film]
+  doing: watching
+  logo: /assets/images/logo-films-160.jpg
+  about: Film reviews and ratings by Spec.
+  tab: Films

@@ -1,0 +1,69 @@
+# letterboxd-sync.yml — checks Spec's Letterboxd diary every 30 minutes and
+# adds any newly logged films to the Films half of the site.
+#
+# All the logic is in scripts/sync_letterboxd.py (it reads the public feed
+# at letterboxd.com/<name>/rss/; the name is "letterboxd:" in _config.yml).
+# You can also press "Run workflow" on the Actions tab to sync right now.
+#
+# Why at 7 and 37 minutes past the hour: the busy minutes (:00, :30) get
+# timed runs delayed or dropped by GitHub (see bluesky-sync.yml for that
+# story), and the Bluesky sync already uses :17 and :47.
+
+name: Sync Letterboxd
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+# Write access to commit new films; pages: write to ask for a rebuild.
+permissions:
+  contents: write
+  pages: write
+
+# One run at a time, so two runs can never add the same film twice.
+concurrency:
+  group: letterboxd
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch new films
+        run: python scripts/sync_letterboxd.py
+
+      # Commit only if something new came in. Most runs find nothing.
+      # If main moved on while this ran (a Bluesky sync, a post from /new),
+      # "pull --rebase" puts this commit on top and it tries again.
+      - name: Commit new films
+        id: commit
+        run: |
+          git add _entries _logs assets/images/films
+          if git diff --cached --quiet; then
+            echo "Nothing new."
+            exit 0
+          fi
+          count=$(git diff --cached --name-only --diff-filter=A -- _entries | wc -l)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync ${count} new film(s) from Letterboxd"
+          for attempt in 1 2 3; do
+            git pull --rebase --quiet origin "${GITHUB_REF_NAME}" && git push && echo "pushed=true" >> "$GITHUB_OUTPUT" && exit 0
+            sleep $((attempt * 5))
+          done
+          exit 1
+
+      # Commits made by a workflow don't always start a Pages rebuild, so ask for one.
+      - name: Rebuild the site
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" --silent || echo "Couldn't request a rebuild; the next push will rebuild the site."

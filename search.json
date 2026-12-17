@@ -30,7 +30,7 @@ sitemap: false
 {% endcomment %}
 [
 {%- for log in site.logs -%}
-{"k":"l","u":{{ log.url | relative_url | jsonify }},"g":{{ log.title | jsonify }},"a":{{ log.creator | jsonify }},"y":{{ log.type | jsonify }},"s":{{ log.status | jsonify }},"tg":{{ log.tags | jsonify }}},
+{"k":"l","u":{{ log.url | relative_url | jsonify }},"g":{{ log.title | jsonify }},"a":{{ log.creator | default: log.year | jsonify }},"y":{{ log.type | jsonify }},"s":{{ log.status | jsonify }},"tg":{{ log.tags | jsonify }}},
 {%- endfor -%}
 {%- assign all_entries = site.entries | sort: "date" | reverse -%}
 {%- for e in all_entries -%}

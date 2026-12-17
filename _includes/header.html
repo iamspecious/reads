@@ -22,7 +22,7 @@
       {% if sec.logo %}<img class="brand-logo" src="{{ sec.logo | relative_url }}" alt="" width="44" height="44">{% endif %}
       <span class="brand-name">{{ sec.name }}</span>
     </a>
-    <nav class="section-tabs" aria-label="Books or games">
+    <nav class="section-tabs" aria-label="Books, games or films">
       {% for s in site.data.sections %}
         <a href="{{ s[1].home | relative_url }}"{% if s[0] == sec_key %} aria-current="true"{% endif %}>{{ s[1].tab }}</a>
       {% endfor %}

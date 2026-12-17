@@ -8,6 +8,6 @@
 <footer class="site-footer">
   <div class="wrap footer-row">
     <span>{{ sec.name }}</span>
-    <span><a href="{{ feed_url | relative_url }}">RSS</a> · <a href="https://bsky.app/profile/{{ site.bluesky }}" rel="me noopener">Bluesky</a></span>
+    <span><a href="{{ feed_url | relative_url }}">RSS</a> · {% if sec_key == "films" %}<a href="https://letterboxd.com/{{ site.letterboxd }}/" rel="me noopener">Letterboxd</a>{% else %}<a href="https://bsky.app/profile/{{ site.bluesky }}" rel="me noopener">Bluesky</a>{% endif %}</span>
   </div>
 </footer>

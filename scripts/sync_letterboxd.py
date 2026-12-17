@@ -1,0 +1,277 @@
+#!/usr/bin/env python3
+"""
+sync_letterboxd.py: bring Spec's Letterboxd diary onto the Films half.
+
+WHAT IT DOES
+ Every Letterboxd profile has a public feed (letterboxd.com/<name>/rss/)
+ listing the newest films logged: title, year, star rating, the date it
+ was watched, whether it was a rewatch, the review, and the poster.
+ For each film in the feed that isn't on the site yet, this:
+   1. starts (or updates) a log for the film in _logs/<title>-<year>.md
+      (type: film, status: finished, rating, watched date, poster);
+   2. adds one entry in _entries/ for that watch, with the review word for
+      word as its text (a watch with no review gets an empty entry, so it
+      still shows in Latest with its rating);
+   3. downloads the poster into assets/images/films/ (once per film).
+ A rewatch adds a second entry to the same film's log, labelled "Rewatch".
+
+WHY A FEED AND NOT A LOGIN
+ The feed is public, so nothing secret is needed: no keys or passwords,
+ same as the rest of the site. It only shows the newest 50 or so films,
+ which is fine because this runs every 30 minutes.
+
+WHAT IS LEFT OUT ON PURPOSE
+ - The account's display name (the feed carries Spec's full name; the site
+   only ever says "Spec").
+ - Lists (Letterboxd feeds include new lists too): only diary entries count.
+ - Letterboxd's automatic text: "Watched on <date>." when there's no review,
+   and "This review may contain spoilers." That one becomes a "spoilers: true"
+   line instead, shown as a small label, because it isn't Spec's words.
+
+SAFE TO RE-RUN
+ Every entry remembers its Letterboxd id (letterboxd_id:), and a film that's
+ already on the site is skipped. Running it twice adds nothing.
+
+HOW IT RUNS
+ On GitHub, in the "Sync Letterboxd" action, every 30 minutes.
+ By hand: python scripts/sync_letterboxd.py --dry-run
+"""
+
+import argparse
+import html
+import json
+import re
+import sys
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+
+import import_bluesky as imp  # for site_timezone() and yaml_str(), shared on purpose
+
+REPO = Path(__file__).resolve().parent.parent
+LB = "{https://letterboxd.com}"
+USER_AGENT = "reads-letterboxd-sync/1.0 (+static site)"
+POSTER_HOST = "https://a.ltrbxd.com/"
+MAX_POSTER = 5 * 1024 * 1024
+
+
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return resp.read(), resp.headers.get("Content-Type", "")
+
+
+def slugify(text):
+    """'Project Hail Mary 2026' -> 'project-hail-mary-2026'."""
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:70]
+
+
+def tidy_rating(value):
+    """Letterboxd says '4.0' or '3.5'. The site writes 4 and 3.5, like Spec does."""
+    if not value:
+        return None
+    n = float(value)
+    return str(int(n)) if n == int(n) else str(n)
+
+
+def review_text(description):
+    """Spec's review from the feed's HTML, as plain text. Returns (text, spoilers)."""
+    spoilers = False
+    paras = []
+    for p in re.findall(r"<p>(.*?)</p>", description or "", re.DOTALL):
+        if "<img" in p:
+            continue  # the poster
+        text = re.sub(r"<br\s*/?>", "\n", p)
+        text = html.unescape(re.sub(r"<[^>]+>", "", text)).strip()
+        if not text:
+            continue
+        if text.startswith("This review may contain spoilers"):
+            spoilers = True
+            continue
+        # Letterboxd's own words when there's no review, not Spec's.
+        if re.fullmatch(r"Watched on \w+ \w+ \d{1,2}, \d{4}\.", text):
+            continue
+        paras.append(text)
+    return "\n\n".join(paras), spoilers
+
+
+def poster_url(description):
+    m = re.search(r'<img src="([^"]+)"', description or "")
+    url = html.unescape(m.group(1)) if m else None
+    return url if url and url.startswith(POSTER_HOST) else None
+
+
+def read_feed(xml_bytes):
+    """The diary items in the feed, oldest first, as plain dicts."""
+    root = ET.fromstring(xml_bytes)
+    out = []
+    for it in root.iter("item"):
+        guid = (it.findtext("guid") or "").strip()
+        # Diary items are "letterboxd-review-…" or "letterboxd-watch-…".
+        # Lists ("letterboxd-list-…") are skipped.
+        if not re.fullmatch(r"letterboxd-(review|watch)-\d+", guid):
+            continue
+        title = (it.findtext(f"{LB}filmTitle") or "").strip()
+        if not title:
+            continue
+        desc = it.findtext("description") or ""
+        text, spoilers = review_text(desc)
+        out.append({
+            "id": guid,
+            "title": title,
+            "year": (it.findtext(f"{LB}filmYear") or "").strip(),
+            "rating": tidy_rating(it.findtext(f"{LB}memberRating")),
+            "watched": (it.findtext(f"{LB}watchedDate") or "").strip(),
+            "rewatch": (it.findtext(f"{LB}rewatch") or "").strip().lower() == "yes",
+            "link": (it.findtext("link") or "").strip(),
+            "published": parsedate_to_datetime(it.findtext("pubDate")),
+            "text": text,
+            "spoilers": spoilers,
+            "poster": poster_url(desc),
+        })
+    out.sort(key=lambda x: x["published"])
+    return out
+
+
+def known_ids(repo):
+    ids = set()
+    for path in (repo / "_entries").glob("*.txt"):
+        m = re.search(r"^letterboxd_id:\s*(\S+)", path.read_text(encoding="utf-8"), re.MULTILINE)
+        if m:
+            ids.add(m.group(1))
+    return ids
+
+
+def save_poster(url, slug, repo, dry_run):
+    """Download the poster once. Returns its site path, or None."""
+    folder = repo / "assets" / "images" / "films"
+    for ext in (".jpg", ".png", ".webp"):
+        if (folder / f"{slug}{ext}").exists():
+            return f"/assets/images/films/{slug}{ext}"
+    if not url or dry_run:
+        return None
+    body, ctype = get(url)
+    ext = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}.get(ctype.split(";")[0].strip().lower())
+    if not ext or len(body) > MAX_POSTER:
+        print(f"  Skipped the poster for {slug}: got '{ctype}', {len(body)} bytes.")
+        return None
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{slug}{ext}").write_bytes(body)
+    return f"/assets/images/films/{slug}{ext}"
+
+
+def write_or_update_log(repo, slug, film, poster, dry_run):
+    """Start the film's log, or for a rewatch bring its rating and date up to date."""
+    path = repo / "_logs" / f"{slug}.md"
+    if path.exists():
+        text = path.read_text(encoding="utf-8")
+        head, sep, rest = text[4:].partition("\n---\n")
+        old = re.search(r"^finished:\s*(\S*)", head, re.MULTILINE)
+        if film["watched"] and (not old or film["watched"] >= old.group(1)):
+            head = re.sub(r"(?m)^(finished|rating):.*\n?", "", head).rstrip("\n")
+            head += f"\nfinished: {film['watched']}"
+            if film["rating"]:
+                head += f"\nrating: {film['rating']}"
+            if not dry_run:
+                path.write_text("---\n" + head + sep + rest, encoding="utf-8")
+        return False
+    lines = [
+        "---",
+        f"title: {json.dumps(film['title'], ensure_ascii=False)}",
+        f"year: {film['year']}" if film["year"] else "year:",
+        "type: film",
+        "status: finished",
+        f"finished: {film['watched']}" if film["watched"] else "finished:",
+    ]
+    if film["rating"]:
+        lines.append(f"rating: {film['rating']}")
+    if poster:
+        lines.append(f"poster: {json.dumps(poster)}")
+    lines += [f"letterboxd: {film['link']}", "tags: []", "---"]
+    if not dry_run:
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return True
+
+
+def write_entry(repo, slug, film, tz, dry_run):
+    when = film["published"].astimezone(tz)
+    name = f"{when:%Y-%m-%d-%H%M%S}-{slug}.txt"
+    text = film["text"]
+    # Same rule as Bluesky posts: template code in the text gets raw markers.
+    if "{{" in text or "{%" in text:
+        text = imp.RAW_OPEN + text + imp.RAW_CLOSE
+    lines = [
+        "---",
+        f"date: {when:%Y-%m-%d %H:%M:%S %z}",
+        f"log: {slug}",
+        'chapter: "Rewatch"' if film["rewatch"] else "chapter:",
+        f"source_url: {film['link']}",
+        f"letterboxd_id: {film['id']}",
+    ]
+    if film["watched"]:
+        lines.append(f"watched: {film['watched']}")
+    if film["rating"]:
+        lines.append(f"rating: {film['rating']}")
+    if film["spoilers"]:
+        lines.append("spoilers: true")
+    lines.append("---")
+    if not dry_run:
+        (repo / "_entries" / name).write_text("\n".join(lines) + "\n" + text + ("\n" if text else ""), encoding="utf-8")
+    return name
+
+
+def film_slug(repo, film):
+    """The film's log name. The year is part of it, so two films with the same
+    title (remakes) stay apart. If a book or game already has that name, add
+    "-film" so the two can never share a log."""
+    slug = slugify(f"{film['title']} {film['year']}")
+    path = repo / "_logs" / f"{slug}.md"
+    if path.exists() and not re.search(r"^type:\s*film\s*$", path.read_text(encoding="utf-8"), re.MULTILINE):
+        slug += "-film"
+    return slug
+
+
+def sync(repo, user, feed_bytes=None, dry_run=False):
+    feed_bytes = feed_bytes or get(f"https://letterboxd.com/{user}/rss/")[0]
+    tz = imp.site_timezone(repo)
+    seen = known_ids(repo)
+    done = []
+    for film in read_feed(feed_bytes):
+        if film["id"] in seen:
+            continue
+        slug = film_slug(repo, film)
+        poster = None
+        try:
+            poster = save_poster(film["poster"], slug, repo, dry_run)
+        except Exception as err:  # noqa: BLE001 (a missing poster shouldn't stop the film)
+            print(f"  Couldn't download the poster for {film['title']}: {err}")
+        new = write_or_update_log(repo, slug, film, poster, dry_run)
+        name = write_entry(repo, slug, film, tz, dry_run)
+        seen.add(film["id"])
+        done.append(f"{'Added' if new else 'Rewatch of'} {film['title']} ({film['year']})"
+                    f"{', ' + film['rating'] + '/5' if film['rating'] else ''} -> {name}")
+    return done
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Sync the Letterboxd diary onto the Films half.")
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--repo", default=str(REPO), help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    repo = Path(args.repo)
+    m = re.search(r"^letterboxd:\s*(\S+)", (repo / "_config.yml").read_text(encoding="utf-8"), re.MULTILINE)
+    if not m:
+        print("No 'letterboxd:' name in _config.yml, so there's nothing to sync.")
+        return 0
+    done = sync(repo, m.group(1), dry_run=args.dry_run)
+    for line in done:
+        print(line)
+    if not done:
+        print("No new films.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -37,9 +37,10 @@
   <fieldset>
     <legend>Status</legend>
     <label><input type="radio" name="status" value="" checked> All</label>
-    <label><input type="radio" name="status" value="reading"> {{ sec.doing | capitalize }}</label>
-    <label><input type="radio" name="status" value="finished"> Finished</label>
-    <label><input type="radio" name="status" value="dropped"> Did not finish</label>
+    {% comment %} Films are always "Watched" (logged after watching), so their list skips the other two filters. {% endcomment %}
+    {% unless sec_key == "films" %}<label><input type="radio" name="status" value="reading"> {{ sec.doing | capitalize }}</label>{% endunless %}
+    <label><input type="radio" name="status" value="finished"> {% if sec_key == "films" %}Watched{% else %}Finished{% endif %}</label>
+    {% unless sec_key == "films" %}<label><input type="radio" name="status" value="dropped"> Did not finish</label>{% endunless %}
   </fieldset>
 </form>
 {% comment %} aria-live makes screen readers read out the new count when a filter changes. {% endcomment %}
@@ -50,7 +51,7 @@
     {% assign n = site.entries | where: "log", log.slug | size %}
     <li class="log-card" data-type="{{ log.type }}" data-status="{{ log.status }}">
       <a class="log-card-title" href="{{ log.url | relative_url }}">{{ log.title }}</a>
-      <span class="log-card-creator">{{ log.creator }}</span>
+      <span class="log-card-creator">{{ log.creator | default: log.year }}</span>
       <span class="log-card-meta">
         <span class="status status-{{ log.status }}">{% include status-label.html status=log.status %}</span>
         {% if present.size > 1 %}<span>{{ log.type | capitalize }}</span>{% endif %}

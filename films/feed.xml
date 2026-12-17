@@ -1,0 +1,8 @@
+---
+layout: null
+sitemap: false
+section: films
+permalink: /films/feed.xml
+---
+{%- comment -%} The Films feed. Everything is in _includes/feed.xml, shared with Books and Games. {%- endcomment -%}
+{%- include feed.xml -%}

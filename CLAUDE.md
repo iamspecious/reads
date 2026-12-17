@@ -1,6 +1,6 @@
 # CLAUDE.md — house rules for working on this repo
 
-This is **Books by Spec** and **Tech by Spec**: Spec's live reading and gaming logs, a Jekyll site on GitHub Pages at https://iamspecious.github.io/reads/. The README explains how everything works for Spec; this file is for Claude.
+This is **Books by Spec**, **Tech by Spec** and **Films by Spec**: Spec's live reading, gaming and film logs, a Jekyll site on GitHub Pages at https://iamspecious.github.io/reads/. The README explains how everything works for Spec; this file is for Claude.
 
 ## How Spec likes things done
 
@@ -31,6 +31,7 @@ This is **Books by Spec** and **Tech by Spec**: Spec's live reading and gaming l
 | Books / Tech halves | `_data/sections.yml` |
 | Bluesky import and sync | `scripts/import_bluesky.py`, `scripts/sync_bluesky.py` |
 | New books from Bluesky openers | `scripts/discover_books.py` (runs at the start of every sync) |
+| Films from Letterboxd | `scripts/sync_letterboxd.py` (the *Sync Letterboxd* action; posters in `assets/images/films/`) |
 
 Entries are `.txt` (not Markdown) so text shows exactly as written. Text containing two curly braces or a curly brace followed by a percent sign is wrapped in raw markers (see `_includes/entry-text.html`).
 
@@ -56,6 +57,10 @@ Spec keeps a reading list in a phone app (Read and Did Not Finish columns) and m
 - Fix only **titles and author names** (Hero's → Heroes, Pat Baker → Pat Barker, R.F Chang → R.F. Kuang), and say which you fixed.
 - Genre hashtags become `tags:` ("#HistoricalFiction" → "Historical Fiction"). Leave out list-keeping tags: #Books, #Bought, #TBR, #DNF, #Currently.
 - Check a log with that slug doesn't already exist before adding it.
+
+## Films
+
+Films come only from Spec's Letterboxd diary (`scripts/sync_letterboxd.py`): one log per film (`type: film`, `year:` instead of `creator:`), one entry per watch with the review word for word. The feed carries Spec's full name: never put it on the site. Don't hand-edit film logs except to fix something Spec asks about; the next sync won't overwrite them.
 
 ## Character cards
 
