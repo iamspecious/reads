@@ -1,0 +1,10 @@
+---
+date: 2026-12-17 11:14:46 +0100
+log: project-hail-mary-2026
+chapter:
+source_url: https://letterboxd.com/filmsbyspec/film/project-hail-mary/
+letterboxd_id: letterboxd-review-1635059012
+watched: 2026-03-19
+rating: 4
+---
+I'm glad they kept it true to the books for the most part. I was not big on having Gosling as Grace but his performance had a lot of heart in it.
