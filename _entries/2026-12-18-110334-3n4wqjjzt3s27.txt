@@ -1,0 +1,11 @@
+---
+date: 2026-12-18 11:03:34 +0100
+log: the-apothecary-diaries-season-3
+chapter: 59
+source_url: https://bsky.app/profile/filmbyspec.bsky.social/post/3n4wqjjzt3s27
+videos:
+  - src: "/assets/images/entries/3n4wqjjzt3s27-1.mp4"
+    alt: "Murder On My Mind Performance"
+    gif: true
+---
+Ep 59: Jinchi is gonna smack a bitch 🤣 that’s so funny.
