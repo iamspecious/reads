@@ -51,7 +51,13 @@ class DiscoverTests(unittest.TestCase):
         self._x, self._a, self._s = ds.imp.xrpc, ds.anilist_cover, ds.save_poster
         ds.imp.xrpc = lambda method, **p: {"feed": self.feed}
         ds.anilist_cover = lambda title, year: ("https://s4.anilist.co/cover.jpg", "https://anilist.co/anime/1")
-        ds.save_poster = lambda url, slug, repo: f"/assets/images/films/{slug}.jpg"
+        def fake_save(url, slug, repo):
+            # Like the real one: writes the picture and returns its site path.
+            p = repo / "assets/images/films" / f"{slug}.jpg"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(b"x")
+            return f"/assets/images/films/{slug}.jpg"
+        ds.save_poster = fake_save
 
     def tearDown(self):
         ds.imp.xrpc, ds.anilist_cover, ds.save_poster = self._x, self._a, self._s
@@ -68,6 +74,20 @@ class DiscoverTests(unittest.TestCase):
         s3 = (self.repo / "_logs" / "the-apothecary-diaries-season-3.md").read_text()
         self.assertIn("status: reading", s3)
         self.assertNotIn("rating:", s3)
+
+    def test_missing_poster_is_fetched_again(self):
+        real_save = ds.save_poster
+        ds.save_poster = lambda url, slug, repo: f"/assets/images/films/{slug}.jpg"  # "forgets" to write the file
+        ds.discover(self.repo, "filmbyspec.bsky.social")
+        saved = []
+        def counting_save(url, slug, repo):
+            saved.append(slug)
+            return real_save(url, slug, repo)
+        ds.save_poster = counting_save
+        done = ds.discover(self.repo, "filmbyspec.bsky.social")
+        self.assertEqual(sorted(saved), ["the-apothecary-diaries-season-2", "the-apothecary-diaries-season-3"])
+        self.assertEqual(len(done), 2)
+        self.assertEqual(ds.discover(self.repo, "filmbyspec.bsky.social"), [])  # nothing left to repair
 
     def test_run_twice_adds_nothing(self):
         ds.discover(self.repo, "filmbyspec.bsky.social")

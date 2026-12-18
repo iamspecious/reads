@@ -187,7 +187,8 @@ def recent_reviews(handle):
 
 
 def discover(repo, handle, dry_run=False):
-    """Start a log for every new review post. Returns a list of what was done."""
+    """Start a log for every new review post, and repair missing posters. Returns what was done."""
+    repaired = fill_missing_posters(repo, dry_run)
     logs = {p: discover_books.read_front_matter(p) for p in sorted((repo / "_logs").glob("*.md"))}
     linked = {imp.RKEY_IN_URL_RE.search(f["bluesky_thread"]).group(1)
               for f in logs.values() if f.get("bluesky_thread") and imp.RKEY_IN_URL_RE.search(f["bluesky_thread"])}
@@ -219,6 +220,33 @@ def discover(repo, handle, dry_run=False):
         score = f"{review['rating']}/5" if review["rating"] else "TBD"
         done.append(f"Started show '{review['title']}' ({review['year']}), {score}{', with poster' if poster else ''}")
         linked.add(rkey)
+    return repaired + done
+
+
+def fill_missing_posters(repo, dry_run=False):
+    """Fetch cover art again for any show whose poster file is missing.
+
+    Why: a poster can go missing if a download failed, or (what actually
+    happened) if a run saved the show's log but not its picture. The log
+    still points at the picture, so the page showed a broken image. This
+    repairs it on the next sync.
+    """
+    done = []
+    for path in sorted((repo / "_logs").glob("*.md")):
+        f = discover_books.read_front_matter(path)
+        if f.get("type") != "show" or not f.get("poster"):
+            continue
+        if (repo / f["poster"].lstrip("/")).exists():
+            continue
+        if dry_run:
+            done.append(f"Would fetch the missing poster for {f.get('title')}")
+            continue
+        try:
+            cover, _ = anilist_cover(f.get("title", ""), f.get("year", ""))
+            if cover and save_poster(cover, path.stem, repo) == f["poster"]:
+                done.append(f"Fetched the missing poster for {f.get('title')}")
+        except Exception as err:  # noqa: BLE001
+            print(f"  Couldn't fetch the poster for {f.get('title')}: {err}")
     return done
 
 

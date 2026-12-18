@@ -71,7 +71,10 @@ jobs:
         id: commit
         run: |
           # _logs too: a new reading thread starts a new book's log.
-          git add _entries assets/images/entries _logs
+          # assets/images/films: cover art for show reviews (discover_shows.py).
+          # Tripped me up: that folder was missing here at first, so the first
+          # shows went live with their posters left behind on the runner.
+          git add _entries assets/images/entries _logs assets/images/films
           if git diff --cached --quiet; then
             echo "Nothing new."
             exit 0
@@ -83,7 +86,7 @@ jobs:
           # No new posts but something changed means older entries were given
           # GIFs or pictures they were missing, so say that instead of "0 new".
           if [ "$count" -gt 0 ]; then msg="Sync ${count} new Bluesky post(s)"; else msg="Add missing GIFs/pictures to Bluesky entries"; fi
-          if [ "$new_logs" -gt 0 ]; then msg="Start ${new_logs} new book(s) from Bluesky; ${msg}"; fi
+          if [ "$new_logs" -gt 0 ]; then msg="Start ${new_logs} new log(s) from Bluesky; ${msg}"; fi
           git commit -m "$msg"
           for attempt in 1 2 3; do
             git pull --rebase --quiet origin "${GITHUB_REF_NAME}" && git push && echo "pushed=true" >> "$GITHUB_OUTPUT" && exit 0
