@@ -1,0 +1,10 @@
+---
+date: 2026-12-18 17:48:02 +0100
+log: grave-of-the-fireflies-1988
+chapter:
+source_url: https://letterboxd.com/filmsbyspec/film/grave-of-the-fireflies/
+letterboxd_id: letterboxd-review-1637385722
+watched: 2008-02-07
+rating: 4
+---
+Traumatising

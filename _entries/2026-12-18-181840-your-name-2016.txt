@@ -1,0 +1,10 @@
+---
+date: 2026-12-18 18:18:40 +0100
+log: your-name-2016
+chapter:
+source_url: https://letterboxd.com/filmsbyspec/film/your-name/
+letterboxd_id: letterboxd-review-1637428841
+watched: 2022-03-03
+rating: 4
+---
+Beautiful in all regards.

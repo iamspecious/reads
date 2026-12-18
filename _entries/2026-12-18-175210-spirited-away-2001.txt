@@ -1,0 +1,10 @@
+---
+date: 2026-12-18 17:52:10 +0100
+log: spirited-away-2001
+chapter:
+source_url: https://letterboxd.com/filmsbyspec/film/spirited-away/
+letterboxd_id: letterboxd-review-1637391125
+watched: 2007-09-09
+rating: 4
+---
+Like a lot of Ghibli movies, I feel like this becomes more relevant as we enter an ever more capitalist first society.
