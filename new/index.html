@@ -63,7 +63,7 @@ csp: true
     {%- capture last_text -%}{% if last %}{% include entry-text.html entry=last %}{% endif %}{%- endcapture -%}
     {%- assign last_ch = nil -%}
     {%- for x in le reversed -%}{%- if x.chapter -%}{%- assign last_ch = x.chapter -%}{%- break -%}{%- endif -%}{%- endfor -%}
-    {"slug":{{ l.slug | jsonify }},"title":{{ l.title | jsonify }},"creator":{{ l.creator | jsonify }},"type":{{ l.type | jsonify }},"status":{{ l.status | jsonify }},"started":{{ l.started | date: "%Y-%m-%d" | jsonify }},"count":{{ le.size }},"lastChapter":{{ last_ch | jsonify }},"progress":{{ l.progress | default: "chapter" | jsonify }},"currentSeason":{% if l.seasons %}{{ cur_season.season | jsonify }}{% else %}null{% endif %},"lastText":{{ last_text | truncate: 90 | jsonify }},"lastDate":{{ last.date | date: "%-d %b" | jsonify }}}{% unless forloop.last %},{% endunless %}
+    {"slug":{{ l.slug | jsonify }},"title":{{ l.title | jsonify }},"creator":{{ l.creator | default: l.year | jsonify }},"type":{{ l.type | jsonify }},"status":{{ l.status | jsonify }},"started":{{ l.started | date: "%Y-%m-%d" | jsonify }},"count":{{ le.size }},"lastChapter":{{ last_ch | jsonify }},"progress":{{ l.progress | default: "chapter" | jsonify }},"currentSeason":{% if l.seasons %}{{ cur_season.season | jsonify }}{% else %}null{% endif %},"lastText":{{ last_text | truncate: 90 | jsonify }},"lastDate":{{ last.date | date: "%-d %b" | jsonify }}}{% unless forloop.last %},{% endunless %}
   {%- endfor -%}
   ]
 }
@@ -90,19 +90,26 @@ csp: true
     <button type="button" class="button" id="start-new">＋ Start a new book, game or show</button>
   </div>
   {% comment %}
-    One-tap Bluesky sync. GitHub's timer for the automatic sync has been
-    unreliable (see .github/workflows/bluesky-sync.yml), so this opens the
-    sync's page on GitHub, where "Run workflow" pulls in new Bluesky posts
-    straight away. Only shown when at least one book you're reading has a
-    Bluesky thread, since otherwise there's nothing to sync.
+    One-tap syncs. GitHub's timer for the automatic syncs is unreliable (see
+    .github/workflows/bluesky-sync.yml), so these open each sync's page on
+    GitHub, where "Run workflow" pulls new things in straight away.
+      Bluesky:    book threads AND show reviews on the films account.
+      Letterboxd: films from the Letterboxd diary.
+    Tripped me up: the Bluesky link used to show only while a book was being
+    read, but a new show review needs it too, even with no book on the go,
+    so it's always shown now.
   {% endcomment %}
-  {% assign synced = site.logs | where: "status", "reading" | where_exp: "l", "l.bluesky_thread" %}
-  {% if synced.size > 0 %}
   <p class="sync-link">
     <a href="https://github.com/{{ site.repository }}/actions/workflows/bluesky-sync.yml" rel="noopener">Sync from Bluesky ↗</a>
-    <span class="hint">Opens GitHub. Tap <strong>Run workflow</strong>, then <strong>Run workflow</strong> again. New posts show up a minute or two later.</span>
+    <span class="hint">Books and show reviews.</span>
+  </p>
+  {% if site.letterboxd %}
+  <p class="sync-link">
+    <a href="https://github.com/{{ site.repository }}/actions/workflows/letterboxd-sync.yml" rel="noopener">Sync from Letterboxd ↗</a>
+    <span class="hint">Films.</span>
   </p>
   {% endif %}
+  <p class="hint">Each opens GitHub. Tap <strong>Run workflow</strong>, then <strong>Run workflow</strong> again. New things show up a minute or two later.</p>
 </section>
 
 {% comment %} Step 2 (only for something new): describe the new log. {% endcomment %}

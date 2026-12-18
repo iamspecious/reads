@@ -173,7 +173,7 @@ You need to be signed in to GitHub in that browser or the GitHub app.
 - **Starting something new:** fill in the title, author/studio and type (and the Bluesky thread link if you're posting it there), and tap *Save the new log on GitHub*. Commit, then come back to `/new`: the write screen is ready for the first entry. Two quick commits, only when you start something.
 - **Finished?** First sync your last Bluesky posts in (**Sync from Bluesky**), because syncing stops once a book is finished. Then on the write screen, *Finished this one?* opens the log's file on GitHub. Change `status: reading` to `status: finished`, fill in `finished:` with the date, add `rating: 4` (out of 5; decimals like `2.53` are fine), and commit. Or just ask Claude to close it for you. The rating shows as stars on the book's page and in the Logs list.
 - **Lost a post?** If the commit didn't go through (lost signal, tapped away), `/new` shows *Didn't commit it? Bring it back* for a day.
-- **Sync from Bluesky** (bottom of `/new`): opens the sync on GitHub. Tap **Run workflow** twice and new Bluesky posts appear a minute or two later.
+- **Sync from Bluesky** and **Sync from Letterboxd** (bottom of `/new`, and the **Sync:** line at the foot of every Books and Films page): each opens its sync on GitHub. Tap **Run workflow** twice and new things appear a minute or two later. Bluesky brings in books and show reviews; Letterboxd brings in films.
 
 The page stores no keys or passwords. (A version that saved straight from the page with a stored key was built and then removed on purpose; see the top of `assets/js/new-entry.js`.)
 
