@@ -60,6 +60,7 @@ The score can also go on the title line ("Love is like a cocktail 3/5 stars"). T
 - Replies keep syncing for **3 days** after a show (or book) is finished, so last thoughts still come in.
 - Each season is its own review: "Season 1", "Season 2" and "Season 3" each get a page and their own art.
 - If AniList has no match (a live-action show, say), the show just has no poster.
+- **A wrong year gets fixed:** if your title exactly matches a show on AniList, the site uses AniList's year and that show's art. Your post stays exactly as you wrote it. For example, "Attack on Titan… Release: 2019" shows as 2013, with the first season's poster. Shows from the last week are re-checked on each sync, so a mix-up is corrected by itself. For one that's still wrong, tell Claude.
 
 ## Games played in seasons (Wild Rift)
 

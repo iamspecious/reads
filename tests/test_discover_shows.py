@@ -50,7 +50,7 @@ class DiscoverTests(unittest.TestCase):
                      post("chat", "Just a thought", "2026-12-18T06:00:00Z")]
         self._x, self._a, self._s = ds.imp.xrpc, ds.anilist_cover, ds.save_poster
         ds.imp.xrpc = lambda method, **p: {"feed": self.feed}
-        ds.anilist_cover = lambda title, year: ("https://s4.anilist.co/cover.jpg", "https://anilist.co/anime/1")
+        ds.anilist_cover = lambda title, year: ("https://s4.anilist.co/cover.jpg", "https://anilist.co/anime/1", None)
         def fake_save(url, slug, repo):
             # Like the real one: writes the picture and returns its site path.
             p = repo / "assets/images/films" / f"{slug}.jpg"
@@ -88,6 +88,37 @@ class DiscoverTests(unittest.TestCase):
         self.assertEqual(sorted(saved), ["the-apothecary-diaries-season-2", "the-apothecary-diaries-season-3"])
         self.assertEqual(len(done), 2)
         self.assertEqual(ds.discover(self.repo, "filmbyspec.bsky.social"), [])  # nothing left to repair
+
+    def test_wrong_year_is_corrected(self):
+        # The real Attack on Titan post said 2019; the show is from 2013.
+        self.feed = [{"post": {"uri": "at://did:plc:x/app.bsky.feed.post/aot", "record": {
+            "text": "Attack on Titan\n2.5/5\nCrunchyroll\nRelease: 2019\n\nThoughts", "createdAt": "2026-12-18T08:00:00Z"}}}]
+        ds.anilist_cover = lambda title, year: ("https://s4.anilist.co/aot.jpg", "https://anilist.co/anime/16498", "2013")
+        ds.discover(self.repo, "filmbyspec.bsky.social")
+        log = (self.repo / "_logs" / "attack-on-titan.md").read_text()
+        self.assertIn("year: 2013", log)
+        self.assertIn("rating: 2.5", log)
+
+    def test_show_that_came_in_wrong_is_fixed(self):
+        # As if Attack on Titan came in before the exact-title rule: 2019, Season 3 Part 2's art.
+        (self.repo / "_logs" / "attack-on-titan.md").write_text(
+            '---\ntitle: "Attack on Titan"\nyear: 2019\ntype: show\nstatus: finished\nstarted:\nfinished: 2026-12-18\nrating: 2.5\n'
+            'poster: "/assets/images/films/attack-on-titan.jpg"\nanilist: https://anilist.co/anime/104578\ntags: []\n---\n')
+        ds.anilist_cover = lambda title, year: ("https://s4.anilist.co/aot.jpg", "https://anilist.co/anime/16498", "2013")
+        from datetime import date
+        done = ds.fix_recent_matches(self.repo, today=date(2026, 12, 19))
+        self.assertEqual(len(done), 1)
+        log = (self.repo / "_logs" / "attack-on-titan.md").read_text()
+        self.assertIn("year: 2013", log)
+        self.assertIn("anilist: https://anilist.co/anime/16498", log)
+        self.assertTrue((self.repo / "assets/images/films/attack-on-titan.jpg").exists())
+        self.assertEqual(ds.fix_recent_matches(self.repo, today=date(2026, 12, 19)), [])  # nothing more to fix
+        self.assertEqual(ds.fix_recent_matches(self.repo, today=date(2027, 1, 30)), [])   # too old to re-check
+
+    def test_title_matching(self):
+        self.assertTrue(ds.same_title("Kaguya-sama: Love Is War", "Kaguya-sama: Love is War"))
+        self.assertTrue(ds.same_title("love is like a cocktail", "Love is Like a Cocktail"))
+        self.assertFalse(ds.same_title("Attack on Titan", "Attack on Titan Season 3"))
 
     def test_run_twice_adds_nothing(self):
         ds.discover(self.repo, "filmbyspec.bsky.social")
