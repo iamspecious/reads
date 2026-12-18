@@ -59,7 +59,11 @@
       watch, the day it was watched (which can be long before the review
       was posted), and a "Spoilers" label when Letterboxd marked it.
     {% endcomment %}
-    {% if e.rating %}{% include rating.html value=e.rating %}{% endif %}
+    {% comment %}
+      A show reviewed on Bluesky: its first post (the review itself) shows the
+      show's stars too, so it looks like a Letterboxd review.
+    {% endcomment %}
+    {% if e.rating %}{% include rating.html value=e.rating %}{% elsif parent.type == "show" and parent.rating and e.source_url == parent.bluesky_thread %}{% include rating.html value=parent.rating %}{% endif %}
     {% if e.watched %}<span class="entry-watched">Watched {{ e.watched | date: "%-d %b %Y" }}</span>{% endif %}
     {% if e.spoilers %}<span class="chip chip-spoiler">Spoilers</span>{% endif %}
     {% if e.chapter %}<span class="chip">{% if parent.progress == "season" %}{% include chapter-label.html chapter=e.chapter season=true %}{% else %}{% include chapter-label.html chapter=e.chapter %}{% endif %}</span>{% endif %}

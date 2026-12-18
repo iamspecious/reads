@@ -1,0 +1,78 @@
+"""
+Tests for scripts/discover_shows.py: spotting a show review post (using the
+real first posts from the films account), and starting its log. Bluesky and
+AniList are swapped for pretend ones, so nothing touches the network.
+"""
+
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import discover_shows as ds  # noqa: E402
+
+S3 = "The Apothecary Diaries Season 3\nTBD \nCrunchyroll \n2026\n\nI’m having a similar issue with season three"
+S2 = "The Apothecary Diaries Season 2\n3/5\nCrunchyroll\nRelease date:  2025\n\nI think I struggled with season two more"
+S1 = "The Apothecary Diaries Season 1\n4/5 \nCrunchyroll \nRelease Year: 2023\n\nWe have a robust and assured protagonist"
+COCKTAIL = "Love is like a cocktail 3/5 stars\nCrunchyroll \nRelease Date: 2017\n\nIt was sweet"
+
+
+class ReadTests(unittest.TestCase):
+    def test_real_posts(self):
+        self.assertEqual(ds.read_review(S2), {"title": "The Apothecary Diaries Season 2", "rating": "3", "platform": "Crunchyroll", "year": "2025"})
+        self.assertEqual(ds.read_review(S1)["rating"], "4")
+        self.assertEqual(ds.read_review(S1)["year"], "2023")
+        s3 = ds.read_review(S3)
+        self.assertIsNone(s3["rating"])
+        self.assertEqual((s3["title"], s3["year"]), ("The Apothecary Diaries Season 3", "2026"))
+        c = ds.read_review(COCKTAIL)
+        self.assertEqual((c["title"], c["rating"], c["platform"], c["year"]), ("Love is like a cocktail", "3", "Crunchyroll", "2017"))
+
+    def test_ordinary_posts_are_ignored(self):
+        for text in ["Watched a great film tonight!", "Season 2 was a 3/5 for me", "It came out in 2025 and I loved it",
+                     "Hot take\nthis is a 3/5 but no year anywhere", ""]:
+            self.assertIsNone(ds.read_review(text), text)
+
+
+class DiscoverTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = Path(self.tmp.name)
+        (self.repo / "_logs").mkdir()
+        (self.repo / "_config.yml").write_text("timezone: Europe/Berlin\n")
+        def post(rkey, text, created, reply=False):
+            rec = {"text": text, "createdAt": created}
+            if reply:
+                rec["reply"] = {}
+            return {"post": {"uri": f"at://did:plc:x/app.bsky.feed.post/{rkey}", "record": rec}}
+        self.feed = [post("s3", S3, "2026-12-18T06:48:00Z"), post("s2", S2, "2026-12-18T06:23:00Z"),
+                     post("chat", "Just a thought", "2026-12-18T06:00:00Z")]
+        self._x, self._a, self._s = ds.imp.xrpc, ds.anilist_cover, ds.save_poster
+        ds.imp.xrpc = lambda method, **p: {"feed": self.feed}
+        ds.anilist_cover = lambda title, year: ("https://s4.anilist.co/cover.jpg", "https://anilist.co/anime/1")
+        ds.save_poster = lambda url, slug, repo: f"/assets/images/films/{slug}.jpg"
+
+    def tearDown(self):
+        ds.imp.xrpc, ds.anilist_cover, ds.save_poster = self._x, self._a, self._s
+        self.tmp.cleanup()
+
+    def test_starts_logs(self):
+        done = ds.discover(self.repo, "filmbyspec.bsky.social")
+        self.assertEqual(len(done), 2)
+        s2 = (self.repo / "_logs" / "the-apothecary-diaries-season-2.md").read_text()
+        for line in ['title: "The Apothecary Diaries Season 2"', "year: 2025", "type: show", "status: finished",
+                     "finished: 2026-12-18", "rating: 3", 'poster: "/assets/images/films/the-apothecary-diaries-season-2.jpg"',
+                     'tags: ["Anime", "Crunchyroll"]', "bluesky_thread: https://bsky.app/profile/filmbyspec.bsky.social/post/s2"]:
+            self.assertIn(line, s2)
+        s3 = (self.repo / "_logs" / "the-apothecary-diaries-season-3.md").read_text()
+        self.assertIn("status: reading", s3)
+        self.assertNotIn("rating:", s3)
+
+    def test_run_twice_adds_nothing(self):
+        ds.discover(self.repo, "filmbyspec.bsky.social")
+        self.assertEqual(ds.discover(self.repo, "filmbyspec.bsky.social"), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

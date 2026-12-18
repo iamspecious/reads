@@ -22,9 +22,19 @@ BOOKS FINISH BY THEMSELVES (only with a score)
  as "x/5" (like "That was a solid 3/5"), the book is marked finished with
  that rating and that post's date. See close_books.py.
 
-WHY ONLY "reading" LOGS
- Once you mark a book finished (or dropped), there's nothing more to fetch,
- so it stops asking Bluesky about it. That keeps each run quick and polite
+SHOW REVIEWS FROM THE FILMS ACCOUNT
+ It also looks for show (anime) reviews posted on the films Bluesky account
+ and starts their logs, with cover art, on the Films half. See
+ discover_shows.py.
+
+WHY ONLY "reading" LOGS (and ones finished in the last 3 days)
+ Once a book or show is finished (or dropped), there's soon nothing more to
+ fetch, so it stops asking Bluesky about it. It keeps following a thread for
+ 3 days after it's finished, so last thoughts posted after the score still
+ come in, and a show reviewed with a score straight away still gets its
+ replies.
+ Tripped me up: without the 3 days, a show posted with "3/5" on day one was
+ "finished" before its first sync, so its thread was never fetched at all. That keeps each run quick and polite
  to Bluesky's servers. To sync a finished book one last time, use the
  "Import Bluesky thread" button instead.
 
@@ -41,17 +51,24 @@ HOW TO RUN IT BY HAND (not needed normally)
 import argparse
 import re
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
 import close_books
 import discover_books
+import discover_shows
 import import_bluesky
 
 REPO = Path(__file__).resolve().parent.parent
 
 
-def logs_to_sync(repo):
-    """Return (slug, thread link) for every log that's still being read and has a thread."""
+# How long a finished log's thread keeps being followed.
+FOLLOW_FINISHED = timedelta(days=3)
+
+
+def logs_to_sync(repo, today=None):
+    """Return (slug, thread link) for every log with a thread that's being read, or finished in the last 3 days."""
+    today = today or date.today()
     found = []
     for path in sorted((repo / "_logs").glob("*.md")):
         text = path.read_text(encoding="utf-8")
@@ -60,7 +77,10 @@ def logs_to_sync(repo):
         fm = parts[1] if len(parts) == 3 else ""
         status = re.search(r"^status:\s*(\S+)", fm, re.MULTILINE)
         thread = re.search(r"^bluesky_thread:\s*(\S+)", fm, re.MULTILINE)
-        if status and status.group(1) == "reading" and thread:
+        finished = re.search(r"^finished:\s*(\d{4}-\d{2}-\d{2})", fm, re.MULTILINE)
+        recent = bool(status and status.group(1) == "finished" and finished
+                      and today - date.fromisoformat(finished.group(1)) <= FOLLOW_FINISHED)
+        if status and (status.group(1) == "reading" or recent) and thread:
             # The link may be written with or without quote marks.
             found.append((path.stem, thread.group(1).strip("\"'")))
     return found
@@ -83,9 +103,18 @@ def main(argv=None):
     except (SystemExit, Exception) as err:  # noqa: BLE001 (any problem here shouldn't stop the sync)
         print(f"Couldn't check for new reading threads this time: {err}")
 
+    # Then the same for show reviews on the films account (discover_shows.py).
+    try:
+        films = re.search(r"^bluesky_films:\s*(\S+)", (Path(args.repo) / "_config.yml").read_text(encoding="utf-8"), re.MULTILINE)
+        if films:
+            for line in discover_shows.discover(Path(args.repo), films.group(1), dry_run=args.dry_run):
+                print(line)
+    except (SystemExit, Exception) as err:  # noqa: BLE001
+        print(f"Couldn't check for new show reviews this time: {err}")
+
     todo = logs_to_sync(Path(args.repo))
     if not todo:
-        print("No logs to sync (none are 'reading' with a bluesky_thread link).")
+        print("No logs to sync (none are 'reading', or just finished, with a bluesky_thread link).")
         return 0
 
     failed = []

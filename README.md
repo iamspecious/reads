@@ -15,7 +15,7 @@ The site has three halves, switched with the **Books | Games | Films** tabs at t
 | | Books by Spec | Tech by Spec | Films by Spec |
 |---|---|---|---|
 | Address | `/reads/` | `/reads/games/` | `/reads/films/` |
-| What's in it | books (and shows, for now) | games | films, from Letterboxd |
+| What's in it | books | games | films (from Letterboxd) and shows (from Bluesky) |
 | Logo and colours | book logo, pink → violet → teal | Tech logo, deep purple → blue | clapperboard logo, purple → cyan |
 | Top box | Currently reading | Currently playing | none (films are logged once watched) |
 | Log pages open | oldest first (from chapter 1 down) | newest first (latest session on top) | newest first |
@@ -39,6 +39,27 @@ The **Films** tab (Films by Spec) fills itself from your Letterboxd diary (lette
 - Letterboxd's "may contain spoilers" warning shows as a small **Spoilers** label.
 
 Only films you log from now on come in (the feed holds your newest ~50). Lists aren't brought over. Your full name from Letterboxd is never put on the site. To sync straight away, press *Run workflow* on the *Sync Letterboxd* action. The name of the account is `letterboxd:` in `_config.yml`.
+
+### Shows and anime (from Bluesky)
+
+Letterboxd doesn't do anime, so shows are reviewed on the films Bluesky account (**filmbyspec.bsky.social**) and appear on the Films tab looking just like a Letterboxd film. The Bluesky sync spots a review when a **top post** (not a reply) starts like this:
+
+```
+The Apothecary Diaries Season 2
+3/5                     ← or TBD while you're still watching
+Crunchyroll
+Release date: 2025
+Your review…
+```
+
+The score can also go on the title line ("Love is like a cocktail 3/5 stars"). The year line can be "2026", "Release date: 2025" or "Release Year: 2023". What matters: a score (or TBD) in the first two lines, and a year somewhere in the first five. Ordinary posts are never picked up.
+
+- The show gets its own page with **cover art** found on AniList (a big public anime database) and downloaded into the site, your **stars**, "Watched", and **Anime** plus where you watched it as tags.
+- Your review post and **every reply under it** come in, word for word. The review post shows your stars.
+- **TBD** puts the show under **Currently watching**. When a later reply in that thread has a score ("4/5"), it's marked watched with that score.
+- Replies keep syncing for **3 days** after a show (or book) is finished, so last thoughts still come in.
+- Each season is its own review: "Season 1", "Season 2" and "Season 3" each get a page and their own art.
+- If AniList has no match (a live-action show, say), the show just has no poster.
 
 ## Games played in seasons (Wild Rift)
 
