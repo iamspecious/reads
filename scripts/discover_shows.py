@@ -22,6 +22,11 @@ THE SHAPE OF A REVIEW POST
  Tripped me up: the first real posts used both layouts, and three different
  year lines ("2026", "Release date:  2025", "Release Year: 2023").
 
+A WRONG YEAR IS FIXED
+ If the title is an exact match for a show on AniList, AniList's year is
+ used on the site (the post itself stays as Spec wrote it). So "Attack on
+ Titan … Release: 2019" shows as 2013, with the first season's art.
+
 WHAT IT DOES FOR EACH NEW ONE
  1. Writes _logs/<title>.md: type show, the year, where it was watched (as
     a tag), the thread link, and either
@@ -101,18 +106,33 @@ def read_review(text):
     }
 
 
-def anilist_cover(title, year):
-    """(cover art link, AniList page) for the show, or (None, None).
+def same_title(a, b):
+    """True if two titles are the same once case and punctuation are ignored."""
+    def key(t):
+        return re.sub(r"[^a-z0-9]+", "", (t or "").lower())
+    return bool(key(a)) and key(a) == key(b)
 
-    Asks AniList for anime matching the title, and prefers one from the same
-    year. "Season 1" is often just the show's plain name on AniList, so if
-    nothing matches, it tries again without "Season 1".
+
+def anilist_cover(title, year):
+    """(cover art link, AniList page, AniList's year) for the show, or (None, None, None).
+
+    How it picks:
+     1. A show whose English or Japanese title is EXACTLY the title Spec
+        wrote (ignoring capitals and punctuation) wins, whatever year Spec
+        wrote. Its year comes back too, so the site can show the right one.
+     2. Otherwise, the closest match from the year Spec wrote, or the top
+        match if none is from that year.
+    "Season 1" is often just the show's plain name on AniList, so if nothing
+    matches, it tries again without "Season 1".
+    Tripped me up: Spec's Attack on Titan review said "Release: 2019", and
+    picking by year chose Season 3 Part 2 (2019). The first season is from
+    2013. Trusting an exact title first fixes that, and corrects the year.
     """
     tries = [title]
     if re.search(r"\s+season\s+1$", title, re.IGNORECASE):
         tries.append(re.sub(r"\s+season\s+1$", "", title, flags=re.IGNORECASE))
     query = ("query($s:String){Page(perPage:8){media(search:$s,type:ANIME)"
-             "{seasonYear startDate{year} siteUrl coverImage{extraLarge large}}}}")
+             "{seasonYear startDate{year} siteUrl title{english romaji} coverImage{extraLarge large}}}}")
     for search in tries:
         body = json.dumps({"query": query, "variables": {"s": search}}).encode()
         req = urllib.request.Request(ANILIST, data=body, headers={
@@ -123,11 +143,12 @@ def anilist_cover(title, year):
             continue
         def year_of(m):
             return str(m.get("seasonYear") or (m.get("startDate") or {}).get("year") or "")
-        pick = next((m for m in media if year_of(m) == str(year)), media[0])
+        exact = next((m for m in media if any(same_title(search, t) for t in (m.get("title") or {}).values())), None)
+        pick = exact or next((m for m in media if year_of(m) == str(year)), media[0])
         cover = (pick.get("coverImage") or {}).get("extraLarge") or (pick.get("coverImage") or {}).get("large")
         if cover and cover.startswith("https://"):
-            return cover, pick.get("siteUrl")
-    return None, None
+            return cover, pick.get("siteUrl"), (year_of(pick) or None) if exact else None
+    return None, None, None
 
 
 def save_poster(url, slug, repo):
@@ -188,7 +209,7 @@ def recent_reviews(handle):
 
 def discover(repo, handle, dry_run=False):
     """Start a log for every new review post, and repair missing posters. Returns what was done."""
-    repaired = fill_missing_posters(repo, dry_run)
+    repaired = fill_missing_posters(repo, dry_run) + fix_recent_matches(repo, dry_run=dry_run)
     logs = {p: discover_books.read_front_matter(p) for p in sorted((repo / "_logs").glob("*.md"))}
     linked = {imp.RKEY_IN_URL_RE.search(f["bluesky_thread"]).group(1)
               for f in logs.values() if f.get("bluesky_thread") and imp.RKEY_IN_URL_RE.search(f["bluesky_thread"])}
@@ -211,7 +232,12 @@ def discover(repo, handle, dry_run=False):
         poster = anilist = None
         if not dry_run:
             try:
-                cover, anilist = anilist_cover(review["title"], review["year"])
+                cover, anilist, true_year = anilist_cover(review["title"], review["year"])
+                # An exact title match on AniList knows the real release year.
+                # The site uses that one; Spec's post itself is never changed.
+                if true_year and true_year != review["year"]:
+                    print(f"  {review['title']}: year {review['year']} -> {true_year} (from AniList)")
+                    review["year"] = true_year
                 if cover:
                     poster = save_poster(cover, slug, repo)
             except Exception as err:  # noqa: BLE001 (no poster is fine; the review still goes up)
@@ -242,11 +268,57 @@ def fill_missing_posters(repo, dry_run=False):
             done.append(f"Would fetch the missing poster for {f.get('title')}")
             continue
         try:
-            cover, _ = anilist_cover(f.get("title", ""), f.get("year", ""))
+            cover, _, _ = anilist_cover(f.get("title", ""), f.get("year", ""))
             if cover and save_poster(cover, path.stem, repo) == f["poster"]:
                 done.append(f"Fetched the missing poster for {f.get('title')}")
         except Exception as err:  # noqa: BLE001
             print(f"  Couldn't fetch the poster for {f.get('title')}: {err}")
+    return done
+
+
+def fix_recent_matches(repo, today=None, dry_run=False):
+    """Re-check shows from the last week against AniList and fix a wrong year and art.
+
+    Why: a show might have come in before the "exact title wins" rule existed
+    (Attack on Titan nearly did), or AniList might add the show a little
+    after Spec's review. Only shows from the last 7 days are checked, so the
+    sync doesn't ask AniList about every show every time.
+    """
+    from datetime import date, timedelta
+    today = today or date.today()
+    done = []
+    for path in sorted((repo / "_logs").glob("*.md")):
+        f = discover_books.read_front_matter(path)
+        if f.get("type") != "show":
+            continue
+        when = f.get("finished") or f.get("started") or ""
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", when) or today - date.fromisoformat(when) > timedelta(days=7):
+            continue
+        try:
+            cover, url, true_year = anilist_cover(f.get("title", ""), f.get("year", ""))
+        except Exception as err:  # noqa: BLE001
+            print(f"  Couldn't re-check {f.get('title')}: {err}")
+            continue
+        if not url or (url == f.get("anilist") and (not true_year or true_year == f.get("year"))):
+            continue  # already right
+        if dry_run:
+            done.append(f"Would fix {f.get('title')}")
+            continue
+        text = path.read_text(encoding="utf-8")
+        head, sep, rest = text[4:].partition("\n---\n")
+        if true_year:
+            head = re.sub(r"(?m)^year:.*$", f"year: {true_year}", head, count=1)
+        head = re.sub(r"(?m)^anilist:.*$", f"anilist: {url}", head, count=1) if "anilist:" in head else head + f"\nanilist: {url}"
+        poster = f.get("poster", "")
+        if poster and cover:
+            old = repo / poster.lstrip("/")
+            if old.exists():
+                old.unlink()
+            new = save_poster(cover, path.stem, repo)
+            if new and new != poster:
+                head = re.sub(r"(?m)^poster:.*$", f"poster: {json.dumps(new)}", head, count=1)
+        path.write_text("---\n" + head + sep + rest, encoding="utf-8")
+        done.append(f"Fixed {f.get('title')}: year {f.get('year')} -> {true_year or f.get('year')}, art from {url}")
     return done
 
 
