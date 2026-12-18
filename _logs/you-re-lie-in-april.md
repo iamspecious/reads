@@ -1,0 +1,11 @@
+---
+title: "You’re lie in April"
+year: 2014
+type: show
+status: finished
+started:
+finished: 2026-12-18
+rating: 3
+tags: ["Crunchyroll"]
+bluesky_thread: https://bsky.app/profile/filmbyspec.bsky.social/post/3n4xh3jqnak2a
+---
