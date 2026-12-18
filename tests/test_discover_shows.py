@@ -12,6 +12,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import discover_shows as ds  # noqa: E402
 
+ds.ANILIST_PAUSE = 0  # tests never talk to AniList, so no need to wait
+
 S3 = "The Apothecary Diaries Season 3\nTBD \nCrunchyroll \n2026\n\nI’m having a similar issue with season three"
 S2 = "The Apothecary Diaries Season 2\n3/5\nCrunchyroll\nRelease date:  2025\n\nI think I struggled with season two more"
 S1 = "The Apothecary Diaries Season 1\n4/5 \nCrunchyroll \nRelease Year: 2023\n\nWe have a robust and assured protagonist"
@@ -128,6 +130,25 @@ class DiscoverTests(unittest.TestCase):
         self.assertEqual(ds.search_tries("Tokikawa: Over the moon for you"),
                          ["Tokikawa: Over the moon for you", "Over the moon for you", "Tokikawa"])
         self.assertEqual(ds.plain_name("The Apothecary Diaries Season 3 Part 1"), "The Apothecary Diaries Season 3")
+
+    def test_waits_and_retries_when_anilist_is_busy(self):
+        import io, json as _json, urllib.error
+        calls = []
+        class Resp(io.BytesIO):
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+        def fake_urlopen(req, timeout=30):
+            calls.append(1)
+            if len(calls) == 1:
+                raise urllib.error.HTTPError(ds.ANILIST, 429, "Too Many Requests", {"Retry-After": "0"}, None)
+            return Resp(_json.dumps({"data": {"Page": {"media": []}}}).encode())
+        real, pause = ds.urllib.request.urlopen, ds.ANILIST_PAUSE
+        ds.urllib.request.urlopen, ds.ANILIST_PAUSE = fake_urlopen, 0
+        try:
+            self.assertEqual(ds.ask_anilist(b"{}"), {"data": {"Page": {"media": []}}})
+            self.assertEqual(len(calls), 2)  # busy once, then answered
+        finally:
+            ds.urllib.request.urlopen, ds.ANILIST_PAUSE = real, pause
 
     def test_title_matching(self):
         self.assertTrue(ds.same_title("Kaguya-sama: Love Is War", "Kaguya-sama: Love is War"))
