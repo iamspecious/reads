@@ -196,6 +196,14 @@ class ImportTests(unittest.TestCase):
         self.assertIsNone(imp.find_chapter("10 reasons Nesta is insufferable"))
         self.assertIsNone(imp.find_chapter("It was 3:00 when I finished"))
         self.assertIsNone(imp.find_chapter("no chapter number here"))
+        # Episodes, for shows (stored like chapters, shown as "Ep 47" on a show).
+        self.assertEqual(imp.find_chapter("EP 12: Maomao is back"), 12)
+        self.assertEqual(imp.find_chapter("Ep. 3 was fun"), 3)
+        self.assertEqual(imp.find_chapter("ep47 thoughts"), 47)
+        self.assertEqual(imp.find_chapter("Episodes 47-49: a lot happened"), "47-49")
+        self.assertEqual(imp.find_chapter("because after episode 47, we just go straight"), 47)
+        self.assertIsNone(imp.find_chapter("an epic 3 hours"))
+        self.assertIsNone(imp.find_chapter("deep 5 thoughts"))
         # Part and chapter together (the real Divorcing thread), kept as written.
         self.assertEqual(imp.find_chapter("Part 1 Chapter 2: So, is this letter"), "Part 1 Chapter 2")
         self.assertEqual(imp.find_chapter("Chapter 1 Part 4: I understand"), "Chapter 1 Part 4")

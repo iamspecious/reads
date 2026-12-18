@@ -1,7 +1,7 @@
 ---
 date: 2026-12-18 07:56:36 +0100
 log: the-apothecary-diaries-season-3
-chapter:
+chapter: 49
 source_url: https://bsky.app/profile/filmbyspec.bsky.social/post/3n4wg37oazk2s
 ---
 So there hasn’t been a lot of Irish, either the final book, the locusts. We’ve just kind of moved straight onto the grain and I struggle with that when we get the core of what the season is meant to be in episode 49, the start of the season, and we don’t touch it again till closer to episode 55

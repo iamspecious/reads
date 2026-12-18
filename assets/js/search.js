@@ -120,7 +120,7 @@
       // Keep only this half's logs and entries.
       data = data.filter(function (it) { return config.types.indexOf(it.y) !== -1; });
       items = data.map(function (it) {
-        it._hay = fold([it.g, it.a, it.y, it.s, (it.tg || []).join(' '), it.c ? 'ch ' + it.c + ' chapter ' + it.c + ' s' + it.c + ' season ' + it.c : '', it.x].join(' '));
+        it._hay = fold([it.g, it.a, it.y, it.s, (it.tg || []).join(' '), it.c ? 'ch ' + it.c + ' chapter ' + it.c + ' s' + it.c + ' season ' + it.c + ' ep ' + it.c + ' episode ' + it.c : '', it.x].join(' '));
         return it;
       });
       status.textContent = '';
