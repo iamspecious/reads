@@ -322,8 +322,20 @@ TWO_PART_RE = re.compile(
     re.IGNORECASE)
 
 
+# Episodes, for shows: "EP 47", "Ep. 47", "ep47", "Episode 47", and ranges
+# like "Episodes 47-49" or "EPs 3 to 5". Saved the same way as a chapter (a
+# number, or "47-49" for a range); on a show's page the tag reads "Ep 47"
+# instead of "Ch 47" (see _includes/chapter-label.html).
+# \b means "start of a word", so "epic 3" or "deep 5" don't count.
+# Tripped me up (nearly): Spec writes "EP" in capitals and "episode" in full
+# in different posts, so both, in any case, have to work.
+EPISODE_RE = re.compile(
+    r"\bep(?:isodes?|s)?\.?\s*#?\s*(\d{1,4})\b(?:\s*(?:-|–|—|to|through|thru)\s*(\d{1,4})\b)?",
+    re.IGNORECASE)
+
+
 def find_chapter(text):
-    """Return the chapter: 12, "7-9" for a range, a name like "Prelude", or None.
+    """Return the chapter or episode: 12, "7-9" for a range, a name like "Prelude", or None.
 
     A marker at the very start of the post wins over a chapter mentioned
     later on, so "Prelude: … unlike chapter 3 …" is the prelude.
@@ -331,12 +343,12 @@ def find_chapter(text):
     two = TWO_PART_RE.match(text)
     if two:
         return re.sub(r"\s+", " ", two.group(1)).strip()
-    m = CHAPTER_RE.match(text.lstrip()) or BARE_CHAPTER_RE.match(text)
+    m = CHAPTER_RE.match(text.lstrip()) or EPISODE_RE.match(text.lstrip()) or BARE_CHAPTER_RE.match(text)
     if not m:
         named = NAMED_CHAPTER_RE.match(text)
         if named:
             return re.sub(r"\s+", " ", named.group(1)).strip()
-        m = CHAPTER_RE.search(text)
+        m = CHAPTER_RE.search(text) or EPISODE_RE.search(text)
     if not m:
         return None
     start, end = m.group(1), m.group(2)
