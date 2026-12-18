@@ -1,0 +1,13 @@
+---
+title: "Sword Art Online: Season 1"
+year: 2012
+type: show
+status: finished
+started:
+finished: 2026-12-18
+rating: 4
+poster: "/assets/images/films/sword-art-online-season-1.jpg"
+anilist: https://anilist.co/anime/11757
+tags: ["Anime", "Crunchyroll"]
+bluesky_thread: https://bsky.app/profile/filmbyspec.bsky.social/post/3n4wmcbvnac2d
+---
