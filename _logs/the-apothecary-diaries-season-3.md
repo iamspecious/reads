@@ -1,5 +1,5 @@
 ---
-title: "The Apothecary Diaries Season 3"
+title: "The Apothecary Diaries Season 3 Part 1"
 year: 2026
 type: show
 status: reading
