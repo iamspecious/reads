@@ -117,7 +117,16 @@
   }
 
   // What goes before a chapter number: "S23" for seasons, "Ch 12" otherwise.
-  function label(l) { return l.progress === 'season' ? 'S' : 'Ch '; }
+  // The word before a log's last tag, matching the site: "S23" for a season,
+  // "Ep 12" for a show, "Ch 12" for a book, and nothing before a named tag
+  // ("Level 19", "Prelude"), which already says what it is.
+  // Tripped me up: this always said "Ch ", so a show read "Ch 49" and a game
+  // tagged "Level 19" read "Ch Level 19".
+  function label(l) {
+    if (l.progress === 'season') return 'S';
+    if (/[a-z]/i.test(String(l.lastChapter))) return '';
+    return l.type === 'show' ? 'Ep ' : 'Ch ';
+  }
 
   function show(id) {
     steps.forEach(function (s) { $(s).hidden = s !== id; });
@@ -146,7 +155,7 @@
     // textContent (not innerHTML) so a title can never turn into HTML.
     var t = document.createElement('span'); t.className = 'pick-title'; t.textContent = l.title;
     var s = document.createElement('span'); s.className = 'pick-sub';
-    s.textContent = l.creator + ' · ' + l.type +
+    s.textContent = (l.creator ? l.creator + ' · ' : '') + l.type +
       (l.pending ? ' · new, waiting for the site to update' : '') +
       (l.count ? ' · ' + l.count + (l.count === 1 ? ' entry' : ' entries') : '') +
       (l.lastChapter ? ' · last: ' + label(l) + l.lastChapter : '');
@@ -207,7 +216,7 @@
     // The number box is "Season" for games played in seasons (Wild Rift
     // ranked), "Chapter" for everything else. Same box, same file field.
     $('chapter-label').textContent = l.progress === 'season' ? 'Season' : 'Chapter';
-    $('w-title').textContent = l.title + ' — ' + l.creator;
+    $('w-title').textContent = l.title + (l.creator ? ' — ' + l.creator : '');
     $('w-last').textContent = l.pending ? 'New log. If you tapped Commit for it on GitHub, you’re all set to write the first entry.'
       : l.count ? 'Last entry ' + l.lastDate + (l.lastChapter ? ', ' + label(l) + l.lastChapter : '') + ': “' + l.lastText + '”'
       : 'No entries yet.';
