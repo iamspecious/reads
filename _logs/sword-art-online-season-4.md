@@ -7,7 +7,7 @@ started:
 finished: 2026-12-18
 rating: 0
 poster: "/assets/images/films/sword-art-online-season-4.jpg"
-anilist: https://anilist.co/anime/104437
+anilist: https://anilist.co/anime/108759
 tags: ["Crunchyroll"]
 bluesky_thread: https://bsky.app/profile/filmbyspec.bsky.social/post/3n4wmrqoya22d
 ---

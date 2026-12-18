@@ -2,11 +2,12 @@
 title: "The Apothecary Diaries Season 3 Part 1"
 year: 2026
 type: anime
-status: reading
+status: finished
 started: 2026-12-18
-finished:
 poster: "/assets/images/films/the-apothecary-diaries-season-3.jpg"
 anilist: https://anilist.co/anime/195516
 tags: ["Crunchyroll"]
 bluesky_thread: https://bsky.app/profile/filmbyspec.bsky.social/post/3n4wfmqetws2s
+finished: 2026-12-18
+rating: 3
 ---
