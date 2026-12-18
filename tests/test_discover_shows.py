@@ -20,11 +20,14 @@ COCKTAIL = "Love is like a cocktail 3/5 stars\nCrunchyroll \nRelease Date: 2017\
 
 class ReadTests(unittest.TestCase):
     def test_real_posts(self):
-        self.assertEqual(ds.read_review(S2), {"title": "The Apothecary Diaries Season 2", "rating": "3", "platform": "Crunchyroll", "year": "2025"})
+        self.assertEqual(ds.read_review(S2), {"title": "The Apothecary Diaries Season 2", "rating": "3", "platform": "Crunchyroll", "year": "2025", "watched": True})
         self.assertEqual(ds.read_review(S1)["rating"], "4")
         self.assertEqual(ds.read_review(S1)["year"], "2023")
         s3 = ds.read_review(S3)
         self.assertIsNone(s3["rating"])
+        self.assertFalse(s3["watched"])  # TBD: still watching
+        lion = ds.read_review("March Comes In Like A Lion\nUndecided\nCrunchyroll\nRelease Date: 2016\n\nThis is probably")
+        self.assertEqual((lion["title"], lion["rating"], lion["watched"], lion["year"]), ("March Comes In Like A Lion", None, True, "2016"))
         self.assertEqual((s3["title"], s3["year"]), ("The Apothecary Diaries Season 3", "2026"))
         c = ds.read_review(COCKTAIL)
         self.assertEqual((c["title"], c["rating"], c["platform"], c["year"]), ("Love is like a cocktail", "3", "Crunchyroll", "2017"))
@@ -50,7 +53,7 @@ class DiscoverTests(unittest.TestCase):
                      post("chat", "Just a thought", "2026-12-18T06:00:00Z")]
         self._x, self._a, self._s = ds.imp.xrpc, ds.anilist_cover, ds.save_poster
         ds.imp.xrpc = lambda method, **p: {"feed": self.feed}
-        ds.anilist_cover = lambda title, year: ("https://s4.anilist.co/cover.jpg", "https://anilist.co/anime/1", None)
+        ds.anilist_cover = lambda title, year: ("https://s4.anilist.co/cover.jpg", "https://anilist.co/anime/1", None, None)
         def fake_save(url, slug, repo):
             # Like the real one: writes the picture and returns its site path.
             p = repo / "assets/images/films" / f"{slug}.jpg"
@@ -67,9 +70,9 @@ class DiscoverTests(unittest.TestCase):
         done = ds.discover(self.repo, "filmbyspec.bsky.social")
         self.assertEqual(len(done), 2)
         s2 = (self.repo / "_logs" / "the-apothecary-diaries-season-2.md").read_text()
-        for line in ['title: "The Apothecary Diaries Season 2"', "year: 2025", "type: show", "status: finished",
+        for line in ['title: "The Apothecary Diaries Season 2"', "year: 2025", "type: anime", "status: finished",
                      "finished: 2026-12-18", "rating: 3", 'poster: "/assets/images/films/the-apothecary-diaries-season-2.jpg"',
-                     'tags: ["Anime", "Crunchyroll"]', "bluesky_thread: https://bsky.app/profile/filmbyspec.bsky.social/post/s2"]:
+                     'tags: ["Crunchyroll"]', "bluesky_thread: https://bsky.app/profile/filmbyspec.bsky.social/post/s2"]:
             self.assertIn(line, s2)
         s3 = (self.repo / "_logs" / "the-apothecary-diaries-season-3.md").read_text()
         self.assertIn("status: reading", s3)
@@ -93,7 +96,7 @@ class DiscoverTests(unittest.TestCase):
         # The real Attack on Titan post said 2019; the show is from 2013.
         self.feed = [{"post": {"uri": "at://did:plc:x/app.bsky.feed.post/aot", "record": {
             "text": "Attack on Titan\n2.5/5\nCrunchyroll\nRelease: 2019\n\nThoughts", "createdAt": "2026-12-18T08:00:00Z"}}}]
-        ds.anilist_cover = lambda title, year: ("https://s4.anilist.co/aot.jpg", "https://anilist.co/anime/16498", "2013")
+        ds.anilist_cover = lambda title, year: ("https://s4.anilist.co/aot.jpg", "https://anilist.co/anime/16498", "2013", None)
         ds.discover(self.repo, "filmbyspec.bsky.social")
         log = (self.repo / "_logs" / "attack-on-titan.md").read_text()
         self.assertIn("year: 2013", log)
@@ -104,7 +107,7 @@ class DiscoverTests(unittest.TestCase):
         (self.repo / "_logs" / "attack-on-titan.md").write_text(
             '---\ntitle: "Attack on Titan"\nyear: 2019\ntype: show\nstatus: finished\nstarted:\nfinished: 2026-12-18\nrating: 2.5\n'
             'poster: "/assets/images/films/attack-on-titan.jpg"\nanilist: https://anilist.co/anime/104578\ntags: []\n---\n')
-        ds.anilist_cover = lambda title, year: ("https://s4.anilist.co/aot.jpg", "https://anilist.co/anime/16498", "2013")
+        ds.anilist_cover = lambda title, year: ("https://s4.anilist.co/aot.jpg", "https://anilist.co/anime/16498", "2013", None)
         from datetime import date
         done = ds.fix_recent_matches(self.repo, today=date(2026, 12, 19))
         self.assertEqual(len(done), 1)
@@ -114,6 +117,17 @@ class DiscoverTests(unittest.TestCase):
         self.assertTrue((self.repo / "assets/images/films/attack-on-titan.jpg").exists())
         self.assertEqual(ds.fix_recent_matches(self.repo, today=date(2026, 12, 19)), [])  # nothing more to fix
         self.assertEqual(ds.fix_recent_matches(self.repo, today=date(2027, 1, 30)), [])   # too old to re-check
+
+    def test_near_titles(self):
+        self.assertTrue(ds.near_title("Tokikawa: Over the moon for you", "TONIKAWA: Over The Moon For You"))
+        self.assertFalse(ds.near_title("The Apothecary Diaries Season 2", "The Apothecary Diaries Season 3"))  # numbers differ
+        self.assertFalse(ds.near_title("Summer Pockets", "Summer Pockets REFLECTION BLUE"))
+
+    def test_search_tries(self):
+        self.assertEqual(ds.search_tries("Sword Art Online: Season 4"), ["Sword Art Online: Season 4", "Sword Art Online"])
+        self.assertEqual(ds.search_tries("Tokikawa: Over the moon for you"),
+                         ["Tokikawa: Over the moon for you", "Over the moon for you", "Tokikawa"])
+        self.assertEqual(ds.plain_name("The Apothecary Diaries Season 3 Part 1"), "The Apothecary Diaries Season 3")
 
     def test_title_matching(self):
         self.assertTrue(ds.same_title("Kaguya-sama: Love Is War", "Kaguya-sama: Love is War"))

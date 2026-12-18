@@ -125,7 +125,7 @@
   function label(l) {
     if (l.progress === 'season') return 'S';
     if (/[a-z]/i.test(String(l.lastChapter))) return '';
-    return l.type === 'show' ? 'Ep ' : 'Ch ';
+    return (l.type === 'show' || l.type === 'anime') ? 'Ep ' : 'Ch ';
   }
 
   function show(id) {

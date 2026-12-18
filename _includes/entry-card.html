@@ -63,11 +63,12 @@
       A show reviewed on Bluesky: its first post (the review itself) shows the
       show's stars too, so it looks like a Letterboxd review.
     {% endcomment %}
-    {% if e.rating %}{% include rating.html value=e.rating %}{% elsif parent.type == "show" and parent.rating and e.source_url == parent.bluesky_thread %}{% include rating.html value=parent.rating %}{% endif %}
+    {% comment %} Shows and anime have episodes, and their review post shows their stars. {% endcomment %}
+    {% if parent.type == "show" or parent.type == "anime" %}{% assign is_show = true %}{% else %}{% assign is_show = false %}{% endif %}
+    {% if e.rating %}{% include rating.html value=e.rating %}{% elsif is_show and parent.rating and e.source_url == parent.bluesky_thread %}{% include rating.html value=parent.rating %}{% endif %}
     {% if e.watched %}<span class="entry-watched">Watched {{ e.watched | date: "%-d %b %Y" }}</span>{% endif %}
     {% if e.spoilers %}<span class="chip chip-spoiler">Spoilers</span>{% endif %}
     {% comment %} A show's numbered tag means an episode ("Ep 12"), not a chapter. {% endcomment %}
-    {% if parent.type == "show" %}{% assign is_show = true %}{% else %}{% assign is_show = false %}{% endif %}
     {% if e.chapter %}<span class="chip">{% if parent.progress == "season" %}{% include chapter-label.html chapter=e.chapter season=true %}{% else %}{% include chapter-label.html chapter=e.chapter episode=is_show %}{% endif %}</span>{% endif %}
   </header>
 

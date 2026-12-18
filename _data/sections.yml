@@ -41,7 +41,7 @@ games:
 films:
   name: Films by Spec
   home: /films/
-  types: [film, show]
+  types: [film, anime, show]
   doing: watching
   logo: /assets/images/logo-films-160.jpg
   about: Film reviews and ratings by Spec.
