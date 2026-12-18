@@ -1,0 +1,10 @@
+---
+date: 2026-12-18 04:48:03 +0100
+log: the-wild-robot-2024
+chapter:
+source_url: https://letterboxd.com/filmsbyspec/film/the-wild-robot/
+letterboxd_id: letterboxd-review-1636537699
+watched: 2024-10-12
+rating: 3
+---
+I really enjoyed this. I don't know if it's just my nostalgia for good animated films and the philosophy I have that "children's" animation can handle difficult topics. But this is proof that it can. The movie is hugely relevant in the world that we live in today, as is the book, so you should go and watch and read both.
