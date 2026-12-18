@@ -38,6 +38,6 @@ sitemap: false
 {%- capture text -%}{% include entry-text.html entry=e %}{%- endcapture -%}
 {%- assign cs = e.chapter | append: "" -%}{%- assign cs_lo = cs | downcase -%}{%- assign cs_up = cs | upcase -%}
 {%- assign anchor = e.path | split: "/" | last | split: "." | first | prepend: "e-" -%}
-{"k":"e","u":{{ parent.url | append: "#" | append: anchor | relative_url | jsonify }},"g":{{ parent.title | default: e.log | jsonify }},"y":{{ parent.type | jsonify }},"c":{{ e.chapter | jsonify }},"cl":{% if parent.progress == "season" %}"S"{% elsif cs_lo != cs_up %}""{% elsif parent.type == "show" %}"Ep "{% else %}"Ch "{% endif %},"d":{{ e.date | date: "%-d %b %Y" | jsonify }},"x":{{ text | jsonify }}}{% unless forloop.last %},{% endunless %}
+{"k":"e","u":{{ parent.url | append: "#" | append: anchor | relative_url | jsonify }},"g":{{ parent.title | default: e.log | jsonify }},"y":{{ parent.type | jsonify }},"c":{{ e.chapter | jsonify }},"cl":{% if parent.progress == "season" %}"S"{% elsif cs_lo != cs_up %}""{% elsif parent.type == "show" or parent.type == "anime" %}"Ep "{% else %}"Ch "{% endif %},"d":{{ e.date | date: "%-d %b %Y" | jsonify }},"x":{{ text | jsonify }}}{% unless forloop.last %},{% endunless %}
 {%- endfor -%}
 ]

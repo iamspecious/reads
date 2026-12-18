@@ -30,15 +30,16 @@
   <fieldset>
     <legend>Type</legend>
     <label><input type="radio" name="type" value="" checked> All</label>
-    {% for t in present %}<label><input type="radio" name="type" value="{{ t }}"> {{ t | capitalize }}s</label>
+    {% comment %} "Books", "Games", "Films", "Shows", but "Anime" (the word has no plural). {% endcomment %}
+    {% for t in present %}<label><input type="radio" name="type" value="{{ t }}"> {{ t | capitalize }}{% unless t == "anime" %}s{% endunless %}</label>
     {% endfor %}
   </fieldset>
   {% endif %}
   <fieldset>
     <legend>Status</legend>
     <label><input type="radio" name="status" value="" checked> All</label>
-    {% comment %} Films are always "Watched" (logged after watching), so their list skips the other two filters. {% endcomment %}
-    {% unless sec_key == "films" %}<label><input type="radio" name="status" value="reading"> {{ sec.doing | capitalize }}</label>{% endunless %}
+    {% comment %} Films never get "Did not finish", so the Films list skips that filter. Anime can be mid-watch, so "Watching" stays. {% endcomment %}
+    <label><input type="radio" name="status" value="reading"> {{ sec.doing | capitalize }}</label>
     <label><input type="radio" name="status" value="finished"> {% if sec_key == "films" %}Watched{% else %}Finished{% endif %}</label>
     {% unless sec_key == "films" %}<label><input type="radio" name="status" value="dropped"> Did not finish</label>{% endunless %}
   </fieldset>
