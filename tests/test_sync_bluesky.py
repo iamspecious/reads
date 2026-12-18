@@ -28,6 +28,8 @@ class SyncTests(unittest.TestCase):
         log("quoted-thread", "reading", f'"{THREAD}"')
         log("reading-no-thread", "reading")
         log("finished-with-thread", "finished", THREAD)
+        # Finished 2 days before "today" in the test: still followed for a while.
+        (logs / "just-finished.md").write_text(f"---\ntitle: T\nstatus: finished\nfinished: 2026-12-16\nbluesky_thread: {THREAD}\n---\n")
         self.calls = []
         self._real = sync_bluesky.import_bluesky.main
         sync_bluesky.import_bluesky.main = lambda argv: self.calls.append(argv)
@@ -37,8 +39,12 @@ class SyncTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_only_reading_logs_with_a_thread(self):
-        found = sync_bluesky.logs_to_sync(self.repo)
-        self.assertEqual(found, [("quoted-thread", THREAD), ("reading-with-thread", THREAD)])
+        from datetime import date
+        found = sync_bluesky.logs_to_sync(self.repo, today=date(2026, 12, 18))
+        self.assertEqual(found, [("just-finished", THREAD), ("quoted-thread", THREAD), ("reading-with-thread", THREAD)])
+        # A week later, the finished one isn't followed any more.
+        later = sync_bluesky.logs_to_sync(self.repo, today=date(2026, 12, 25))
+        self.assertEqual(later, [("quoted-thread", THREAD), ("reading-with-thread", THREAD)])
 
     def test_one_failure_does_not_stop_the_rest(self):
         def flaky(argv):
@@ -48,7 +54,7 @@ class SyncTests(unittest.TestCase):
         sync_bluesky.import_bluesky.main = flaky
         code = sync_bluesky.main(["--repo", str(self.repo)])
         self.assertEqual(code, 1)
-        self.assertEqual([c[1] for c in self.calls], ["quoted-thread", "reading-with-thread"])
+        self.assertEqual([c[1] for c in self.calls if c[1] != "just-finished"], ["quoted-thread", "reading-with-thread"])
 
     def test_dry_run_is_passed_on(self):
         sync_bluesky.main(["--repo", str(self.repo), "--dry-run"])

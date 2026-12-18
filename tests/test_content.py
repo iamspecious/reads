@@ -56,9 +56,12 @@ class ContentTests(unittest.TestCase):
             with self.subTest(log=slug):
                 self.assertRegex(slug, r"^[a-z0-9]+(-[a-z0-9]+)*$", "file name must be lowercase-with-dashes")
                 self.assertTrue(f.get("title"), "needs a title")
-                # Films have a year instead (Letterboxd's feed has no director).
-                if f.get("type") == "film":
-                    self.assertTrue(f.get("creator") or f.get("year"), "a film needs a creator or a year")
+                # Films and shows have a year instead (Letterboxd's feed and
+                # Spec's show reviews don't name a director or studio).
+                # Tripped me up: this first allowed it for films only, so the
+                # first real show reviews failed the check.
+                if f.get("type") in ("film", "show"):
+                    self.assertTrue(f.get("creator") or f.get("year"), "a film or show needs a creator or a year")
                 else:
                     self.assertTrue(f.get("creator"), "needs a creator")
                 self.assertIn(f.get("type"), TYPES)

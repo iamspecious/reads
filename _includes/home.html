@@ -18,7 +18,9 @@
     {% assign le = site.entries | where: "log", l.slug | sort: "date" %}
     {% assign last_ch = nil %}
     {% for x in le reversed %}{% if x.chapter %}{% assign last_ch = x.chapter %}{% break %}{% endif %}{% endfor %}
-    <a class="now-item" href="{{ l.url | relative_url }}">
+    {% comment %} A show or film with a poster shows it small beside its name, like Latest does. {% endcomment %}
+    <a class="now-item{% if l.poster %} now-has-poster{% endif %}" href="{{ l.url | relative_url }}">
+      {% if l.poster %}<img class="now-poster" src="{{ l.poster | relative_url }}" alt="" loading="lazy">{% endif %}
       <span class="now-title">{{ l.title }}</span>
       <span class="now-creator">{{ l.creator | default: l.year }}</span>
       {% comment %}

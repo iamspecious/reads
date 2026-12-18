@@ -13,12 +13,10 @@
 #   logo     the picture beside the name; leave blank for none
 #   about    one plain line for search engines and link previews
 #   tab      the word on its Books | Games tab
-#
-# Shows sit with books for now, because there's no Shows half yet.
 books:
   name: Books by Spec
   home: /
-  types: [book, show]
+  types: [book]
   doing: reading
   logo: /assets/images/logo-160.jpg
   about: Chapter-by-chapter reading logs by Spec.
@@ -35,14 +33,15 @@ games:
   logo: /assets/images/logo-tech-160.jpg
   about: Play-by-play gaming logs by Spec.
   tab: Games
-# Films by Spec: filled by Spec's Letterboxd diary (scripts/sync_letterboxd.py),
-# with the clapperboard logo and its purple-to-cyan colours. Films are
-# watched in one go, so they're logged as "finished" ("Watched" on the
-# site) and there's never a "Currently watching" box.
+# Films by Spec: films from Spec's Letterboxd diary (scripts/sync_letterboxd.py)
+# and shows (mostly anime, which Letterboxd doesn't do) reviewed on the films
+# Bluesky account (scripts/discover_shows.py), with the clapperboard logo and
+# its purple-to-cyan colours. Finished ones show as "Watched"; a show still
+# being watched ("TBD" in its review) shows under "Currently watching".
 films:
   name: Films by Spec
   home: /films/
-  types: [film]
+  types: [film, show]
   doing: watching
   logo: /assets/images/logo-films-160.jpg
   about: Film reviews and ratings by Spec.
