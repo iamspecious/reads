@@ -568,3 +568,5 @@ mark { background: color-mix(in srgb, #e06a95 25%, transparent); color: inherit;
 .now-has-poster { display: grid; grid-template-columns: 64px 1fr; column-gap: 12px; }
 .now-has-poster > :not(.now-poster) { grid-column: 2; }
 .now-poster { grid-column: 1; grid-row: 1 / span 6; width: 64px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; }
+/* The small "Sync: Bluesky ↗ · Letterboxd ↗" line under the footer, for Spec. */
+.footer-sync { margin-top: 8px; font-size: 0.8rem; color: var(--muted); }
