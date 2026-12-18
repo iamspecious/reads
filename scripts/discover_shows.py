@@ -54,6 +54,8 @@ import difflib
 import json
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 from datetime import datetime
 from pathlib import Path
@@ -65,6 +67,8 @@ REPO = Path(__file__).resolve().parent.parent
 ANILIST = "https://graphql.anilist.co"
 USER_AGENT = "reads-show-reviews/1.0 (+static site)"
 MAX_POSTER = 5 * 1024 * 1024
+# Seconds to wait before each question to AniList (see ask_anilist).
+ANILIST_PAUSE = 1.0
 
 SCORE_RE = re.compile(r"(?<![\d./])([0-5](?:\.\d{1,2})?)\s*/\s*5(?![\d/])")
 TBD_RE = re.compile(r"\bTBD\b", re.IGNORECASE)
@@ -176,6 +180,32 @@ def near_title(a, b):
     return difflib.SequenceMatcher(None, ka, kb).ratio() >= 0.9
 
 
+def ask_anilist(body):
+    """Send one question to AniList and return its answer, politely.
+
+    AniList allows only so many questions a minute. So this waits a moment
+    before each one, and if AniList still says "too many requests" (HTTP
+    429), it waits as long as AniList asks (up to a minute) and tries again,
+    twice at most.
+    Tripped me up: the weekly re-check asked about every recent show on
+    each sync, AniList said 429, and March Comes In Like A Lion went live
+    without its poster.
+    """
+    for attempt in range(3):
+        time.sleep(ANILIST_PAUSE)
+        req = urllib.request.Request(ANILIST, data=body, headers={
+            "Content-Type": "application/json", "Accept": "application/json", "User-Agent": USER_AGENT})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.load(resp)
+        except urllib.error.HTTPError as err:
+            if err.code != 429 or attempt == 2:
+                raise
+            wait = err.headers.get("Retry-After") if err.headers else None
+            time.sleep(min(int(wait) if wait and wait.isdigit() else 30, 60))
+    return {}
+
+
 def anilist_cover(title, year):
     """(cover art, AniList page, AniList's year, AniList's name) for the show.
 
@@ -219,10 +249,7 @@ def anilist_cover(title, year):
             body = json.dumps({"query": query_year, "variables": {"s": search, "y": only_year}}).encode()
         else:
             body = json.dumps({"query": query, "variables": {"s": search}}).encode()
-        req = urllib.request.Request(ANILIST, data=body, headers={
-            "Content-Type": "application/json", "Accept": "application/json", "User-Agent": USER_AGENT})
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            media = json.load(resp).get("data", {}).get("Page", {}).get("media", []) or []
+        media = ask_anilist(body).get("data", {}).get("Page", {}).get("media", []) or []
         # Exact means the title as written, or its plain name (without
         # "Season 1"/"Part 1"). A shortened LATER season ("Sword Art Online"
         # for "Season 4") is never exact, or it would land on season one.
@@ -395,6 +422,13 @@ def fix_recent_matches(repo, today=None, dry_run=False):
             continue
         when = f.get("finished") or f.get("started") or ""
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", when) or today - date.fromisoformat(when) > timedelta(days=7):
+            continue
+        # Only shows that look unfinished are re-checked: no poster, no
+        # AniList link, or not yet marked anime. Complete ones are left
+        # alone, so the sync doesn't ask AniList about every show each time.
+        complete = (f.get("type") == "anime" and f.get("anilist") and f.get("poster")
+                    and (repo / f["poster"].lstrip("/")).exists())
+        if complete:
             continue
         try:
             cover, url, true_year, true_name = anilist_cover(f.get("title", ""), f.get("year", ""))
