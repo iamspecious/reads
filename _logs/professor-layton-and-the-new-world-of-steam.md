@@ -7,4 +7,5 @@ started:
 finished:
 release: "2026"
 tags: []
+poster: "/assets/images/covers/professor-layton-and-the-new-world-of-steam.jpg"
 ---

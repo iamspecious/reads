@@ -7,4 +7,5 @@ started:
 finished:
 release: "2027"
 tags: []
+poster: "/assets/images/covers/kingdom-hearts-iv.jpg"
 ---
