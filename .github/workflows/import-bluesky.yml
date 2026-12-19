@@ -42,7 +42,7 @@ permissions:
 # The queue is shared with the timed "Sync Bluesky threads" workflow, so an
 # import and a sync can never run at once and add the same posts twice.
 concurrency:
-  group: bluesky
+  group: site-writes
   cancel-in-progress: false
 
 jobs:

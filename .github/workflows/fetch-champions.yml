@@ -24,6 +24,11 @@ permissions:
   contents: write
   pages: write
 
+# Shares one queue with the syncs, so they never save at the same moment.
+concurrency:
+  group: site-writes
+  cancel-in-progress: false
+
 jobs:
   fetch:
     runs-on: ubuntu-latest

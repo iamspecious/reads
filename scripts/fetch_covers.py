@@ -127,13 +127,27 @@ def game_cover(title):
         tall = f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{steam['id']}/library_600x900.jpg"
         if exists(tall):
             return tall
-    data = get_json("https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({
-        "action": "query", "generator": "search", "gsrsearch": f"{title} video game", "gsrlimit": 3,
-        "prop": "pageimages", "piprop": "original", "format": "json"}))
+    # pilicense=any: box art is never a "free" picture, and without this
+    # Wikipedia only hands out free ones, so every game came back empty.
+    # Tripped me up: Zelda and Danganronpa found their pages but no picture.
+    def wiki(search):
+        return get_json("https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({
+            "action": "query", "generator": "search", "gsrsearch": f"{search} video game", "gsrlimit": 3,
+            "prop": "pageimages", "piprop": "original", "pilicense": "any", "format": "json"}))
+    data = wiki(title)
+    if not (data.get("query") or {}).get("pages"):
+        # Nothing found: follow Wikipedia's own "did you mean…?" spelling,
+        # so "Danganrompa 2x2" still finds "Danganronpa 2×2".
+        hint = get_json("https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({
+            "action": "query", "list": "search", "srsearch": f"{title} video game", "srinfo": "suggestion",
+            "srlimit": 1, "format": "json"}))
+        suggestion = ((hint.get("query") or {}).get("searchinfo") or {}).get("suggestion")
+        if suggestion:
+            data = wiki(re.sub(r"\s*video game\s*$", "", suggestion))
     pages = sorted((data.get("query") or {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
     for p in pages:
         src = (p.get("original") or {}).get("source", "")
-        if src.startswith("https://") and alike(title, p.get("title", "").split(" (")[0]) >= 0.8:
+        if src.startswith("https://") and alike(title.replace("x", "×"), p.get("title", "").split(" (")[0].replace("x", "×")) >= 0.8:
             return src
     if steam:
         # Steam's own wide banner: the store page's picture, there for every game.
