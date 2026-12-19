@@ -41,6 +41,7 @@ import json
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -101,13 +102,31 @@ def book_cover(title, author):
     return None
 
 
+def exists(url):
+    """True if the picture is really there (asked without downloading it)."""
+    time.sleep(PAUSE)
+    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return resp.status == 200
+    except urllib.error.HTTPError:
+        return False
+
+
 def game_cover(title):
-    """A cover link from Steam, then Wikipedia, or None."""
+    """A cover link: Steam's tall cover, then Wikipedia, then Steam's wide banner, or None.
+
+    Tripped me up: a game that isn't out yet (Professor Layton and the New
+    World of Steam) is on Steam but has no tall cover yet, so asking for one
+    gave "not found". Now it checks first, and falls back.
+    """
     items = get_json("https://store.steampowered.com/api/storesearch/?" + urllib.parse.urlencode(
         {"term": title, "cc": "us", "l": "en"})).get("items", [])
-    for it in items:
-        if alike(title, it.get("name", "")) >= 0.8:
-            return f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{it['id']}/library_600x900.jpg"
+    steam = next((it for it in items if alike(title, it.get("name", "")) >= 0.8), None)
+    if steam:
+        tall = f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{steam['id']}/library_600x900.jpg"
+        if exists(tall):
+            return tall
     data = get_json("https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({
         "action": "query", "generator": "search", "gsrsearch": f"{title} video game", "gsrlimit": 3,
         "prop": "pageimages", "piprop": "original", "format": "json"}))
@@ -116,6 +135,12 @@ def game_cover(title):
         src = (p.get("original") or {}).get("source", "")
         if src.startswith("https://") and alike(title, p.get("title", "").split(" (")[0]) >= 0.8:
             return src
+    if steam:
+        # Steam's own wide banner: the store page's picture, there for every game.
+        details = get_json(f"https://store.steampowered.com/api/appdetails?appids={steam['id']}&filters=basic")
+        header = ((details.get(str(steam["id"])) or {}).get("data") or {}).get("header_image")
+        if header and header.startswith("https://"):
+            return header
     return None
 
 

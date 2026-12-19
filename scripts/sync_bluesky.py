@@ -85,7 +85,9 @@ def logs_to_sync(repo, today=None):
         finished = re.search(r"^finished:\s*(\d{4}-\d{2}-\d{2})", fm, re.MULTILINE)
         recent = bool(status and status.group(1) == "finished" and finished
                       and today - date.fromisoformat(finished.group(1)) <= FOLLOW_FINISHED)
-        if status and (status.group(1) == "reading" or recent) and thread:
+        # "planned" too: a wish-list post's thread (Spec's thoughts on a game
+        # they're looking forward to) comes in like any other.
+        if status and (status.group(1) in ("reading", "planned") or recent) and thread:
             # The link may be written with or without quote marks.
             found.append((path.stem, thread.group(1).strip("\"'")))
     return found

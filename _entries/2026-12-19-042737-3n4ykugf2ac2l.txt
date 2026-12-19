@@ -1,6 +1,6 @@
 ---
 date: 2026-12-19 04:27:37 +0100
-log: the-100-girlfriends-who-really-really-really-love-you-season
+log: the-100-girlfriends-who-really-really-really-love-you-season-2
 chapter:
 source_url: https://bsky.app/profile/filmbyspec.bsky.social/post/3n4ykugf2ac2l
 ---

@@ -23,6 +23,12 @@ class ReadTests(unittest.TestCase):
         self.assertEqual((r["kind"], r["title"], r["release"]), ("wish", "Hollow Knight: Silksong", "2027-03-12"))
         self.assertEqual(dg.read_post("Wishlist: Hades III")["release"], None)
         self.assertEqual(dg.read_post("Wish list - Some Game\nTBA")["release"], "TBA")
+        # The real first wish-list posts: platform with an aside, a month, thoughts below.
+        kh = dg.read_post("Wishlist: Kingdom Hearts IV\nPS5 (unless I get a review code through @lorebyspec.bsky.social)\n"
+                          "Release date: 2027\n\nI'm so ready")
+        self.assertEqual((kh["platform"], kh["release"]), ("PS5", "2027"))
+        dr = dg.read_post("Wishlist: Danganrompa 2x2\nPS5 (I want my trophies :))\nRelease Date: Jan 2027\n\nI love it")
+        self.assertEqual((dr["platform"], dr["release"]), ("PS5", "2027-01"))
 
     def test_playing_and_played(self):
         p = dg.read_post("Clair Obscur: Expedition 33\nPS5\nRelease date: 2025\n\nFirst thoughts…")

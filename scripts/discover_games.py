@@ -6,7 +6,9 @@ account (techbyspec.bsky.social), wish list included.
 THE SHAPES OF A POST (a top post, not a reply)
  1. A wish-list game:
         Wishlist: Hollow Knight: Silksong
-        Release: 12 March 2027        <- optional; a date, a year, or TBA
+        Nintendo Switch 2             <- optional platform
+        Release: 12 March 2027        <- optional; a date, a month, a year, or TBA
+        (thoughts…)                   <- optional; they come in as an entry
     -> "Want to play" on the Games Board, or "Coming 12 Mar 2027".
  2. A game being played, then thoughts in replies as Spec plays:
         Title
@@ -79,6 +81,12 @@ def read_release(line):
             return date(int(m[2]), MONTHS[m[1][:3].lower()], int(m[0])).isoformat()
         except ValueError:
             pass
+    # "Dec 2026" / "November 2026": a month, kept as "2026-12".
+    # Tripped me up: Spec's first wish-list posts gave months, and only the
+    # year was kept, so "Coming Jan 2027" read as just "2027".
+    mm = re.search(r"\b([A-Za-z]{3,})\.?,?\s+(\d{4})\b", text)
+    if mm and mm.group(1)[:3].lower() in MONTHS:
+        return f"{mm.group(2)}-{MONTHS[mm.group(1)[:3].lower()]:02d}"
     year = YEAR_RE.search(text)
     return year.group(1) if year else None
 
@@ -93,8 +101,23 @@ def read_post(text):
         return None
     wish = WISH_RE.match(lines[0])
     if wish:
-        release = next((read_release(l) for l in lines[1:3] if read_release(l)), None)
-        return {"kind": "wish", "title": wish.group("title"), "release": release, "rating": None, "platform": ""}
+        # The lines after the title, in any order: a release line and a
+        # platform ("Nintendo Switch 2 or PS5"). Anything in brackets after
+        # the platform is Spec's aside, so the tag leaves it off; the whole
+        # post, aside included, still shows word for word as the entry.
+        # Only the block above the first blank line is the header; below it
+        # are Spec's thoughts, which must never be taken for a platform.
+        # Tripped me up: "PS5 (unless I get a review code through …)" was
+        # too long to count, so a line of thoughts became the platform.
+        header = [l.strip() for l in (text or "").strip().split("\n\n")[0].splitlines() if l.strip()]
+        release, platform = None, ""
+        for l in header[1:4]:
+            bare = re.sub(r"\s*\(.*$", "", l).strip(" -–—:|")
+            if re.match(r"^\s*release", l, re.IGNORECASE) or read_release(l) == "TBA" or (YEAR_RE.search(l) and read_release(l) and len(bare) < 25 and not re.search(r"[a-z]{4,}\s+[a-z]{4,}", bare.lower().replace("november", "").replace("december", ""))):
+                release = release or read_release(l)
+            elif not platform and bare:
+                platform = bare
+        return {"kind": "wish", "title": wish.group("title"), "release": release, "rating": None, "platform": platform}
     head = lines[:4]
     if len(head) < 3:
         return None
@@ -174,7 +197,22 @@ def discover(repo, handle, dry_run=False):
             if "seasons:" in head or f.get("progress") or f.get("status") != "planned":
                 continue
             if post_info["kind"] == "wish":
-                continue  # already on the wish list
+                # Already on the wish list. If it came in before wish posts
+                # were linked (no thread yet), add the thread, platform and
+                # release now, so Spec's thoughts come in as entries.
+                if f.get("bluesky_thread"):
+                    continue
+                if post_info["release"]:
+                    head = re.sub(r'(?m)^release:.*$', f'release: "{post_info["release"]}"', head, count=1) if "release:" in head \
+                        else head + f'\nrelease: "{post_info["release"]}"'
+                if post_info["platform"] and re.search(r"(?m)^tags: \[\]\s*$", head):
+                    head = re.sub(r"(?m)^tags: \[\]\s*$", f"tags: {json.dumps([post_info['platform']], ensure_ascii=False)}", head, count=1)
+                head += f"\nbluesky_thread: {thread}"
+                if not dry_run:
+                    write_head(match, head, rest)
+                done.append(f"Linked wish-list post for '{f.get('title')}'")
+                linked.add(rkey)
+                continue
             # A wish-list game being started: move the same card along.
             head = re.sub(r"(?m)^status:.*$", "status: finished" if post_info["rating"] else "status: reading", head, count=1)
             head = re.sub(r"(?m)^started:.*$", f"started: {day}", head, count=1)
@@ -205,8 +243,9 @@ def discover(repo, handle, dry_run=False):
         if release:
             lines.append(f'release: "{release}"')
         lines.append(f"tags: {json.dumps([post_info['platform']] if post_info['platform'] else [], ensure_ascii=False)}")
-        if post_info["kind"] != "wish":
-            lines.append(f"bluesky_thread: {thread}")
+        # Every post is linked, wish lists included, so Spec's thoughts come
+        # in as entries and show under Latest.
+        lines.append(f"bluesky_thread: {thread}")
         lines.append("---")
         if not dry_run:
             (repo / "_logs" / f"{slug}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

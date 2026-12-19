@@ -597,3 +597,34 @@ mark { background: color-mix(in srgb, #e06a95 25%, transparent); color: inherit;
 .board-sub { color: var(--muted); font-size: 0.8rem; }
 .board-text .chip, .board-text .rating { align-self: flex-start; font-size: 0.75rem; }
 .board-more { margin: 10px 0 0; font-size: 0.85rem; }
+
+/* ── Smooth changes between tabs ──
+   Moving between pages (say Books to Games), the browser blends the old
+   page into the new one instead of cutting: the header's gradient melts
+   from one half's colours into the other's, the white tab highlight slides
+   across to the new tab, and the page glow blends too.
+   Why names: each named part is animated on its own; everything else
+   (the page itself) gently cross-fades.
+   Browsers that can't do this (Firefox for now) just switch instantly, as
+   before, and anyone with "reduce motion" turned on gets no animation.
+   Tripped me up (nearly): this only works between pages of the same site,
+   which is exactly what the tabs are. */
+@view-transition { navigation: auto; }
+.brand-strip { view-transition-name: brand-strip; }
+.site-header { view-transition-name: site-header; }
+.section-tabs a[aria-current="true"] { view-transition-name: active-tab; }
+.brand-logo { view-transition-name: brand-logo; }
+/* The name fades out, THEN the new one fades in, so "BOOKS BY SPEC" and
+   "TECH BY SPEC" never sit on top of each other mid-way.
+   Tripped me up: with the normal cross-fade the two names overlapped and
+   looked ghostly halfway through. */
+.brand-name { view-transition-name: brand-name; }
+::view-transition-old(brand-name) { animation: 0.2s ease-in both fade-out-quick; }
+::view-transition-new(brand-name) { animation: 0.25s ease-out 0.2s both fade-in-late; }
+@keyframes fade-out-quick { to { opacity: 0; } }
+@keyframes fade-in-late { from { opacity: 0; } }
+::view-transition-group(*) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}

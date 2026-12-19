@@ -34,7 +34,7 @@ Each tab has a **Board**, laid out like Trello: **Want to read / play / watch** 
 Cards move by themselves:
 - **A book on your TBR** moves to *Reading* when you post its "My thoughts as I read through…" opener (a small difference in the title is fine), then to *Read* when you post your "x/5".
 - **Games** come from **techbyspec.bsky.social**:
-  - `Wishlist: Game title` (optionally a line like `Release: 12 March 2027`, a year, or `TBA`) → *Want to play*, or **Coming 12 Mar 2027**.
+  - `Wishlist: Game title`, then optionally a platform line and a release line (`Release Date: Jan 2027`, a full date, a year, or `TBA`), then your thoughts → *Want to play*, or **Coming Jan 2027**. Your thoughts (and any replies) show under Games' **Latest**, labelled with the wish-list status. An aside in brackets after the platform stays in your post but not in the platform tag.
   - `Title / Platform / Release date`, then your thoughts as replies → *Playing*. A later reply with "x/5" → *Played*.
   - `Title / Score / Platform / Release date` → *Played*, with stars.
   
@@ -42,7 +42,7 @@ Cards move by themselves:
 - **Anime** moves as you post reviews (TBD → *Watching*, a score → *Watched*).
 - **Anything else:** ask Claude to add, move or remove a card.
 
-Covers come by themselves (the *Fetch portraits* action): books from **Open Library**, games from **Steam**, then **Wikipedia**. Small indie books often have no cover anywhere; those show as text cards (Claude can add one if you point at it). A book or game it couldn't find a cover for is listed in `scripts/.covers-not-found.txt` so it isn't searched for again; delete its line to make it try again.
+Covers come by themselves (the *Fetch portraits* action): books from **Open Library**; games from **Steam's** tall cover, then **Wikipedia**, then Steam's wide banner (for games not out yet). Small indie books often have no cover anywhere; those show as text cards (Claude can add one if you point at it). A book or game it couldn't find a cover for is listed in `scripts/.covers-not-found.txt` so it isn't searched for again; delete its line to make it try again.
 
 Your TBR was imported from your spreadsheet (TBR and To buy tabs; "To buy" ones carry a small label). It's a plain list: no scores or ranking on the site.
 
