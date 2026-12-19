@@ -6,6 +6,7 @@ status: planned
 started:
 finished:
 release: "2027"
-tags: []
+tags: ["PS5"]
 poster: "/assets/images/covers/kingdom-hearts-iv.jpg"
+bluesky_thread: https://bsky.app/profile/techbyspec.bsky.social/post/3n4ymutur3q2l
 ---

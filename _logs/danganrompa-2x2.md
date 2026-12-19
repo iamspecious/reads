@@ -5,6 +5,7 @@ type: game
 status: planned
 started:
 finished:
-release: "2027"
-tags: []
+release: "2027-01"
+tags: ["PS5"]
+bluesky_thread: https://bsky.app/profile/techbyspec.bsky.social/post/3n4ymjzxm7a2l
 ---
