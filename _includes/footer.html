@@ -7,21 +7,19 @@
   The "Sync" line is for Spec: one tap opens a sync's page on GitHub, where
   "Run workflow" pulls new things in straight away (GitHub's timer for the
   automatic syncs is unreliable). It's on every page of a half, so Spec
-  never has to go looking. Books: Bluesky (reading threads). Films: Bluesky
-  (show reviews) and Letterboxd (films). Games has nothing to sync.
+  never has to go looking. Books, Games (Tech by Spec) and Anime: Bluesky.
+  Films: Bluesky and Letterboxd.
   Anyone else who taps it just sees a GitHub page; only Spec can run it.
 {% endcomment %}
 {% assign feed_url = sec.home | append: "feed.xml" %}
 <footer class="site-footer">
   <div class="wrap footer-row">
     <span>{{ sec.name }}</span>
-    <span><a href="{{ feed_url | relative_url }}">RSS</a> · {% if sec_key == "films" %}<a href="https://letterboxd.com/{{ site.letterboxd }}/" rel="me noopener">Letterboxd</a>{% else %}<a href="https://bsky.app/profile/{{ site.bluesky }}" rel="me noopener">Bluesky</a>{% endif %}</span>
+    <span><a href="{{ feed_url | relative_url }}">RSS</a> · {% if sec_key == "films" %}<a href="https://letterboxd.com/{{ site.letterboxd }}/" rel="me noopener">Letterboxd</a>{% elsif sec_key == "anime" %}<a href="https://bsky.app/profile/{{ site.bluesky_films }}" rel="me noopener">Bluesky</a>{% elsif sec_key == "games" %}<a href="https://bsky.app/profile/{{ site.bluesky_games }}" rel="me noopener">Bluesky</a>{% else %}<a href="https://bsky.app/profile/{{ site.bluesky }}" rel="me noopener">Bluesky</a>{% endif %}</span>
   </div>
-  {% if sec_key == "books" or sec_key == "films" %}
   <div class="wrap footer-sync">
     Sync:
     <a href="https://github.com/{{ site.repository }}/actions/workflows/bluesky-sync.yml" rel="noopener">Bluesky ↗</a>
     {% if sec_key == "films" and site.letterboxd %} · <a href="https://github.com/{{ site.repository }}/actions/workflows/letterboxd-sync.yml" rel="noopener">Letterboxd ↗</a>{% endif %}
   </div>
-  {% endif %}
 </footer>

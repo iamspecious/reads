@@ -1,0 +1,8 @@
+---
+layout: null
+sitemap: false
+section: anime
+permalink: /anime/feed.xml
+---
+{%- comment -%} The Anime feed. Everything is in _includes/feed.xml, shared with the other halves. {%- endcomment -%}
+{%- include feed.xml -%}

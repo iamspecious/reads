@@ -5,6 +5,10 @@
   agrees), but on the Games side that reads oddly, so it's shown as
   "Playing" there. "dropped" is shown as "Did not finish", the words Spec
   uses for books put down part-way. A finished film is "Watched".
+  "planned" (on the TBR / wish list) is "Want to read", "Want to play" or
+  "Want to watch", from the half's "want" word. A game with a release date
+  still to come shows "Coming 12 Mar 2027" instead (give release=).
   Needs section.html included first.
 {%- endcomment -%}
-{%- if include.status == "finished" and sec_key == "films" -%}Watched{%- elsif include.status == "reading" -%}{{ sec.doing | capitalize }}{%- elsif include.status == "dropped" -%}Did not finish{%- else -%}{{ include.status | capitalize }}{%- endif -%}
+{%- assign today_s = site.time | date: "%Y-%m-%d" -%}{%- assign rel_s = include.release | append: "" -%}
+{%- if include.status == "planned" and rel_s != "" and rel_s > today_s -%}Coming {% if rel_s.size == 10 %}{{ rel_s | date: "%-d %b %Y" }}{% else %}{{ rel_s }}{% endif %}{%- elsif include.status == "planned" and rel_s == "TBA" -%}Coming soon{%- elsif include.status == "planned" -%}Want to {{ sec.want | default: "read" }}{%- elsif include.status == "finished" and sec.done -%}{{ sec.done }}{%- elsif include.status == "reading" -%}{{ sec.doing | capitalize }}{%- elsif include.status == "dropped" -%}Did not finish{%- else -%}{{ include.status | capitalize }}{%- endif -%}

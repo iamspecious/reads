@@ -13,11 +13,15 @@
 #   logo     the picture beside the name; leave blank for none
 #   about    one plain line for search engines and link previews
 #   tab      the word on its Books | Games tab
+#   want     the word in "Want to read / play / watch" (the TBR / wish list)
+#   done     the word for a finished one on the Board ("Read", "Played")
 books:
   name: Books by Spec
   home: /
   types: [book]
   doing: reading
+  want: read
+  done: Read
   logo: /assets/images/logo-160.jpg
   about: Chapter-by-chapter reading logs by Spec.
   tab: Books
@@ -30,6 +34,8 @@ games:
   home: /games/
   types: [game]
   doing: playing
+  want: play
+  done: Played
   logo: /assets/images/logo-tech-160.jpg
   about: Play-by-play gaming logs by Spec.
   tab: Games
@@ -41,8 +47,23 @@ games:
 films:
   name: Films by Spec
   home: /films/
-  types: [film, anime, show]
+  types: [film]
   doing: watching
+  want: watch
+  done: Watched
   logo: /assets/images/logo-films-160.jpg
   about: Film reviews and ratings by Spec.
   tab: Films
+# Anime (and any other shows): its own tab, so films and anime don't mix,
+# but wearing the Films by Spec name, logo and colours, because the reviews
+# come from the films Bluesky account (scripts/discover_shows.py).
+anime:
+  name: Films by Spec
+  home: /anime/
+  types: [anime, show]
+  doing: watching
+  want: watch
+  done: Watched
+  logo: /assets/images/logo-films-160.jpg
+  about: Anime reviews and ratings by Spec.
+  tab: Anime

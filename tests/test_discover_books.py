@@ -101,6 +101,18 @@ class DiscoverTests(unittest.TestCase):
         text = (self.repo / "_logs" / "piranesi.md").read_text()
         self.assertIn("bluesky_thread: https://bsky.app/profile/booksbyspec.bsky.social/post/p1\n---\nnote\n", text)
 
+    def test_tbr_book_moves_to_reading(self):
+        (self.repo / "_logs" / "howls-moving-castle.md").write_text(
+            '---\ntitle: "Howl\'s Moving Castle"\ncreator: "Diana Wynne Jones"\ntype: book\nstatus: planned\nstarted:\nfinished:\ntags: []\n---\n')
+        self.feed = [item("howl", "My thoughts as I read through Howls Moving Castle by Diana Wynne Jones")]
+        done = db.discover(self.repo, HANDLE, now=NOW)
+        self.assertIn("moved it from the TBR to Reading", done[0])
+        text = (self.repo / "_logs" / "howls-moving-castle.md").read_text()
+        self.assertIn("status: reading", text)
+        self.assertIn("started: 2026-11-18", text)
+        self.assertIn("bluesky_thread: https://bsky.app/profile/booksbyspec.bsky.social/post/howl", text)
+        self.assertEqual(len(list((self.repo / "_logs").glob("howl*"))), 1)  # no second card
+
     def test_dry_run_writes_nothing(self):
         self.feed = [item("newroot", "My thoughts as I go through A Court of Splintered Harmony by Sarah J Maas")]
         self.assertEqual(len(db.discover(self.repo, HANDLE, now=NOW, dry_run=True)), 1)

@@ -1,5 +1,5 @@
 ---
-title: "Women of Troy"
+title: "The Women of Troy"
 creator: "Pat Barker"
 type: book
 status: finished

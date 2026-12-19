@@ -15,6 +15,7 @@
 {% endcomment %}
 {% assign logs_url = sec.home | append: "logs/" %}
 {% assign search_url = sec.home | append: "search/" %}
+{% assign board_url = sec.home | append: "board/" %}
 <div class="brand-strip" aria-hidden="true"></div>
 <header class="site-header">
   <div class="wrap header-row">
@@ -22,7 +23,7 @@
       {% if sec.logo %}<img class="brand-logo" src="{{ sec.logo | relative_url }}" alt="" width="44" height="44">{% endif %}
       <span class="brand-name">{{ sec.name }}</span>
     </a>
-    <nav class="section-tabs" aria-label="Books, games or films">
+    <nav class="section-tabs" aria-label="Books, games, films or anime">
       {% for s in site.data.sections %}
         <a href="{{ s[1].home | relative_url }}"{% if s[0] == sec_key %} aria-current="true"{% endif %}>{{ s[1].tab }}</a>
       {% endfor %}
@@ -31,6 +32,7 @@
   <div class="wrap">
     <nav class="site-nav" aria-label="{{ sec.name }}">
       <a href="{{ sec.home | relative_url }}"{% if page.url == sec.home %} aria-current="page"{% endif %}>Latest</a>
+      <a href="{{ board_url | relative_url }}"{% if page.url == board_url %} aria-current="page"{% endif %}>Board</a>
       <a href="{{ logs_url | relative_url }}"{% if page.url == logs_url or page.collection == "logs" %} aria-current="page"{% endif %}>Logs</a>
       <a href="{{ search_url | relative_url }}"{% if page.url == search_url %} aria-current="page"{% endif %}>Search</a>
     </nav>

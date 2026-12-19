@@ -58,11 +58,15 @@ Spec keeps a reading list in a phone app (Read and Did Not Finish columns) and m
 - Genre hashtags become `tags:` ("#HistoricalFiction" → "Historical Fiction"). Leave out list-keeping tags: #Books, #Bought, #TBR, #DNF, #Currently.
 - Check a log with that slug doesn't already exist before adding it.
 
+## Board, TBR and wish lists
+
+`status: planned` is the TBR / wish list ("Want to read/play/watch" from `want:` in `_data/sections.yml`); games can have `release: "2027-03-12"` (or a year, or "TBA") and show "Coming …". Planned logs appear on each tab's Board (`_includes/board.html`), never in Logs. Cards move by status: a book opener links a planned book (`discover_books.py`, near-typo titles too) and makes it reading; Tech by Spec posts start or move games (`scripts/discover_games.py`, `bluesky_games:` in `_config.yml`); covers come from `scripts/fetch_covers.py` (Open Library, Steam, Wikipedia) into `assets/images/covers/`. **Never let Tech by Spec posts touch Wild Rift** (seasons/progress logs). Notes from Spec's TBR spreadsheet that are written *to* Spec (second person) are not Spec's words, so they never go on the site; their own reasons from the reading app do. No scores or ranking from the spreadsheet on the site.
+
 ## Films
 
 Films come only from Spec's Letterboxd diary (`scripts/sync_letterboxd.py`): one log per film (`type: film`, `year:` instead of `creator:`), one entry per watch with the review word for word. The feed carries Spec's full name: never put it on the site. Don't hand-edit film logs except to fix something Spec asks about; the next sync won't overwrite them.
 
-Shows (mostly anime) come from review posts on the films Bluesky account, `bluesky_films:` in `_config.yml` (`scripts/discover_shows.py`, run by the Bluesky sync): `type: anime` (or `show` if AniList doesn't know it), `year:`, cover art from AniList in `assets/images/films/`, and the thread synced like a book's. A review post is a top post with a score ("x/5") or "TBD" in its first two lines and a year in its first five; see the README for the shape. Each season is its own log.
+Anime has its own tab (`anime:` in `_data/sections.yml`, Films by Spec branding). Shows (mostly anime) come from review posts on the films Bluesky account, `bluesky_films:` in `_config.yml` (`scripts/discover_shows.py`, run by the Bluesky sync): `type: anime` (or `show` if AniList doesn't know it), `year:`, cover art from AniList in `assets/images/films/`, and the thread synced like a book's. A review post is a top post with a score ("x/5") or "TBD" in its first two lines and a year in its first five; see the README for the shape. Each season is its own log.
 
 ## Character cards
 

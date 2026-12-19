@@ -1,0 +1,9 @@
+---
+title: "The Metamorphosis"
+creator: "Franz Kafka"
+type: book
+status: planned
+started:
+finished:
+tags: ["Classic"]
+---

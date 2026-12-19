@@ -1,6 +1,6 @@
 ---
-title: "Legendborne"
-creator: "Tracey Deonn"
+title: "Legendborn"
+creator: "Tracy Deonn"
 type: book
 status: dropped
 started:

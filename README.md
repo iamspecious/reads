@@ -10,24 +10,41 @@ It's a plain Jekyll site built by GitHub Pages. No server, no paid services, no 
 
 ## What's on the site
 
-The site has three halves, switched with the **Books | Games | Films** tabs at the top.
+The site has four tabs at the top: **Books | Games | Films | Anime**.
 
-| | Books by Spec | Tech by Spec | Films by Spec |
-|---|---|---|---|
-| Address | `/reads/` | `/reads/games/` | `/reads/films/` |
-| What's in it | books | games | films (from Letterboxd) and shows (from Bluesky) |
-| Logo and colours | book logo, pink → violet → teal | Tech logo, deep purple → blue | clapperboard logo, purple → cyan |
-| Top box | Currently reading | Currently playing | none (films are logged once watched) |
-| Log pages open | oldest first (from chapter 1 down) | newest first (latest session on top) | newest first |
-| RSS feed | `/reads/feed.xml` | `/reads/games/feed.xml` | `/reads/films/feed.xml` |
+| | Books by Spec | Tech by Spec | Films by Spec | Films by Spec (Anime tab) |
+|---|---|---|---|---|
+| Address | `/reads/` | `/reads/games/` | `/reads/films/` | `/reads/anime/` |
+| What's in it | books | games | films (from Letterboxd) | anime and shows (from Bluesky) |
+| Comes from | booksbyspec on Bluesky | techbyspec on Bluesky | Letterboxd | filmbyspec on Bluesky |
+| Log pages open | oldest first | newest first | newest first | oldest first |
 
-Each half has its own **Latest** page (newest entries first), **Logs** list (filter by status) and **Search**. A log goes in whichever half matches its `type:`. On the Games side, `status: reading` shows as "Playing"; on Films, a finished film shows as "Watched".
+Each tab has its own **Latest** page (newest entries first), **Board**, **Logs** list (filter by status) and **Search**. A log goes in whichever half matches its `type:`. On the Games side, `status: reading` shows as "Playing"; on Films, a finished film shows as "Watched".
 
 - **Each log** has its own page, oldest entry first, so it reads like the journey.
 - **Tap an entry's timestamp** to get a link to that one entry, to share it.
 - **The look:** always dark, whatever the phone's setting. Each half wears its logo's colours: a gradient band behind the header, a soft glow at the top, a gradient border round the Currently box, and its own link and tag colour.
 
 Names, logos, which types go where, and words like "reading/playing" are all in `_data/sections.yml`. Colours are in `assets/css/reads.css` (`.theme-books` and `.theme-games`). The heading font is Bebas Neue, stored in the repo (free licence in `assets/fonts/OFL.txt`).
+
+## The Board (TBR and wish lists)
+
+Each tab has a **Board**, laid out like Trello: **Want to read / play / watch** → **Reading / Playing / Watching** → **Read / Played / Watched** → **Did not finish**, with covers. The TBR lives on the Board only, so the Logs list stays your actual history.
+
+Cards move by themselves:
+- **A book on your TBR** moves to *Reading* when you post its "My thoughts as I read through…" opener (a small difference in the title is fine), then to *Read* when you post your "x/5".
+- **Games** come from **techbyspec.bsky.social**:
+  - `Wishlist: Game title` (optionally a line like `Release: 12 March 2027`, a year, or `TBA`) → *Want to play*, or **Coming 12 Mar 2027**.
+  - `Title / Platform / Release date`, then your thoughts as replies → *Playing*. A later reply with "x/5" → *Played*.
+  - `Title / Score / Platform / Release date` → *Played*, with stars.
+  
+  Starting a wish-list game moves the same card. Wild Rift is never touched by these posts; its sessions keep working the usual way.
+- **Anime** moves as you post reviews (TBD → *Watching*, a score → *Watched*).
+- **Anything else:** ask Claude to add, move or remove a card.
+
+Covers come by themselves (the *Fetch portraits* action): books from **Open Library**, games from **Steam**, then **Wikipedia**. Small indie books often have no cover anywhere; those show as text cards (Claude can add one if you point at it). A book or game it couldn't find a cover for is listed in `scripts/.covers-not-found.txt` so it isn't searched for again; delete its line to make it try again.
+
+Your TBR was imported from your spreadsheet (TBR and To buy tabs; "To buy" ones carry a small label). It's a plain list: no scores or ranking on the site.
 
 ## Films (from Letterboxd)
 
