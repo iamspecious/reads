@@ -16,7 +16,7 @@ The site has four tabs at the top: **Books | Games | Films | Anime**.
 |---|---|---|---|---|
 | Address | `/reads/` | `/reads/games/` | `/reads/films/` | `/reads/anime/` |
 | What's in it | books | games | films (from Letterboxd) | anime and shows (from Bluesky) |
-| Comes from | booksbyspec on Bluesky | techbyspec on Bluesky | Letterboxd | filmbyspec on Bluesky |
+| Comes from | booksbyspec on Bluesky | techbyspec on Bluesky | Letterboxd | animebyspec on Bluesky |
 | Log pages open | oldest first | newest first | newest first | oldest first |
 
 Each tab has its own **Latest** page (newest entries first), **Board**, **Logs** list (filter by status) and **Search**. A log goes in whichever half matches its `type:`. On the Games side, `status: reading` shows as "Playing"; on Films, a finished film shows as "Watched".
@@ -59,7 +59,7 @@ Only films you log from now on come in (the feed holds your newest ~50). Lists a
 
 ### Shows and anime (from Bluesky)
 
-Letterboxd doesn't do anime, so shows are reviewed on the films Bluesky account (**filmbyspec.bsky.social**) and appear on the Films tab looking just like a Letterboxd film. The Bluesky sync spots a review when a **top post** (not a reply) starts like this:
+Letterboxd doesn't do anime, so shows are reviewed on the anime Bluesky account (**animebyspec.bsky.social**; older reviews on filmbyspec still count) and appear on the **Anime** tab looking just like a Letterboxd film. The Bluesky sync spots a review when a **top post** (not a reply) starts like this:
 
 ```
 The Apothecary Diaries Season 2

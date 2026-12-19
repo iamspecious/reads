@@ -15,7 +15,7 @@
 <footer class="site-footer">
   <div class="wrap footer-row">
     <span>{{ sec.name }}</span>
-    <span><a href="{{ feed_url | relative_url }}">RSS</a> · {% if sec_key == "films" %}<a href="https://letterboxd.com/{{ site.letterboxd }}/" rel="me noopener">Letterboxd</a>{% elsif sec_key == "anime" %}<a href="https://bsky.app/profile/{{ site.bluesky_films }}" rel="me noopener">Bluesky</a>{% elsif sec_key == "games" %}<a href="https://bsky.app/profile/{{ site.bluesky_games }}" rel="me noopener">Bluesky</a>{% else %}<a href="https://bsky.app/profile/{{ site.bluesky }}" rel="me noopener">Bluesky</a>{% endif %}</span>
+    <span><a href="{{ feed_url | relative_url }}">RSS</a> · {% if sec_key == "films" %}<a href="https://letterboxd.com/{{ site.letterboxd }}/" rel="me noopener">Letterboxd</a>{% elsif sec_key == "anime" %}<a href="https://bsky.app/profile/{{ site.bluesky_anime | default: site.bluesky_films }}" rel="me noopener">Bluesky</a>{% elsif sec_key == "games" %}<a href="https://bsky.app/profile/{{ site.bluesky_games }}" rel="me noopener">Bluesky</a>{% else %}<a href="https://bsky.app/profile/{{ site.bluesky }}" rel="me noopener">Bluesky</a>{% endif %}</span>
   </div>
   <div class="wrap footer-sync">
     Sync:
