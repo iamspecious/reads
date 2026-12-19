@@ -1,6 +1,8 @@
 # fetch-champions.yml — downloads two kinds of portraits:
 #  - champions: the mains listed in your logs (scripts/fetch_champions.py)
 #  - characters: a game's character card picture (scripts/fetch_portraits.py)
+#  - covers: books (Open Library) and wish-listed games (Steam, Wikipedia)
+#    that don't have a cover yet (scripts/fetch_covers.py)
 # Each script explains how and why. The file keeps its old name so its run
 # history stays in one place; only the name shown on GitHub changed.
 #
@@ -25,7 +27,9 @@ permissions:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # Covers are fetched slowly on purpose (one a second, to be polite), and
+    # the first run has a few hundred books to look up.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -35,14 +39,17 @@ jobs:
         run: python scripts/fetch_champions.py
       - name: Download missing character portraits
         run: python scripts/fetch_portraits.py
+      - name: Find missing covers
+        run: python scripts/fetch_covers.py
       - name: Commit them
         id: commit
         run: |
-          git add assets/images/champions assets/images/characters
+          # _logs too: a found cover adds a "poster:" line to its log.
+          git add assets/images/champions assets/images/characters assets/images/covers _logs scripts/.covers-not-found.txt
           if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Add portraits"
+          git commit -m "Add portraits and covers"
           for attempt in 1 2 3; do
             git pull --rebase --quiet origin "${GITHUB_REF_NAME}" && git push && echo "pushed=true" >> "$GITHUB_OUTPUT" && exit 0
             sleep $((attempt * 5))

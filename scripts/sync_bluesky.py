@@ -22,6 +22,10 @@ BOOKS FINISH BY THEMSELVES (only with a score)
  as "x/5" (like "That was a solid 3/5"), the book is marked finished with
  that rating and that post's date. See close_books.py.
 
+GAMES FROM THE TECH BY SPEC ACCOUNT
+ Wish-list posts and "now playing" posts start or move game logs on the
+ Games half. See discover_games.py.
+
 SHOW REVIEWS FROM THE FILMS ACCOUNT
  It also looks for show (anime) reviews posted on the films Bluesky account
  and starts their logs, with cover art, on the Films half. See
@@ -56,6 +60,7 @@ from pathlib import Path
 
 import close_books
 import discover_books
+import discover_games
 import discover_shows
 import import_bluesky
 
@@ -102,6 +107,16 @@ def main(argv=None):
             print(line)
     except (SystemExit, Exception) as err:  # noqa: BLE001 (any problem here shouldn't stop the sync)
         print(f"Couldn't check for new reading threads this time: {err}")
+
+    # And games, including the wish list, from the Tech by Spec account
+    # (discover_games.py).
+    try:
+        games = re.search(r"^bluesky_games:\s*(\S+)", (Path(args.repo) / "_config.yml").read_text(encoding="utf-8"), re.MULTILINE)
+        if games:
+            for line in discover_games.discover(Path(args.repo), games.group(1), dry_run=args.dry_run):
+                print(line)
+    except (SystemExit, Exception) as err:  # noqa: BLE001
+        print(f"Couldn't check for new game posts this time: {err}")
 
     # Then the same for show reviews on the films account (discover_shows.py).
     try:

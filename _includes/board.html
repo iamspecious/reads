@@ -1,0 +1,72 @@
+{% comment %}
+  board.html — the Board page for one half, laid out like a Trello board:
+  columns for what's wanted, what's on the go, what's done, and what was
+  put down. Used by board/index.html, games/board/index.html and
+  films/board/index.html.
+
+  Why it's built from statuses: every log already has a status, so a card
+  "moves" between columns just by its status changing, whether that's
+  a Bluesky post, a sync or Claude doing it. Nothing new to keep in step.
+    planned  -> Want to read / play / watch (the TBR or wish list)
+    reading  -> Reading / Playing / Watching
+    finished -> Read / Played / Watched
+    dropped  -> Did not finish
+
+  Order in each column:
+    Want to:  games with a release date first (soonest at the top), then
+              everything else A to Z. It's a list, not a ranking.
+    Doing:    most recently started first.
+    Done:     most recently finished first; the 24 newest, with a link to
+              Logs for the rest, so the page stays quick on a phone.
+
+  Why no dragging: saving a drag would mean the site holding a password,
+  and the site deliberately never holds one. Cards move through posts,
+  the syncs, or Claude.
+{% endcomment %}
+{% include section.html %}
+{% include section-entries.html %}
+{% assign logs_url = sec.home | append: "logs/" %}
+
+{% assign want = sec_logs | where: "status", "planned" %}
+{% assign dated_w = want | where_exp: "l", "l.release" | sort: "release" %}
+{% assign undated_w = want | where_exp: "l", "l.release == nil" | sort_natural: "title" %}
+{% assign want = dated_w | concat: undated_w %}
+{% assign doing = sec_logs | where: "status", "reading" %}
+{% assign done = sec_logs | where: "status", "finished" | where_exp: "l", "l.finished" | sort: "finished" | reverse %}
+{% assign done_undated = sec_logs | where: "status", "finished" | where_exp: "l", "l.finished == nil" %}
+{% assign done_all = done | concat: done_undated %}
+{% assign dropped = sec_logs | where: "status", "dropped" %}
+
+<h1 class="page-title">Board</h1>
+
+<div class="board">
+  {% assign cols = "planned|reading|finished|dropped" | split: "|" %}
+  {% for col in cols %}
+    {% case col %}
+      {% when "planned" %}{% assign cards = want %}{% capture heading %}Want to {{ sec.want }}{% endcapture %}{% assign limit = 1000 %}
+      {% when "reading" %}{% assign cards = doing %}{% assign heading = sec.doing | capitalize %}{% assign limit = 1000 %}
+      {% when "finished" %}{% assign cards = done_all %}{% assign heading = sec.done %}{% assign limit = 24 %}
+      {% when "dropped" %}{% assign cards = dropped %}{% assign heading = "Did not finish" %}{% assign limit = 1000 %}
+    {% endcase %}
+    {% if cards.size > 0 %}
+    <section class="board-col board-{{ col }}" aria-label="{{ heading }}">
+      <h2 class="board-head">{{ heading }} <span class="board-count">{{ cards.size }}</span></h2>
+      <ul class="board-cards">
+        {% for l in cards limit: limit %}
+          <li><a class="board-card{% if l.poster %} has-cover{% endif %}" href="{{ l.url | relative_url }}">
+            {% if l.poster %}<img src="{{ l.poster | relative_url }}" alt="" loading="lazy">{% endif %}
+            <span class="board-text">
+              <span class="board-title">{{ l.title }}</span>
+              <span class="board-sub">{{ l.creator | default: l.year }}</span>
+              {% if col == "planned" and l.release %}<span class="chip">{% include status-label.html status=l.status release=l.release %}</span>{% endif %}
+              {% if l.tags contains "To buy" %}<span class="chip chip-quiet">To buy</span>{% endif %}
+              {% if l.rating %}{% include rating.html value=l.rating %}{% endif %}
+            </span>
+          </a></li>
+        {% endfor %}
+      </ul>
+      {% if cards.size > limit %}<p class="board-more"><a href="{{ logs_url | relative_url }}">All {{ cards.size }} in Logs →</a></p>{% endif %}
+    </section>
+    {% endif %}
+  {% endfor %}
+</div>

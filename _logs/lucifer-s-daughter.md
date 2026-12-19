@@ -1,0 +1,9 @@
+---
+title: "Lucifer's Daughter"
+creator: "Kel Carpenter"
+type: book
+status: planned
+started:
+finished:
+tags: ["Paranormal"]
+---

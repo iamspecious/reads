@@ -30,6 +30,8 @@ bluesky: booksbyspec.bsky.social
 letterboxd: filmsbyspec
 # The films Bluesky account. Show (anime) reviews posted there go on the Films half (scripts/discover_shows.py).
 bluesky_films: filmbyspec.bsky.social
+# The Tech by Spec Bluesky account. Wish-list and game posts there go on the Games half (scripts/discover_games.py).
+bluesky_games: techbyspec.bsky.social
 
 # Times are shown in this time zone. The Bluesky importer also reads this
 # line, so a post made at 23:30 in Berlin lands on the right day.

@@ -151,6 +151,16 @@ def tidy_title(title):
     return " ".join(out)
 
 
+def near_title(a, b):
+    """True if two titles are the same, or within a small typo, with the same numbers."""
+    def key(t):
+        return re.sub(r"[^a-z0-9]+", "", (t or "").lower())
+    ka, kb = key(a), key(b)
+    if not ka or not kb or re.findall(r"\d+", ka) != re.findall(r"\d+", kb):
+        return False
+    return ka == kb or difflib.SequenceMatcher(None, ka, kb).ratio() >= 0.9
+
+
 def write_log(path, title, creator, started, thread):
     """A new log file, in the same shape the /new page writes."""
     lines = [
@@ -168,11 +178,18 @@ def write_log(path, title, creator, started, thread):
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def link_thread(path, thread):
-    """Add a bluesky_thread line to an existing log that doesn't have one."""
+def link_thread(path, thread, started=None):
+    """Add a bluesky_thread line to an existing log that doesn't have one.
+
+    A book on the TBR (status: planned) also moves to Reading, from the day
+    of the opening post: that's how a card moves across the Board.
+    """
     text = path.read_text(encoding="utf-8")
     head, rest = text[4:].split("\n---\n", 1)
     head = re.sub(r"(?m)^bluesky_thread:.*\n?", "", head).rstrip("\n")
+    if started and re.search(r"(?m)^status:\s*planned\s*$", head):
+        head = re.sub(r"(?m)^status:.*$", "status: reading", head, count=1)
+        head = re.sub(r"(?m)^started:.*$", f"started: {started}", head, count=1)
     path.write_text("---\n" + head + f"\nbluesky_thread: {thread}\n---\n" + rest, encoding="utf-8")
 
 
@@ -196,14 +213,23 @@ def discover(repo, handle, now=None, dry_run=False):
         if not slug:
             continue
         path = logs_dir / f"{slug}.md"
+        if not path.exists():
+            # A book on the TBR typed a little differently in the opener
+            # ("Howls Moving Castle"): use that card rather than a new one.
+            near = next((p for p, f in logs.items() if f.get("status") == "planned" and f.get("type") == "book"
+                         and near_title(title, f.get("title", ""))), None)
+            if near:
+                path = near
         if path.exists():
             existing = logs.get(path, {})
             if existing.get("bluesky_thread"):
                 print(f"  Skipped '{title}': a log called {slug} already follows a different thread.")
                 continue
+            started = datetime.fromisoformat(post["record"]["createdAt"].replace("Z", "+00:00")).astimezone(tz).strftime("%Y-%m-%d")
             if not dry_run:
-                link_thread(path, thread)
-            done.append(f"Linked existing log '{existing.get('title', title)}' to its new thread")
+                link_thread(path, thread, started)
+            moved = " and moved it from the TBR to Reading" if existing.get("status") == "planned" else ""
+            done.append(f"Linked existing log '{existing.get('title', title)}' to its new thread{moved}")
             continue
         creator = tidy_author(author, authors)
         started = datetime.fromisoformat(post["record"]["createdAt"].replace("Z", "+00:00")).astimezone(tz).strftime("%Y-%m-%d")

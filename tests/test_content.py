@@ -27,7 +27,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 RAW_OPEN, RAW_CLOSE = "{" + "% raw %" + "}", "{" + "% endraw %" + "}"
 TYPES = {"book", "game", "show", "anime", "film"}
-STATUSES = {"reading", "finished", "dropped"}
+STATUSES = {"planned", "reading", "finished", "dropped"}
 
 
 def split(path):
@@ -60,8 +60,11 @@ class ContentTests(unittest.TestCase):
                 # Spec's show reviews don't name a director or studio).
                 # Tripped me up: this first allowed it for films only, so the
                 # first real show reviews failed the check.
-                if f.get("type") in ("film", "show", "anime"):
-                    self.assertTrue(f.get("creator") or f.get("year"), "a film or show needs a creator or a year")
+                if f.get("type") in ("film", "show", "anime", "game"):
+                    # Games from Tech by Spec posts have a year (or, on the
+                    # wish list, maybe nothing yet), not a studio.
+                    self.assertTrue(f.get("creator") or f.get("year") or f.get("status") == "planned",
+                                    "needs a creator, a year, or to be on the wish list")
                 else:
                     self.assertTrue(f.get("creator"), "needs a creator")
                 self.assertIn(f.get("type"), TYPES)

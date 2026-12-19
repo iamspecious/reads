@@ -15,6 +15,11 @@
 {% endcomment %}
 {% include section.html %}
 {% include section-entries.html %}
+{% comment %}
+  The TBR / wish list ("planned") lives on the Board page, not here, so the
+  long list of books still to read doesn't bury the ones actually read.
+{% endcomment %}
+{% assign sec_logs = sec_logs | where_exp: "l", "l.status != 'planned'" %}
 
 <h1 class="page-title">Logs</h1>
 
@@ -40,7 +45,7 @@
     <label><input type="radio" name="status" value="" checked> All</label>
     {% comment %} Films never get "Did not finish", so the Films list skips that filter. Anime can be mid-watch, so "Watching" stays. {% endcomment %}
     <label><input type="radio" name="status" value="reading"> {{ sec.doing | capitalize }}</label>
-    <label><input type="radio" name="status" value="finished"> {% if sec_key == "films" %}Watched{% else %}Finished{% endif %}</label>
+    <label><input type="radio" name="status" value="finished"> {% if sec_key == "films" or sec_key == "anime" %}Watched{% else %}Finished{% endif %}</label>
     {% unless sec_key == "films" %}<label><input type="radio" name="status" value="dropped"> Did not finish</label>{% endunless %}
   </fieldset>
 </form>
