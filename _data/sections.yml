@@ -54,11 +54,12 @@ films:
   logo: /assets/images/logo-films-160.jpg
   about: Film reviews and ratings by Spec.
   tab: Films
-# Anime (and any other shows): its own tab, so films and anime don't mix,
-# but wearing the Films by Spec name, logo and colours, because the reviews
-# come from the films Bluesky account (scripts/discover_shows.py).
+# Anime (and any other shows): its own tab, so films and anime don't mix.
+# Called Anime by Spec, with its own warm sunset colours (see .theme-anime in
+# reads.css), but it keeps the clapperboard logo, because the reviews come
+# from the films Bluesky account (scripts/discover_shows.py).
 anime:
-  name: Films by Spec
+  name: Anime by Spec
   home: /anime/
   types: [anime, show]
   doing: watching

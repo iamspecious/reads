@@ -12,7 +12,7 @@ It's a plain Jekyll site built by GitHub Pages. No server, no paid services, no 
 
 The site has four tabs at the top: **Books | Games | Films | Anime**.
 
-| | Books by Spec | Tech by Spec | Films by Spec | Films by Spec (Anime tab) |
+| | Books by Spec | Tech by Spec | Films by Spec | Anime by Spec |
 |---|---|---|---|---|
 | Address | `/reads/` | `/reads/games/` | `/reads/films/` | `/reads/anime/` |
 | What's in it | books | games | films (from Letterboxd) | anime and shows (from Bluesky) |

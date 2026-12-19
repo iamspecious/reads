@@ -85,8 +85,7 @@
 /* Films by Spec: from the clapperboard logo, bright purple (#8b5afd),
    periwinkle (#89a1fb) and cyan (#60ddec). The page leans a little blue,
    so it feels different from the other two halves. */
-/* The Anime tab wears the same Films by Spec colours. */
-.theme-films, .theme-anime {
+.theme-films {
   --bg: #0e1019;
   --surface: #161a27;
   --line: #262d40;
@@ -97,6 +96,22 @@
   --gradient: linear-gradient(90deg, #8b5afd, #89a1fb 50%, #60ddec);
   --band: linear-gradient(120deg, rgba(139, 90, 253, 0.55), rgba(137, 161, 251, 0.35) 55%, rgba(96, 221, 236, 0.30));
   --glow: radial-gradient(120% 60% at 50% 0%, rgba(96, 160, 240, 0.18), transparent 70%);
+}
+
+/* Anime by Spec: warm sunset colours, hot pink (#ff5c9a), coral (#ff8a6b)
+   and gold (#ffc35c), so it feels different from Films' cool purple and
+   cyan right next to it, even with the same clapperboard logo. */
+.theme-anime {
+  --bg: #170f14;
+  --surface: #21161d;
+  --line: #3a2832;
+  --quiet-bg: #2c1e26;
+  --accent: #ffab8a;
+  --chip-bg: #3d2230;
+  --chip-ink: #ffc9b3;
+  --gradient: linear-gradient(90deg, #ff5c9a, #ff8a6b 50%, #ffc35c);
+  --band: linear-gradient(120deg, rgba(255, 92, 154, 0.45), rgba(255, 138, 107, 0.32) 55%, rgba(255, 195, 92, 0.26));
+  --glow: radial-gradient(120% 60% at 50% 0%, rgba(255, 120, 130, 0.16), transparent 70%);
 }
 
 /* box-sizing: border-box means padding counts inside a box's width,
@@ -624,7 +639,12 @@ mark { background: color-mix(in srgb, #e06a95 25%, transparent); color: inherit;
 @keyframes fade-out-quick { to { opacity: 0; } }
 @keyframes fade-in-late { from { opacity: 0; } }
 ::view-transition-group(*) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
+/* The page itself fades out, then the new one fades in, so two pages of
+   text never show through each other. Only the header and tab glide.
+   Tripped me up: the normal cross-fade layered both pages' reviews on top
+   of each other for a moment, which looked messy. */
+::view-transition-old(root) { animation: 0.15s ease-in both fade-out-quick; }
+::view-transition-new(root) { animation: 0.25s ease-out 0.12s both fade-in-late; }
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
 }

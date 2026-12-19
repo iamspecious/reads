@@ -1,6 +1,6 @@
 # CLAUDE.md — house rules for working on this repo
 
-This is **Books by Spec**, **Tech by Spec** and **Films by Spec**: Spec's live reading, gaming and film logs, a Jekyll site on GitHub Pages at https://iamspecious.github.io/reads/. The README explains how everything works for Spec; this file is for Claude.
+This is **Books by Spec**, **Tech by Spec**, **Films by Spec** and **Anime by Spec**: Spec's live reading, gaming, film and anime logs, a Jekyll site on GitHub Pages at https://iamspecious.github.io/reads/. The README explains how everything works for Spec; this file is for Claude.
 
 ## How Spec likes things done
 
@@ -66,7 +66,7 @@ Spec keeps a reading list in a phone app (Read and Did Not Finish columns) and m
 
 Films come only from Spec's Letterboxd diary (`scripts/sync_letterboxd.py`): one log per film (`type: film`, `year:` instead of `creator:`), one entry per watch with the review word for word. The feed carries Spec's full name: never put it on the site. Don't hand-edit film logs except to fix something Spec asks about; the next sync won't overwrite them.
 
-Anime has its own tab (`anime:` in `_data/sections.yml`, Films by Spec branding). Shows (mostly anime) come from review posts on the films Bluesky account, `bluesky_films:` in `_config.yml` (`scripts/discover_shows.py`, run by the Bluesky sync): `type: anime` (or `show` if AniList doesn't know it), `year:`, cover art from AniList in `assets/images/films/`, and the thread synced like a book's. A review post is a top post with a score ("x/5") or "TBD" in its first two lines and a year in its first five; see the README for the shape. Each season is its own log.
+Anime has its own tab, **Anime by Spec** (`anime:` in `_data/sections.yml`; the clapperboard logo, its own warm sunset colours in `.theme-anime`). Shows (mostly anime) come from review posts on the films Bluesky account, `bluesky_films:` in `_config.yml` (`scripts/discover_shows.py`, run by the Bluesky sync): `type: anime` (or `show` if AniList doesn't know it), `year:`, cover art from AniList in `assets/images/films/`, and the thread synced like a book's. A review post is a top post with a score ("x/5") or "TBD" in its first two lines and a year in its first five; see the README for the shape. Each season is its own log.
 
 ## Character cards
 
