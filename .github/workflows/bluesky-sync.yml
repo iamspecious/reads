@@ -45,7 +45,10 @@ permissions:
 # Shares a queue with the manual "Import Bluesky thread" button, so the two
 # can never run at the same time and write the same posts twice.
 concurrency:
-  group: bluesky
+  # One shared queue for every job that edits the site, so two never save
+  # at the same moment. Tripped me up: the covers job and a sync once ran
+  # together, both edited the same game files, and the sync's save failed.
+  group: site-writes
   cancel-in-progress: false
 
 jobs:
@@ -62,6 +65,12 @@ jobs:
       - name: Fetch new posts
         run: python scripts/sync_bluesky.py
 
+      # Covers for anything new (a game from Tech by Spec, a book), straight
+      # away. A job's own save never starts another job on GitHub, so the
+      # covers job alone wouldn't notice these until the next update.
+      - name: Find covers for new books and games
+        run: python scripts/fetch_covers.py
+
       # Commit only if something new came in. Most runs find nothing and
       # finish quietly.
       # Tripped me up: you might post from /new while a sync is running.
@@ -74,7 +83,7 @@ jobs:
           # assets/images/films: cover art for show reviews (discover_shows.py).
           # Tripped me up: that folder was missing here at first, so the first
           # shows went live with their posters left behind on the runner.
-          git add _entries assets/images/entries _logs assets/images/films
+          git add _entries assets/images/entries _logs assets/images/films assets/images/covers scripts/.covers-not-found.txt
           if git diff --cached --quiet; then
             echo "Nothing new."
             exit 0

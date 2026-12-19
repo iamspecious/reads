@@ -23,7 +23,10 @@ permissions:
 
 # One run at a time, so two runs can never add the same film twice.
 concurrency:
-  group: letterboxd
+  # One shared queue for every job that edits the site, so two never save
+  # at the same moment. Tripped me up: the covers job and a sync once ran
+  # together, both edited the same game files, and the sync's save failed.
+  group: site-writes
   cancel-in-progress: false
 
 jobs:
