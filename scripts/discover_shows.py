@@ -206,6 +206,27 @@ def ask_anilist(body):
     return {}
 
 
+def season_number(title):
+    """The season (or part) number in a title, like 2 for "… - Season 2", else None."""
+    m = re.search(r"\b(?:season|part|cour)\s*(\d+)\b", title or "", re.IGNORECASE) or \
+        re.search(r"\b(\d+)(?:st|nd|rd|th)\s+season\b", title or "", re.IGNORECASE)
+    return int(m.group(1)) if m else None
+
+
+def same_season(title, media):
+    """False if Spec's title names a season 2 or later and this AniList entry doesn't.
+
+    Tripped me up: "The 100 Girlfriends … - Season 2" matched Season 1,
+    because Season 2's name on AniList is spelled quite differently and the
+    year Spec wrote (2023) was Season 1's.
+    """
+    n = season_number(title)
+    if not n or n == 1:
+        return True
+    names = " ".join(v for v in (media.get("title") or {}).values() if v)
+    return season_number(names) == n or bool(re.search(rf"(?<!\d){n}(?!\d)", names))
+
+
 def anilist_cover(title, year):
     """(cover art, AniList page, AniList's year, AniList's name) for the show.
 
@@ -265,7 +286,7 @@ def anilist_cover(title, year):
             if cover_of(m) and any(near_title(t, n) for t in (title, plain_name(title)) for n in names):
                 return cover_of(m), m.get("siteUrl"), year_of(m) or None, names[0]
         found += [m for m in media if cover_of(m)]
-        if any(m.get("format") in SERIES_FORMATS and year_of(m) == str(year) for m in found):
+        if any(m.get("format") in SERIES_FORMATS and year_of(m) == str(year) and same_season(title, m) for m in found):
             break  # a series from Spec's year: good enough, no need to search more
     # Last resort, only when nothing at all was found: search again with one
     # word left out at a time (first word, last word, then each word in the
@@ -288,6 +309,7 @@ def anilist_cover(title, year):
                     return cover_of(m), m.get("siteUrl"), year_of(m) or None, None
                 if cover_of(m) and any(near_title(title, n) for n in names):
                     return cover_of(m), m.get("siteUrl"), year_of(m) or None, names[0]
+    found = [m for m in found if same_season(title, m)]
     for test in (lambda m: m.get("format") in SERIES_FORMATS and year_of(m) == str(year),
                  lambda m: m.get("format") in SERIES_FORMATS,
                  lambda m: True):
@@ -308,6 +330,19 @@ def save_poster(url, slug, repo):
     folder.mkdir(parents=True, exist_ok=True)
     (folder / f"{slug}{ext}").write_bytes(body)
     return f"/assets/images/films/{slug}{ext}"
+
+
+def show_slug(title):
+    """The log's file name. Long titles are shortened in the middle, never at
+    the end, so "… Love You! - Season 2" keeps its "season-2".
+    Tripped me up: cutting at 60 letters turned both seasons of The 100
+    Girlfriends into "…-love-you-season", and they clashed."""
+    full = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+    if len(full) <= 70:
+        return full
+    words = full.split("-")
+    tail = "-".join(words[-2:])
+    return full[:70 - len(tail) - 1].rstrip("-") + "-" + tail
 
 
 def write_log(path, review, date, thread, poster, anilist):
@@ -365,7 +400,7 @@ def discover(repo, handle, dry_run=False):
         rkey = post["uri"].rsplit("/", 1)[-1]
         if rkey in linked or not re.fullmatch(r"[A-Za-z0-9]{1,64}", rkey):
             continue
-        slug = discover_books.slugify(review["title"])
+        slug = show_slug(review["title"])
         path = repo / "_logs" / f"{slug}.md"
         if path.exists():
             slug += f"-{review['year']}"

@@ -6,8 +6,6 @@ status: finished
 started:
 finished: 2026-12-19
 rating: 3.5
-poster: "/assets/images/films/the-100-girlfriends-who-really-really-really-love-you-season.png"
-anilist: https://anilist.co/anime/162694
 tags: ["Crunchyroll"]
 bluesky_thread: https://bsky.app/profile/filmbyspec.bsky.social/post/3n4ykugf2ac2l
 ---

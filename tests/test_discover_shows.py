@@ -177,6 +177,16 @@ class DiscoverTests(unittest.TestCase):
         finally:
             ds.ask_anilist = real
 
+    def test_seasons_never_mix(self):
+        s1 = {"title": {"english": "The 100 Girlfriends Who Really, Really, Really, Really, REALLY Love You"}}
+        s2 = {"title": {"english": "The 100 Girlfriends Who Really, Really, Really, Really, REALLY Love You Season 2"}}
+        t2 = "The 100 Girlfriends Who Really, Really, Really, Love You! - Season 2"
+        self.assertFalse(ds.same_season(t2, s1))
+        self.assertTrue(ds.same_season(t2, s2))
+        self.assertTrue(ds.same_season("Attack on Titan", s1))
+        self.assertTrue(ds.show_slug(t2).endswith("season-2"))
+        self.assertNotEqual(ds.show_slug(t2), ds.show_slug(t2.replace("Season 2", "Season 1")))
+
     def test_title_matching(self):
         self.assertTrue(ds.same_title("Kaguya-sama: Love Is War", "Kaguya-sama: Love is War"))
         self.assertTrue(ds.same_title("love is like a cocktail", "Love is Like a Cocktail"))
