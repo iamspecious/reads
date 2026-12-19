@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Epic fantasy"]
+poster: "/assets/images/covers/the-unsuspecting-mage.jpg"
 ---

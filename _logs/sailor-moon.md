@@ -6,4 +6,5 @@ status: finished
 started:
 finished:
 tags: ["Manga"]
+poster: "/assets/images/covers/sailor-moon.jpg"
 ---

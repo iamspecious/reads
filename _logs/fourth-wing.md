@@ -6,5 +6,6 @@ status: dropped
 started:
 finished:
 tags: ["Fantasy", "Fiction"]
+poster: "/assets/images/covers/fourth-wing.jpg"
 ---
 DNF but thought I would! It just got repetitive towards the end and very clear that the mom was the big bad and that her brother wasn’t dead.

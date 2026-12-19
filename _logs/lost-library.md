@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Urban fantasy"]
+poster: "/assets/images/covers/lost-library.jpg"
 ---

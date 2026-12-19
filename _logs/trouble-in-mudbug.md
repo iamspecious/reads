@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Paranormal cozy (comic)"]
+poster: "/assets/images/covers/trouble-in-mudbug.jpg"
 ---

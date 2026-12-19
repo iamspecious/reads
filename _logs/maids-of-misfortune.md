@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Historical mystery"]
+poster: "/assets/images/covers/maids-of-misfortune.jpg"
 ---

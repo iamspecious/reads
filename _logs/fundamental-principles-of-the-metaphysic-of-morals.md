@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Philosophy"]
+poster: "/assets/images/covers/fundamental-principles-of-the-metaphysic-of-morals.jpg"
 ---

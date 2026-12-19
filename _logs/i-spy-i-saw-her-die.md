@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Cyber thriller"]
+poster: "/assets/images/covers/i-spy-i-saw-her-die.jpg"
 ---

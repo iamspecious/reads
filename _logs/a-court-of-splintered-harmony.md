@@ -8,4 +8,5 @@ finished: 2026-11-21
 rating: 3
 tags: []
 bluesky_thread: https://bsky.app/profile/booksbyspec.bsky.social/post/3n2jnmtcdus2o
+poster: "/assets/images/covers/a-court-of-splintered-harmony.jpg"
 ---

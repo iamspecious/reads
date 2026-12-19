@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Memoir"]
+poster: "/assets/images/covers/why-be-happy-when-you-could-be-normal.jpg"
 ---

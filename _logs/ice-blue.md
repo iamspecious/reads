@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Mystery"]
+poster: "/assets/images/covers/ice-blue.jpg"
 ---

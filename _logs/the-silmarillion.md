@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Fantasy (Tolkien)"]
+poster: "/assets/images/covers/the-silmarillion.jpg"
 ---

@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["To buy"]
+poster: "/assets/images/covers/a-darker-shade-of-magic.jpg"
 ---

@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["To buy"]
+poster: "/assets/images/covers/the-mote-in-god-s-eye.jpg"
 ---

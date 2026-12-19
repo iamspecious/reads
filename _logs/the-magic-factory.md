@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["MG fantasy"]
+poster: "/assets/images/covers/the-magic-factory.jpg"
 ---

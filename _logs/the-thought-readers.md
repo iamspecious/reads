@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Sci-fi/urban fantasy"]
+poster: "/assets/images/covers/the-thought-readers.jpg"
 ---

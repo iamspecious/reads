@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["To buy"]
+poster: "/assets/images/covers/as-you-wake-break-the-shell.jpg"
 ---

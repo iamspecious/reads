@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Fantasy", "To buy"]
+poster: "/assets/images/covers/the-will-of-the-many.jpg"
 ---

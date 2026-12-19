@@ -7,4 +7,5 @@ started:
 finished:
 rating: 3.5
 tags: ["Fantasy", "Fiction"]
+poster: "/assets/images/covers/a-court-of-frost-and-starlight.jpg"
 ---

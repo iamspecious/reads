@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Non-fiction (gaming)"]
+poster: "/assets/images/covers/console-wars.jpg"
 ---

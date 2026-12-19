@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["YA fantasy"]
+poster: "/assets/images/covers/firebolt.jpg"
 ---

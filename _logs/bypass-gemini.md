@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Comic sci-fi"]
+poster: "/assets/images/covers/bypass-gemini.jpg"
 ---

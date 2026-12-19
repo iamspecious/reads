@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Historical cozy"]
+poster: "/assets/images/covers/murder-at-the-mayfair-hotel.jpg"
 ---

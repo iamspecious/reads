@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Fantasy"]
+poster: "/assets/images/covers/the-ocean-at-the-end-of-the-lane.jpg"
 ---

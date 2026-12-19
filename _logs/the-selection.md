@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["YA dystopian romance"]
+poster: "/assets/images/covers/the-selection.jpg"
 ---

@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Fae romantasy"]
+poster: "/assets/images/covers/to-kill-a-fae.jpg"
 ---

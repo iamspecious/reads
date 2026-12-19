@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Paranormal romance"]
+poster: "/assets/images/covers/eternally-bound.jpg"
 ---

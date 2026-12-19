@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["To buy"]
+poster: "/assets/images/covers/all-the-light-we-cannot-see.jpg"
 ---

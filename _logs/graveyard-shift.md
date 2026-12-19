@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Comic urban fantasy"]
+poster: "/assets/images/covers/graveyard-shift.jpg"
 ---

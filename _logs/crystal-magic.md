@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["YA paranormal"]
+poster: "/assets/images/covers/crystal-magic.jpg"
 ---

@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Cozy mystery"]
+poster: "/assets/images/covers/the-secret-of-seaside.jpg"
 ---

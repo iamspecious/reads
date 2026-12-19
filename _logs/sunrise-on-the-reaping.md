@@ -8,4 +8,5 @@ finished: 2026-12-14
 rating: 3
 tags: []
 bluesky_thread: https://bsky.app/profile/booksbyspec.bsky.social/post/3n3ofz4o2ik2p
+poster: "/assets/images/covers/sunrise-on-the-reaping.jpg"
 ---

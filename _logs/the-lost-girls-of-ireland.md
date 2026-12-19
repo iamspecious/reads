@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Feel-good fiction"]
+poster: "/assets/images/covers/the-lost-girls-of-ireland.jpg"
 ---

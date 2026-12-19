@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Fantasy anthology"]
+poster: "/assets/images/covers/sword-magic-7-book-box-set.jpg"
 ---

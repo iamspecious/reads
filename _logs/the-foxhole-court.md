@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Sports/dark YA"]
+poster: "/assets/images/covers/the-foxhole-court.jpg"
 ---

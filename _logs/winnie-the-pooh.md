@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Classic children's"]
+poster: "/assets/images/covers/winnie-the-pooh.jpg"
 ---

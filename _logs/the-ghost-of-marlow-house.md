@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Paranormal cozy"]
+poster: "/assets/images/covers/the-ghost-of-marlow-house.jpg"
 ---

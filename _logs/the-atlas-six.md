@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Dark academia fantasy"]
+poster: "/assets/images/covers/the-atlas-six.jpg"
 ---

@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Paranormal"]
+poster: "/assets/images/covers/lucifer-s-daughter.jpg"
 ---

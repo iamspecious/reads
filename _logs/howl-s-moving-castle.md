@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Comic fantasy"]
+poster: "/assets/images/covers/howl-s-moving-castle.jpg"
 ---

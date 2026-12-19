@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Non-fiction"]
+poster: "/assets/images/covers/introducing-graphic-guides-islam-statistics-capitalism-femin.jpg"
 ---

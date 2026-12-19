@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["To buy"]
+poster: "/assets/images/covers/emily-wilde-s-encyclopaedia-of-faeries.jpg"
 ---

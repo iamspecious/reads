@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Classic"]
+poster: "/assets/images/covers/oliver-twist.jpg"
 ---

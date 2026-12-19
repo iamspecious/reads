@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Sci-fi"]
+poster: "/assets/images/covers/transmission.jpg"
 ---

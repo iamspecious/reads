@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Self-help"]
+poster: "/assets/images/covers/unstoppable-self-confidence.jpg"
 ---

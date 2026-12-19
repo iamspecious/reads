@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["To buy"]
+poster: "/assets/images/covers/the-iliad-trans-emily-wilson.jpg"
 ---

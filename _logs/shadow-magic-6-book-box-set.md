@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Urban fantasy anthology"]
+poster: "/assets/images/covers/shadow-magic-6-book-box-set.jpg"
 ---

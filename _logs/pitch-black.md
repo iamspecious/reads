@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Romantic thriller"]
+poster: "/assets/images/covers/pitch-black.jpg"
 ---

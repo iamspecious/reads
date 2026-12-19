@@ -6,4 +6,5 @@ status: finished
 started:
 finished:
 tags: ["Historical Fiction"]
+poster: "/assets/images/covers/the-silence-of-the-girls.jpg"
 ---

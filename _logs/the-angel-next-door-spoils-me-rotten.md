@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Light novel", "To buy"]
+poster: "/assets/images/covers/the-angel-next-door-spoils-me-rotten.jpg"
 ---

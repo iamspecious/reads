@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Fantasy"]
+poster: "/assets/images/covers/the-palace-of-lost-memories.jpg"
 ---

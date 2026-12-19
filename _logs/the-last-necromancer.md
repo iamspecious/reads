@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Historical fantasy"]
+poster: "/assets/images/covers/the-last-necromancer.jpg"
 ---

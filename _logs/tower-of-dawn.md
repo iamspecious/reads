@@ -6,4 +6,5 @@ status: finished
 started:
 finished:
 tags: ["Fantasy"]
+poster: "/assets/images/covers/tower-of-dawn.jpg"
 ---

@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Thriller"]
+poster: "/assets/images/covers/the-night-she-disappeared.jpg"
 ---

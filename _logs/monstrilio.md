@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Literary horror"]
+poster: "/assets/images/covers/monstrilio.jpg"
 ---

@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Cozy mystery"]
+poster: "/assets/images/covers/murder-in-the-manor.jpg"
 ---

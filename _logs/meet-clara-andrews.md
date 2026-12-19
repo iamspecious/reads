@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Romcom"]
+poster: "/assets/images/covers/meet-clara-andrews.jpg"
 ---

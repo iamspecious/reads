@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Paranormal YA"]
+poster: "/assets/images/covers/ignite.jpg"
 ---

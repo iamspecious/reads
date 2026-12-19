@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Mystery (light humour)"]
+poster: "/assets/images/covers/sign-off.jpg"
 ---

@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Fairy-tale fantasy"]
+poster: "/assets/images/covers/golden-curse.jpg"
 ---

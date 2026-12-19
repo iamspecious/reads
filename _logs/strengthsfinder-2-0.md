@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["Non-fiction (work)"]
+poster: "/assets/images/covers/strengthsfinder-2-0.jpg"
 ---
