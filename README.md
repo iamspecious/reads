@@ -56,7 +56,7 @@ The score can also go on the title line ("Love is like a cocktail 3/5 stars"). T
 
 - The show gets its own page, labelled **Anime** (a show AniList doesn't know stays **Show**), with **cover art** found on AniList (a big public anime database) and downloaded into the site, your **stars**, "Watched", and where you watched it as a tag.
 - **"Undecided"** (or "Unrated", "No rating") where the score goes means watched, with no stars on purpose.
-- **Small typos are caught:** a title within a letter or two of a real show (but with the same numbers, so seasons never mix) gets that show's art and its correct name ("Tokikawa" becomes "TONIKAWA: Over The Moon For You"). If a typo means AniList finds nothing at all, it searches again without the first word, then the last, and only accepts a show whose name matches ("You're lie in April" becomes "Your lie in April").
+- **Small typos are caught:** a title within a letter or two of a real show (but with the same numbers, so seasons never mix) gets that show's art and its correct name ("Tokikawa" becomes "TONIKAWA: Over The Moon For You"). If a typo means AniList finds nothing at all, it searches again with one word left out at a time (first, last, then each middle word), and only accepts a show whose name matches ("You're lie in April" becomes "Your lie in April").
 - **Later seasons are found** even when AniList calls them something else ("Sword Art Online: Season 4" finds *Alicization – War of Underworld*, from your year).
 - Your review post and **every reply under it** come in, word for word. The review post shows your stars.
 - **TBD** puts the show under **Currently watching**. When a later reply in that thread has a score ("4/5"), it's marked watched with that score.

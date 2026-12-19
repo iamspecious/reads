@@ -165,6 +165,12 @@ class DiscoverTests(unittest.TestCase):
         try:
             self.assertEqual(self._a("You’re lie in April", "2014"),
                              ("https://s4.anilist.co/lie.jpg", "https://anilist.co/anime/20665", "2014", "Your lie in April"))
+            # A typo in the MIDDLE: only "Your in April" (the middle word left out) finds it.
+            show = answers["lie in April"]
+            answers.clear()
+            answers["Your in April"] = show
+            self.assertEqual(self._a("Your lei in April", "2014")[3], "Your lie in April")
+            answers["lie in April"] = show
             # A wider search that finds a different show is NOT accepted.
             answers["lie in April"][0]["title"] = {"english": "April Showers", "romaji": "Shigatsu"}
             self.assertEqual(self._a("You’re lie in April", "2014"), (None, None, None, None))
