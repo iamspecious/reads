@@ -122,10 +122,15 @@ def main(argv=None):
 
     # Then the same for show reviews on the films account (discover_shows.py).
     try:
-        films = re.search(r"^bluesky_films:\s*(\S+)", (Path(args.repo) / "_config.yml").read_text(encoding="utf-8"), re.MULTILINE)
-        if films:
-            for line in discover_shows.discover(Path(args.repo), films.group(1), dry_run=args.dry_run):
-                print(line)
+        # Anime reviews come from the Anime by Spec account now; the films
+        # account is still checked, for older reviews (or one posted there
+        # out of habit). Both go on the Anime tab.
+        config = (Path(args.repo) / "_config.yml").read_text(encoding="utf-8")
+        for key in ("bluesky_anime", "bluesky_films"):
+            account = re.search(rf"^{key}:\s*(\S+)", config, re.MULTILINE)
+            if account:
+                for line in discover_shows.discover(Path(args.repo), account.group(1), dry_run=args.dry_run):
+                    print(line)
     except (SystemExit, Exception) as err:  # noqa: BLE001
         print(f"Couldn't check for new show reviews this time: {err}")
 

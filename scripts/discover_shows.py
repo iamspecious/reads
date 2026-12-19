@@ -4,8 +4,9 @@ discover_shows.py: start a show's log (anime mostly) from a review Spec
 posts on the films Bluesky account, so it looks like a Letterboxd film.
 
 WHY
- Letterboxd doesn't do anime, so Spec reviews shows on Bluesky
- (filmbyspec.bsky.social) instead. This turns those posts into the same
+ Letterboxd doesn't do anime, so Spec reviews shows on Bluesky instead:
+ on animebyspec.bsky.social (earlier ones on filmbyspec.bsky.social, which
+ is still checked). This turns those posts into the same
  kind of page a Letterboxd film gets: poster, stars, "Watched".
 
 THE SHAPE OF A REVIEW POST
@@ -527,11 +528,16 @@ def main(argv=None):
     parser.add_argument("--repo", default=str(REPO), help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     repo = Path(args.repo)
-    m = re.search(r"^bluesky_films:\s*(\S+)", (repo / "_config.yml").read_text(encoding="utf-8"), re.MULTILINE)
-    if not m:
-        print("No 'bluesky_films:' account in _config.yml.")
+    config = (repo / "_config.yml").read_text(encoding="utf-8")
+    accounts = [m.group(1) for key in ("bluesky_anime", "bluesky_films")
+                for m in [re.search(rf"^{key}:\s*(\S+)", config, re.MULTILINE)] if m]
+    if not accounts:
+        print("No 'bluesky_anime:' or 'bluesky_films:' account in _config.yml.")
         return 0
-    for line in discover(repo, m.group(1), dry_run=args.dry_run) or ["No new show reviews."]:
+    done = []
+    for account in accounts:
+        done += discover(repo, account, dry_run=args.dry_run)
+    for line in done or ["No new show reviews."]:
         print(line)
     return 0
 

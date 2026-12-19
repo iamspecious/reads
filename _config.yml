@@ -30,6 +30,9 @@ bluesky: booksbyspec.bsky.social
 letterboxd: filmsbyspec
 # The films Bluesky account. Show (anime) reviews posted there go on the Films half (scripts/discover_shows.py).
 bluesky_films: filmbyspec.bsky.social
+# The Anime by Spec Bluesky account: show (anime) reviews posted there go on the Anime tab (scripts/discover_shows.py).
+# The films account above is still checked too, for older anime reviews posted there.
+bluesky_anime: animebyspec.bsky.social
 # The Tech by Spec Bluesky account. Wish-list and game posts there go on the Games half (scripts/discover_games.py).
 bluesky_games: techbyspec.bsky.social
 
