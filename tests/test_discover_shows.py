@@ -150,6 +150,27 @@ class DiscoverTests(unittest.TestCase):
         finally:
             ds.urllib.request.urlopen, ds.ANILIST_PAUSE = real, pause
 
+    def test_wider_search_needs_a_name_match(self):
+        import json as _json
+        answers = {
+            "You’re lie in April": [],
+            "lie in April": [{"seasonYear": 2014, "format": "TV", "siteUrl": "https://anilist.co/anime/20665",
+                              "title": {"english": "Your lie in April", "romaji": "Shigatsu wa Kimi no Uso"},
+                              "coverImage": {"extraLarge": "https://s4.anilist.co/lie.jpg"}}],
+            "You’re lie in": [],
+        }
+        # self._a is the real lookup (setUp swaps ds.anilist_cover for a pretend one).
+        real = ds.ask_anilist
+        ds.ask_anilist = lambda body: {"data": {"Page": {"media": answers.get(_json.loads(body)["variables"]["s"], [])}}}
+        try:
+            self.assertEqual(self._a("You’re lie in April", "2014"),
+                             ("https://s4.anilist.co/lie.jpg", "https://anilist.co/anime/20665", "2014", "Your lie in April"))
+            # A wider search that finds a different show is NOT accepted.
+            answers["lie in April"][0]["title"] = {"english": "April Showers", "romaji": "Shigatsu"}
+            self.assertEqual(self._a("You’re lie in April", "2014"), (None, None, None, None))
+        finally:
+            ds.ask_anilist = real
+
     def test_title_matching(self):
         self.assertTrue(ds.same_title("Kaguya-sama: Love Is War", "Kaguya-sama: Love is War"))
         self.assertTrue(ds.same_title("love is like a cocktail", "Love is Like a Cocktail"))
