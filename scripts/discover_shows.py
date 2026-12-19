@@ -267,15 +267,20 @@ def anilist_cover(title, year):
         found += [m for m in media if cover_of(m)]
         if any(m.get("format") in SERIES_FORMATS and year_of(m) == str(year) for m in found):
             break  # a series from Spec's year: good enough, no need to search more
-    # Last resort, only when nothing at all was found: search again without
-    # the first word, then without the last word, and accept a result ONLY
-    # if its name is the title Spec wrote, or nearly (a small typo).
+    # Last resort, only when nothing at all was found: search again with one
+    # word left out at a time (first word, last word, then each word in the
+    # middle), and accept a result ONLY if its name is the title Spec wrote,
+    # or nearly (a small typo). So a misspelled word anywhere gets worked
+    # around: "Your lei in April" -> "Your in April" still finds the show.
+    # At most 6 extra searches, to stay polite to AniList.
     # Tripped me up: "You're lie in April" (for "Your lie in April") found
     # nothing on AniList, so there was nothing for the typo check to compare
     # against. "lie in April" finds it straight away.
     words = title.split()
     if not found and len(words) >= 3:
-        for loose in (" ".join(words[1:]), " ".join(words[:-1])):
+        order = [0, len(words) - 1] + list(range(1, len(words) - 1))
+        for skip in order[:6]:
+            loose = " ".join(w for i, w in enumerate(words) if i != skip)
             body = json.dumps({"query": query, "variables": {"s": loose}}).encode()
             for m in ask_anilist(body).get("data", {}).get("Page", {}).get("media", []) or []:
                 names = [n for n in ((m.get("title") or {}).get("english"), (m.get("title") or {}).get("romaji")) if n]
