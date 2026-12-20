@@ -46,11 +46,16 @@ jobs:
         run: python scripts/fetch_portraits.py
       - name: Find missing covers
         run: python scripts/fetch_covers.py
+      # Genres too (scripts/fetch_genres.py): this is also the job to run by
+      # hand to catch up on everything at once.
+      - name: Find missing genres
+        run: python scripts/fetch_genres.py || echo "Genres can wait for the next run."
       - name: Commit them
         id: commit
         run: |
-          # _logs too: a found cover adds a "poster:" line to its log.
-          git add assets/images/champions assets/images/characters assets/images/covers _logs scripts/.covers-not-found.txt
+          # _logs too: a found cover adds a "poster:" line to its log, and
+          # found genres a "genres:" line.
+          git add assets/images/champions assets/images/characters assets/images/covers _logs scripts/.covers-not-found.txt scripts/.genres-not-found.txt
           if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

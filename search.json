@@ -22,15 +22,18 @@ sitemap: false
     g = log title                     d = date
     a = creator                       y = type (entries carry their log's type,
                                           so each half can show only its own)
-    s = status                        tg = tags
+    s = status                        tg = tags and genres together, so
+                                          searching "thriller" finds them
 
   jsonify turns any value into safe JSON (quotes, line breaks and all).
   Tripped me up: a value hand-written between quote marks breaks as soon
   as a post contains a quote mark. Always use jsonify.
 {% endcomment %}
 [
+{%- assign no_list = "" | split: "" -%}
 {%- for log in site.logs -%}
-{"k":"l","u":{{ log.url | relative_url | jsonify }},"g":{{ log.title | jsonify }},"a":{{ log.creator | default: log.year | jsonify }},"y":{{ log.type | jsonify }},"s":{{ log.status | jsonify }},"tg":{{ log.tags | jsonify }}},
+{%- assign log_genres = log.genres | default: no_list -%}{%- assign log_tg = log.tags | default: no_list | concat: log_genres -%}
+{"k":"l","u":{{ log.url | relative_url | jsonify }},"g":{{ log.title | jsonify }},"a":{{ log.creator | default: log.year | jsonify }},"y":{{ log.type | jsonify }},"s":{{ log.status | jsonify }},"tg":{{ log_tg | jsonify }}},
 {%- endfor -%}
 {%- assign all_entries = site.entries | sort: "date" | reverse -%}
 {%- for e in all_entries -%}

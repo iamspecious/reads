@@ -1,0 +1,25 @@
+{% comment %}
+  genre-chips.html: the little genre labels beside a title ("Thriller",
+  "Shonen", "Sci-fi").
+
+  Give it: log= (the log), limit= (how many at most; leave out for all).
+
+  Where the genres come from:
+  - "genres:" in the log, filled in by scripts/fetch_genres.py from AniList,
+    Wikidata or Open Library, so Spec never has to type them.
+  - Books Spec tagged by hand (from the reading list) use Spec's own tags
+    instead, because those are already genres in Spec's own words. "To buy"
+    and "Fiction" are about the list, not the genre, so they're skipped.
+    (Games' own tags are things like "Ranked" or "PS5", so games only ever
+    use "genres:".)
+{% endcomment %}
+{%- assign gl = include.log -%}
+{%- assign gnames = gl.genres -%}
+{%- unless gnames and gnames.size > 0 -%}
+  {%- assign gnames = "" | split: "" -%}
+  {%- if gl.type == "book" -%}
+    {%- for t in gl.tags -%}{%- unless t == "To buy" or t == "Fiction" -%}{%- assign gnames = gnames | push: t -%}{%- endunless -%}{%- endfor -%}
+  {%- endif -%}
+{%- endunless -%}
+{%- assign glimit = include.limit | default: 99 -%}
+{%- if gnames.size > 0 -%}<span class="genres">{% for g in gnames limit: glimit %}<span class="genre">{{ g }}</span>{% endfor %}</span>{%- endif -%}

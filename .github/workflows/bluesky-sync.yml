@@ -71,6 +71,11 @@ jobs:
       - name: Find covers for new books and games
         run: python scripts/fetch_covers.py
 
+      # Genres (Shonen, Thriller…) for anything new, the same way.
+      # Never stops the sync: a site being busy just means next time.
+      - name: Find genres for new anime, games and books
+        run: python scripts/fetch_genres.py || echo "Genres can wait for the next run."
+
       # Commit only if something new came in. Most runs find nothing and
       # finish quietly.
       # Tripped me up: you might post from /new while a sync is running.
@@ -83,7 +88,7 @@ jobs:
           # assets/images/films: cover art for show reviews (discover_shows.py).
           # Tripped me up: that folder was missing here at first, so the first
           # shows went live with their posters left behind on the runner.
-          git add _entries assets/images/entries _logs assets/images/films assets/images/covers scripts/.covers-not-found.txt
+          git add _entries assets/images/entries _logs assets/images/films assets/images/covers scripts/.covers-not-found.txt scripts/.genres-not-found.txt
           if git diff --cached --quiet; then
             echo "Nothing new."
             exit 0

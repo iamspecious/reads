@@ -43,6 +43,11 @@ jobs:
       - name: Fetch new films
         run: python scripts/sync_letterboxd.py
 
+      # Genres for a new film (Drama, Sci-fi…), found on Wikidata by the
+      # film's TMDB number. Never stops the sync.
+      - name: Find genres for new films
+        run: python scripts/fetch_genres.py || echo "Genres can wait for the next run."
+
       # Commit only if something new came in. Most runs find nothing.
       # If main moved on while this ran (a Bluesky sync, a post from /new),
       # "pull --rebase" puts this commit on top and it tries again.
@@ -50,6 +55,7 @@ jobs:
         id: commit
         run: |
           git add _entries _logs assets/images/films
+          if [ -f scripts/.genres-not-found.txt ]; then git add scripts/.genres-not-found.txt; fi
           if git diff --cached --quiet; then
             echo "Nothing new."
             exit 0

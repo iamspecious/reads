@@ -33,8 +33,9 @@ layout: default
   {% if page.bluesky_thread %}<p class="log-thread"><a href="{{ page.bluesky_thread }}" rel="noopener">Thread on Bluesky ↗</a></p>{% endif %}
   {% if page.anilist %}<p class="log-thread"><a href="{{ page.anilist }}" rel="noopener">On AniList ↗</a></p>{% endif %}
   {% if page.letterboxd %}<p class="log-thread"><a href="{{ page.letterboxd }}" rel="noopener">On Letterboxd ↗</a></p>{% endif %}
-  {% if page.tags.size > 0 %}
-    <p class="log-tags">{% for t in page.tags %}<span class="chip chip-quiet">{{ t }}</span>{% endfor %}</p>
+  {% comment %} Genres first (all of them), then any other tags (platform, "To buy"). {% endcomment %}
+  {% if page.genres.size > 0 or page.tags.size > 0 %}
+    <p class="log-tags">{% if page.genres.size > 0 %}{% include genre-chips.html log=page %}{% endif %}{% for t in page.tags %}<span class="chip chip-quiet">{{ t }}</span>{% endfor %}</p>
   {% endif %}
   {% comment %} Anything written in the body of the log file (an optional note) shows here. {% endcomment %}
   {% assign note = content | strip %}

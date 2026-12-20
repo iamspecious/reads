@@ -46,6 +46,17 @@ Covers come by themselves (the *Fetch portraits* action): books from **Open Libr
 
 Your TBR was imported from your spreadsheet (TBR and To buy tabs; "To buy" ones carry a small label). It's a plain list: no scores or ranking on the site.
 
+## Genres
+
+Every film, anime, game and book gets small genre labels beside it (on Latest, the Board, Logs and its own page), found by themselves, so you never need to look anything up while posting:
+
+- **Anime:** from AniList, with who it's made for first (Shonen, Shojo, Seinen, Josei). If one season says Seinen, every season of that show does.
+- **Films:** from Wikidata, matched exactly using Letterboxd's film number.
+- **Games:** from Wikidata, by title.
+- **Books:** your own tags from the reading list come first. Books without any get theirs from Open Library.
+
+They're also searchable: search "thriller" and the thrillers come up. They're looked up after every sync. Anything that couldn't be found (mostly small indie books, or a misspelled title) is listed in `scripts/.genres-not-found.txt`; delete a line to try again, or ask Claude to fill one in. To change a log's genres, edit its `genres:` line.
+
 ## Films (from Letterboxd)
 
 The **Films** tab (Films by Spec) fills itself from your Letterboxd diary (letterboxd.com/filmsbyspec). Every 30 minutes the *Sync Letterboxd* action reads your public Letterboxd feed. No password or key is needed. For each film you log there:
