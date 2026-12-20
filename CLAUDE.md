@@ -5,6 +5,7 @@ This is **Books by Spec**, **Tech by Spec**, **Films by Spec** and **Anime by Sp
 ## How Spec likes things done
 
 - **Ask before anything goes live.** Work on a branch, open a pull request, and merge only when Spec says so ("post it", "go live", "merge").
+- **Every change that goes live gets a portfolio dev log entry.** See "Portfolio dev log" at the end.
 - **Never write words on the site in Spec's voice.** Entry text is Spec's own, unchanged. No taglines, slogans or filler. Labels like "Latest" are fine.
 - **Plain English for Spec.** Short sentences, everyday words, technical terms explained. Say what you checked and what you couldn't.
 - **No keys, tokens or passwords** anywhere in the repo or on the site. This was decided deliberately (see the top of `assets/js/new-entry.js`).
@@ -84,3 +85,13 @@ A game log's `character:` section drives `_includes/character-card.html` (format
 ## Wild Rift sessions
 
 Use the `/log-wild-rift-session` command (`.claude/commands/log-wild-rift-session.md`). It has the exact file format.
+
+## Portfolio dev log
+
+This site has a card on Spec's portfolio (repo `iamspecious/portfolio`, `index.html`, the block with `id="proj-by-spec-logs"`) with a running dev log. Spec asked for it to stay up to date, so it doesn't go back to being ad hoc.
+
+- **When:** every change to the code, templates or workflows here that goes live gets one dated entry, prepared alongside the change. Ask Spec about both in one go, and merge both when Spec says so. A few small fixes in one round can share an entry. Content alone (posts synced, a book finished, a film logged) doesn't need one.
+- **How:** add a `<div class="devlog-entry">` anywhere in that card's dev log. Its timestamp is `<span class="timestamp">YYYY-MM-DD — short title</span>`, and its text starts with one tag: `tag-done`, `tag-issue`, `tag-decision` or `tag-note`. Copy the shape of the entries already there. Then, in the portfolio repo, run `python3 tools/devlogs.py` (it sorts and formats every log) and `python3 tools/audit.py` (0 FAIL).
+- **What to write:** first person, as Spec, in plain words (portfolio cards are written as Spec and Spec reads every entry before it goes live; the rule against writing in Spec's voice is about this site): what changed, what broke and why, what Spec decided. Use real details (titles, numbers, the error), the way the "Tripped me up" notes do. No hype, and no "X, not Y" lines. Run the `spec-voice-audit` skill on it before Spec sees it.
+- **Keep the card true:** if a change makes something on the card wrong (a count, a win, a limit), fix that in the same portfolio pull request.
+- **Where:** on a branch in the portfolio repo, in its own pull request. If the portfolio repo isn't in the session, add it first.
