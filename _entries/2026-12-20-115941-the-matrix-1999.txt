@@ -1,0 +1,10 @@
+---
+date: 2026-12-20 11:59:41 +0100
+log: the-matrix-1999
+chapter:
+source_url: https://letterboxd.com/filmsbyspec/film/the-matrix/
+letterboxd_id: letterboxd-review-1641367416
+watched: 2026-12-20
+rating: 4.5
+---
+I was young when the Matrix came out this along with ghost in the Shell and then the Lord of the Rings trilogy. Cemented my love for movies storytelling and as I've said before is a transformative piece of Media for me. I was not the same person walking out as I was when I went in.

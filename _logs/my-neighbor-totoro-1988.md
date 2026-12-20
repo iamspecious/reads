@@ -7,6 +7,7 @@ finished: 2005-12-18
 rating: 4
 poster: "/assets/images/films/my-neighbor-totoro-1988.jpg"
 letterboxd: https://letterboxd.com/filmsbyspec/film/my-neighbor-totoro/
+tmdb: 8392
 tags: []
 genres: ["Supernatural", "Family", "Fantasy", "Drama"]
 ---
