@@ -97,3 +97,10 @@ class DiscoverTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EitherWordTests(unittest.TestCase):
+    def test_watchlist_works_for_games_too(self):
+        for word in ("Wishlist", "Watchlist", "watch list", "Wish-list"):
+            m = dg.WISH_RE.match(f"{word}: Hollow Knight Silksong")
+            self.assertEqual(m.group("title"), "Hollow Knight Silksong", word)
