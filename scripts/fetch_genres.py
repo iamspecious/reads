@@ -122,9 +122,11 @@ LIST_TAGS = {"To buy", "Fiction"}
 
 
 def get_json(url, body=None, headers=None):
-    """Ask a source, politely. If it says "too busy" (429) or has a hiccup
-    (502, 503), wait a little and ask again, twice at most.
-    Tripped me up: Wikidata said 429 halfway through the first full run."""
+    """Ask a source, politely. If it says "too busy" (429), has a hiccup
+    (502, 503) or the connection drops, wait a little and ask again, twice
+    at most.
+    Tripped me up: Wikidata said 429 halfway through the first full run,
+    and later Open Library dropped the connection three times in a row."""
     h = {"User-Agent": USER_AGENT}
     h.update(headers or {})
     for attempt in range(3):
@@ -135,6 +137,9 @@ def get_json(url, body=None, headers=None):
                 return json.loads(resp.read())
         except urllib.error.HTTPError as err:
             if err.code not in (429, 502, 503) or attempt == 2:
+                raise
+        except (urllib.error.URLError, ConnectionError, TimeoutError):
+            if attempt == 2:  # a dropped connection: try again, like a hiccup
                 raise
 
 
@@ -156,7 +161,10 @@ def plain_genres(labels, count_hits=False):
         for name, words in GENRE_WORDS:
             found = False
             for w in words:
-                pattern = rf"(?<![a-z]){re.escape(w)}(?![a-z])"
+                # "s?" lets a plural count too: "Fairy tales" is "fairy tale".
+                # Tripped me up: Fierce Fairytales said "Fairy tales" and
+                # got no genre, because only "fairy tale" was on the list.
+                pattern = rf"(?<![a-z]){re.escape(w)}s?(?![a-z])"
                 if re.search(pattern, low):
                     found = True
                     # Used up: "massively multiplayer online role-playing"
@@ -329,31 +337,79 @@ def correct_title(path, name):
 
 # --- Books (Open Library) -----------------------------------------------
 
-def book_genres(fields):
+def book_genres(fields, repo=REPO):
+    """Genres for a book, best source first:
+     1. Open Library's subjects, from EVERY edition it lists with this title.
+        Tripped me up: The Tainted Cup's first edition only said "American
+        literature"; the second one said Fantasy and Mystery.
+     2. If Open Library doesn't know the title at all, maybe it's a typo:
+        Wikipedia's spelling of it, then Open Library again, once.
+     3. If there's still nothing: what Spec's own other books by the same
+        author have in common (same_author_genres).
+    """
     title = re.sub(r"\s*\([^)]*\)", "", fields.get("title", "")).strip()
     author = re.split(r"\s*(?:&|;|,| and )\s*", fields.get("creator", ""))[0]
     params = {"title": title, "limit": 5, "fields": "title,subject"}
     if author and author.lower() not in ("various", "unknown"):
         params["author"] = author
     docs = get_json("https://openlibrary.org/search.json?" + urllib.parse.urlencode(params)).get("docs", [])
-    for d in docs:
-        if d.get("subject") and title_match.similarity(title, d.get("title", "")) >= 0.6:
-            return plain_genres(d["subject"], count_hits=True)
-    # Nothing: maybe a typo in the title. Try once more with Wikipedia's spelling.
-    fixed = title_match.wikipedia_spelling(title, "novel")
-    if fixed and not fields.get("_retry"):
-        return book_genres(dict(fields, title=fixed, _retry=True))
-    return []
+    editions = [d for d in docs if title_match.similarity(title, d.get("title", "")) >= 0.6]
+    genres = plain_genres([s for d in editions for s in d.get("subject") or []], count_hits=True)
+    if not editions and not fields.get("_retry"):
+        fixed = title_match.wikipedia_spelling(title, "novel")
+        if fixed:
+            return book_genres(dict(fields, title=fixed, _retry=True), repo)
+    return genres or same_author_genres(fields, repo)
+
+
+def same_author_genres(fields, repo):
+    """Genres borrowed from Spec's other books by the same author.
+
+    Only when Spec has at least two other books by them with genres, and
+    only the genres at least half of those books share, so one odd book
+    can't decide. Spec's own tags count first (Spec's own words), then
+    looked-up genres.
+    Tripped me up: A Court of Splintered Harmony was too new for Open
+    Library to have any subjects, though all five of Spec's other Sarah J.
+    Maas books say Fantasy.
+    """
+    author = title_match.title_key(fields.get("creator"))
+    if not author or author in ("various", "unknown"):
+        return []
+    counts = collections.Counter()
+    books = 0
+    for path in sorted((repo / "_logs").glob("*.md")):
+        text, head, _, _, f = fetch_covers.read_front_matter(path)
+        if (f.get("type") != "book" or title_match.title_key(f.get("creator")) != author
+                or title_match.same_title(f.get("title"), fields.get("title"))):
+            continue
+        names = [t for t in tags_of(head) if t not in LIST_TAGS] or genres_of(head)
+        if names:
+            books += 1
+            counts.update(set(names))
+    if books < 2:
+        return []
+    return [g for g, n in counts.most_common() if n * 2 >= books][:MOST]
 
 
 # --- Choosing logs and writing the line ---------------------------------
 
-def tags_of(head):
-    m = re.search(r"^tags:\s*(\[.*\])\s*$", head, re.MULTILINE)
+def list_line(head, name):
+    """The list on a log's "tags:" or "genres:" line, e.g. ["Fantasy"].
+    An empty list if the line is missing or can't be read."""
+    m = re.search(rf"^{name}:\s*(\[.*\])\s*$", head, re.MULTILINE)
     try:
         return json.loads(m.group(1)) if m else []
     except ValueError:
         return []
+
+
+def tags_of(head):
+    return list_line(head, "tags")
+
+
+def genres_of(head):
+    return list_line(head, "genres")
 
 
 def logs_needing_genres(repo):
@@ -408,9 +464,8 @@ def share_demographics(repo):
     logs = []
     for path in sorted((repo / "_logs").glob("*.md")):
         text, head, sep, rest, f = fetch_covers.read_front_matter(path)
-        m = re.search(r"^genres:\s*(\[.*\])\s*$", head, re.MULTILINE)
-        if f.get("type") in ("anime", "show") and m:
-            logs.append((path, series_name(f.get("title")), json.loads(m.group(1))))
+        if f.get("type") in ("anime", "show") and genres_of(head):
+            logs.append((path, series_name(f.get("title")), genres_of(head)))
     known = {}
     for _, series, genres in logs:
         for g in genres:
@@ -427,8 +482,11 @@ def share_demographics(repo):
     return changed
 
 
-LOOKUP = {"anime": lambda f: anime_genres(f.get("anilist")), "film": film_genres,
-          "game": game_genres, "book": book_genres}
+# Anime and films only need the log's own details. Games and books are
+# called by name in main(), because they also need the log's file (a game
+# can have its title's typo fixed) or the whole site (a book can borrow
+# from Spec's other books).
+LOOKUP = {"anime": lambda f: anime_genres(f.get("anilist")), "film": film_genres}
 
 
 def main(argv=None, repo=REPO):
@@ -442,7 +500,12 @@ def main(argv=None, repo=REPO):
     for path, kind in todo:
         f = fetch_covers.read_front_matter(path)[4]
         try:
-            genres = game_genres(f, path) if kind == "game" else LOOKUP[kind](f)
+            if kind == "game":
+                genres = game_genres(f, path)  # may also fix a typo in the title
+            elif kind == "book":
+                genres = book_genres(f, repo)  # may borrow from Spec's own books
+            else:
+                genres = LOOKUP[kind](f)
         except Exception as err:  # noqa: BLE001 (one failure shouldn't stop the rest; it's tried again next run)
             print(f"  {path.stem}: couldn't check ({err})")
             continue

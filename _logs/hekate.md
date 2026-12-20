@@ -6,4 +6,5 @@ status: planned
 started:
 finished:
 tags: ["To buy"]
+genres: ["Poetry", "Mythology"]
 ---

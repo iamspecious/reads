@@ -6,6 +6,7 @@ status: reading
 started: 2026-11-17
 finished:
 tags: ["Fantasy","Online"]
+genres: ["MMORPG", "Fantasy"]
 character:
   name: Liliah Proudfoot
   portrait_page:

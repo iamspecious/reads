@@ -104,6 +104,46 @@ class LogTests(unittest.TestCase):
         self.assertEqual(fg.share_demographics(self.repo), 0)
 
 
+class BookTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = Path(self.tmp.name)
+        (self.repo / "_logs").mkdir()
+        self._get = fg.get_json
+
+    def tearDown(self):
+        fg.get_json = self._get
+        self.tmp.cleanup()
+
+    def test_plurals_count(self):
+        self.assertEqual(fg.plain_genres(["Fairy tales"]), ["Fantasy"])
+
+    def test_every_edition_is_read(self):
+        # Real Open Library answer for The Tainted Cup: the first edition's
+        # subjects say nothing useful, the second one's do.
+        fg.get_json = lambda *a, **k: {"docs": [
+            {"title": "The Tainted Cup", "subject": ["American literature", "Hugo Award Winner"]},
+            {"title": "The Tainted Cup", "subject": ["Fantasy", "Mystery", "Fantasy fiction", "Detective and mystery fiction"]}]}
+        self.assertEqual(fg.book_genres({"title": "The Tainted Cup", "creator": "Robert Jackson Bennett"}, self.repo),
+                         ["Fantasy", "Mystery"])
+
+    def test_borrows_from_spec_s_other_books_by_the_author(self):
+        # Open Library knows the book but has no subjects for it yet.
+        fg.get_json = lambda *a, **k: {"docs": [{"title": "A Court of Splintered Harmony", "subject": []}]}
+        log(self.repo, "a", 'title: "Kingdom of Ash"\ncreator: "Sarah J. Maas"\ntype: book\ntags: ["Fantasy"]')
+        log(self.repo, "b", 'title: "House of Earth and Blood"\ncreator: "Sarah J. Maas"\ntype: book\ntags: ["Fantasy", "Fiction"]')
+        log(self.repo, "c", 'title: "Silver Flames"\ncreator: "Sarah J Maas"\ntype: book\ntags: []\ngenres: ["Fantasy", "Romance"]')
+        log(self.repo, "other", 'title: "Circe"\ncreator: "Madeline Miller"\ntype: book\ntags: ["Historical Fiction"]')
+        book = {"title": "A Court of Splintered Harmony", "creator": "Sarah J. Maas"}
+        # Fantasy is on all three; Romance on only one of three, so it's left out.
+        self.assertEqual(fg.book_genres(book, self.repo), ["Fantasy"])
+
+    def test_one_other_book_is_not_enough(self):
+        fg.get_json = lambda *a, **k: {"docs": [{"title": "Hekate", "subject": []}]}
+        log(self.repo, "a", 'title: "Fierce Fairytales"\ncreator: "Nikita Gill"\ntype: book\ngenres: ["Fantasy"]')
+        self.assertEqual(fg.book_genres({"title": "Hekate", "creator": "Nikita Gill"}, self.repo), [])
+
+
 class AnimeTests(unittest.TestCase):
     def test_audience_first_then_genres(self):
         answer = {"data": {"Media": {"genres": ["Action", "Sci-Fi", "Ecchi"],

@@ -73,9 +73,9 @@ Anime has its own tab, **Anime by Spec** (`anime:` in `_data/sections.yml`; its 
 
 ## Genres
 
-**Typos:** every title lookup (covers, genres, matching a post to a log) uses `scripts/title_match.py`: `near()` (90% alike, same numbers; Roman numerals count) and `did_you_mean()` (Wikipedia's spelling). A game whose title is a small typo gets its real name from Wikidata; anime from AniList. Spec shouldn't ever have to correct a one-letter slip.
+**Typos:** every title lookup (covers, genres, matching a post to a log) uses `scripts/title_match.py`: `close_title()` (90% alike, same numbers; Roman numerals count) and `wikipedia_spelling()` (Wikipedia's "did you mean"). A game whose title is a small typo gets its real name from Wikidata; anime from AniList. Spec shouldn't ever have to correct a one-letter slip.
 
-`genres:` in a log (e.g. `genres: ["Seinen", "Drama"]`) comes from `scripts/fetch_genres.py`: AniList for anime, Wikidata for films (by `tmdb:`, which `sync_letterboxd.py` saves) and games, Open Library for books with no genre tags of Spec's own. It runs after each sync and in *Fetch covers, portraits and genres*. `_includes/genre-chips.html` shows them; books without `genres:` show Spec's own tags instead. `genres:` is a separate line from `tags:`, so Spec's tags are never changed. Misses go in `scripts/.genres-not-found.txt`. Genres will feed a yearly "Wrapped" page later.
+`genres:` in a log (e.g. `genres: ["Seinen", "Drama"]`) comes from `scripts/fetch_genres.py`: AniList for anime, Wikidata for films (by `tmdb:`, which `sync_letterboxd.py` saves) and games, Open Library for books with no genre tags of Spec's own (every edition it lists; if it has nothing, what at least half of Spec's other books by the same author share, given two or more). It runs after each sync and in *Fetch covers, portraits and genres*. `_includes/genre-chips.html` shows them; books without `genres:` show Spec's own tags instead. `genres:` is a separate line from `tags:`, so Spec's tags are never changed. Misses go in `scripts/.genres-not-found.txt`. Genres will feed a yearly "Wrapped" page later.
 
 ## Character cards
 
