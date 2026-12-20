@@ -8,4 +8,5 @@ rating: 2.5
 poster: "/assets/images/films/the-odyssey-2026.jpg"
 letterboxd: https://letterboxd.com/filmsbyspec/film/the-odyssey-2026/
 tags: []
+genres: ["Historical", "Adventure", "Action", "Fantasy"]
 ---

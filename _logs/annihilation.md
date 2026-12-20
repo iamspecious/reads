@@ -7,6 +7,7 @@ started:
 finished:
 rating: 3
 tags: []
+genres: ["Thriller", "Adventure", "Sci-fi", "Fantasy"]
 poster: "/assets/images/covers/annihilation.jpg"
 ---
 3/5 it’s good it just didn’t do what it set out to do cause I related too much to the protagonist as autistic not detached

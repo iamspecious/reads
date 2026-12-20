@@ -6,5 +6,6 @@ status: planned
 started:
 finished:
 tags: ["To buy"]
+genres: ["Sci-fi", "Adventure", "Thriller", "Action"]
 poster: "/assets/images/covers/the-martian.jpg"
 ---

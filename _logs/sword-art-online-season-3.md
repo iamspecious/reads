@@ -9,5 +9,6 @@ rating: 1.5
 poster: "/assets/images/films/sword-art-online-season-3.jpg"
 anilist: https://anilist.co/anime/100182
 tags: ["Crunchyroll"]
+genres: ["Action", "Adventure", "Fantasy", "Sci-fi"]
 bluesky_thread: https://bsky.app/profile/filmbyspec.bsky.social/post/3n4wmldegg22d
 ---

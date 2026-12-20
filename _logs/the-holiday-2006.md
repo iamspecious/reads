@@ -8,4 +8,5 @@ rating: 4
 poster: "/assets/images/films/the-holiday-2006.jpg"
 letterboxd: https://letterboxd.com/filmsbyspec/film/the-holiday/
 tags: []
+genres: ["Christmas", "Romance", "Comedy"]
 ---

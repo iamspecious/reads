@@ -6,5 +6,6 @@ status: planned
 started:
 finished:
 tags: ["To buy"]
+genres: ["Sci-fi"]
 poster: "/assets/images/covers/as-you-wake-break-the-shell.jpg"
 ---

@@ -9,5 +9,6 @@ rating: 4
 poster: "/assets/images/films/sword-art-online-season-1.jpg"
 anilist: https://anilist.co/anime/11757
 tags: ["Crunchyroll"]
+genres: ["Action", "Adventure", "Fantasy", "Romance"]
 bluesky_thread: https://bsky.app/profile/filmbyspec.bsky.social/post/3n4wmcbvnac2d
 ---

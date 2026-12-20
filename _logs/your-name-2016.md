@@ -8,4 +8,5 @@ rating: 4
 poster: "/assets/images/films/your-name-2016.jpg"
 letterboxd: https://letterboxd.com/filmsbyspec/film/your-name/
 tags: []
+genres: ["Coming of age", "Romance", "Fantasy"]
 ---

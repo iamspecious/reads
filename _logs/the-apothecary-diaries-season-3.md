@@ -7,6 +7,7 @@ started: 2026-12-18
 poster: "/assets/images/films/the-apothecary-diaries-season-3.jpg"
 anilist: https://anilist.co/anime/195516
 tags: ["Crunchyroll"]
+genres: ["Seinen", "Drama", "Mystery"]
 bluesky_thread: https://bsky.app/profile/filmbyspec.bsky.social/post/3n4wfmqetws2s
 finished: 2026-12-18
 rating: 3

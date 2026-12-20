@@ -9,5 +9,6 @@ rating: 3
 poster: "/assets/images/films/the-apothecary-diaries-season-2.jpg"
 anilist: https://anilist.co/anime/176301
 tags: ["Crunchyroll"]
+genres: ["Seinen", "Drama", "Mystery"]
 bluesky_thread: https://bsky.app/profile/filmbyspec.bsky.social/post/3n4we7dtask2l
 ---

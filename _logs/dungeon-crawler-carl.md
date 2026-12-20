@@ -6,5 +6,6 @@ status: planned
 started:
 finished:
 tags: ["To buy"]
+genres: ["Fantasy"]
 poster: "/assets/images/covers/dungeon-crawler-carl.jpg"
 ---

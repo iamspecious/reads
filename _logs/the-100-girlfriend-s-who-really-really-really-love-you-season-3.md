@@ -9,5 +9,6 @@ release: "2026"
 poster: "/assets/images/films/the-100-girlfriend-s-who-really-really-really-love-you-season-3.jpg"
 anilist: https://anilist.co/anime/200637
 tags: ["Crunchyroll"]
+genres: ["Seinen", "Comedy", "Romance"]
 bluesky_thread: https://bsky.app/profile/animebyspec.bsky.social/post/3n53fvbuqnc2y
 ---

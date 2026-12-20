@@ -9,5 +9,6 @@ rating: 4
 poster: "/assets/images/films/that-time-i-got-reincarnated-as-a-slime-season-1.jpg"
 anilist: https://anilist.co/anime/101280
 tags: ["Crunchyroll"]
+genres: ["Shonen", "Action", "Adventure", "Comedy"]
 bluesky_thread: https://bsky.app/profile/filmbyspec.bsky.social/post/3n4wnfsr2tk2h
 ---

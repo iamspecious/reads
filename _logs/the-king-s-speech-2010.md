@@ -8,4 +8,5 @@ rating: 4
 poster: "/assets/images/films/the-king-s-speech-2010.jpg"
 letterboxd: https://letterboxd.com/filmsbyspec/film/the-kings-speech/
 tags: []
+genres: ["Historical", "Biography", "Drama"]
 ---

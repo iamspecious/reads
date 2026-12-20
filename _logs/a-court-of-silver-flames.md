@@ -7,6 +7,7 @@ started: 2026-11-10
 finished: 2026-11-17
 rating: 2.53
 tags: []
+genres: ["Fantasy", "Romance", "Action", "Adventure"]
 bluesky_thread: https://bsky.app/profile/booksbyspec.bsky.social/post/3mzxieaiuys2i
 poster: "/assets/images/covers/a-court-of-silver-flames.jpg"
 ---

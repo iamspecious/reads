@@ -8,4 +8,5 @@ rating: 4
 poster: "/assets/images/films/project-hail-mary-2026.jpg"
 letterboxd: https://letterboxd.com/filmsbyspec/film/project-hail-mary/
 tags: []
+genres: ["Sci-fi", "Adventure", "Action"]
 ---

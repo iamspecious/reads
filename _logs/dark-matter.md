@@ -6,5 +6,6 @@ status: planned
 started:
 finished:
 tags: ["To buy"]
+genres: ["Thriller", "Sci-fi", "Mystery"]
 poster: "/assets/images/covers/dark-matter.jpg"
 ---

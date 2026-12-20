@@ -6,5 +6,6 @@ status: planned
 started:
 finished:
 tags: ["To buy"]
+genres: ["War", "Historical"]
 poster: "/assets/images/covers/the-regeneration-trilogy.jpg"
 ---

@@ -9,5 +9,6 @@ rating: 4
 poster: "/assets/images/films/the-100-girlfriends-who-really-really-really-love-you-season-1.png"
 anilist: https://anilist.co/anime/162694
 tags: ["Crunchyroll"]
+genres: ["Seinen", "Comedy", "Romance"]
 bluesky_thread: https://bsky.app/profile/filmbyspec.bsky.social/post/3n4yksgyi6c2l
 ---

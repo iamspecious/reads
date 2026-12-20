@@ -6,6 +6,7 @@ status: reading
 started: 2026-09-23
 finished:
 tags: ["MOBA", "Ranked"]
+genres: ["MOBA"]
 progress: season
 profile:
   # You across all seasons, from the in-game Profile and Detailed information screens.
