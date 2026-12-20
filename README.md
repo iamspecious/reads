@@ -39,7 +39,7 @@ Cards move by themselves:
   - `Title / Score / Platform / Release date` → *Played*, with stars.
   
   Starting a wish-list game moves the same card. Wild Rift is never touched by these posts; its sessions keep working the usual way.
-- **Anime** moves as you post reviews (TBD → *Watching*, a score → *Watched*).
+- **Anime** moves as you post reviews (TBD → *Watching*, a score → *Watched*). For a show you want to watch, post `Watchlist: Show title` (or `Wishlist:`, both work) on **animebyspec.bsky.social**, then optionally a platform line and a release line, then your thoughts → *Want to watch*, or **Coming April 2027**. When you later post its review, the same card moves.
 - **Anything else:** ask Claude to add, move or remove a card.
 
 Covers come by themselves (the *Fetch portraits* action): books from **Open Library**; games from **Steam's** tall cover, then **Wikipedia**, then Steam's wide banner (for games not out yet). Small indie books often have no cover anywhere; those show as text cards (Claude can add one if you point at it). A book or game it couldn't find a cover for is listed in `scripts/.covers-not-found.txt` so it isn't searched for again; delete its line to make it try again.
