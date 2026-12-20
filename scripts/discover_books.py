@@ -49,6 +49,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import fuzzy  # the shared "is this the same title, typos and all?" check
 import import_bluesky as imp
 
 REPO = Path(__file__).resolve().parent.parent
@@ -152,13 +153,9 @@ def tidy_title(title):
 
 
 def near_title(a, b):
-    """True if two titles are the same, or within a small typo, with the same numbers."""
-    def key(t):
-        return re.sub(r"[^a-z0-9]+", "", (t or "").lower())
-    ka, kb = key(a), key(b)
-    if not ka or not kb or re.findall(r"\d+", ka) != re.findall(r"\d+", kb):
-        return False
-    return ka == kb or difflib.SequenceMatcher(None, ka, kb).ratio() >= 0.9
+    """True if two titles are the same, or within a small typo, with the same
+    numbers. The rule itself lives in fuzzy.py, shared by every script."""
+    return fuzzy.near(a, b)
 
 
 def write_log(path, title, creator, started, thread):

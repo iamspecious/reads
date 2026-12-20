@@ -51,7 +51,6 @@ HOW IT RUNS
 """
 
 import argparse
-import difflib
 import json
 import re
 import sys
@@ -62,6 +61,7 @@ from datetime import datetime
 from pathlib import Path
 
 import discover_books
+import fuzzy  # the shared "is this the same title, typos and all?" check
 import discover_games
 import import_bluesky as imp
 
@@ -158,20 +158,16 @@ def read_review(text):
 
 
 def title_key(t):
-    """A title squashed for comparing: lowercase letters and numbers only.
-
-    "Cour" counts as "Part": AniList calls the second half of a season
-    "Cour 2" where Spec writes "Part 2", and they mean the same thing.
+    """A title squashed for comparing (see fuzzy.key: "Cour 2" counts as
+    "Part 2", because AniList says Cour where Spec says Part).
     Tripped me up: "The Apothecary Diaries Season 3 - Part 2" was renamed to
-    AniList's "Season 3 Cour 2" on the site.
-    """
-    t = re.sub(r"\bcour\b", "part", (t or "").lower())
-    return re.sub(r"[^a-z0-9]+", "", t)
+    AniList's "Season 3 Cour 2" on the site."""
+    return fuzzy.key(t)
 
 
 def same_title(a, b):
     """True if two titles are the same once case and punctuation are ignored."""
-    return bool(title_key(a)) and title_key(a) == title_key(b)
+    return fuzzy.same(a, b)
 
 
 # The kinds of AniList entry that are an actual series. Specials, OVAs and
@@ -220,12 +216,9 @@ def near_title(a, b):
 
     At least 90% alike once case and punctuation are ignored, AND the same
     numbers in the same order, so "Season 2" can never pass for "Season 3"
-    (those are 96% alike).
+    (those are 96% alike). The rule lives in fuzzy.py, shared by every script.
     """
-    ka, kb = title_key(a), title_key(b)
-    if not ka or not kb or re.findall(r"\d+", ka) != re.findall(r"\d+", kb):
-        return False
-    return difflib.SequenceMatcher(None, ka, kb).ratio() >= 0.9
+    return fuzzy.near(a, b)
 
 
 def ask_anilist(body):

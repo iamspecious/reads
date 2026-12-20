@@ -55,7 +55,11 @@ Every film, anime, game and book gets small genre labels beside it (on Latest, t
 - **Games:** from Wikidata, by title.
 - **Books:** your own tags from the reading list come first. Books without any get theirs from Open Library.
 
-They're also searchable: search "thriller" and the thrillers come up. They're looked up after every sync. Anything that couldn't be found (mostly small indie books, or a misspelled title) is listed in `scripts/.genres-not-found.txt`; delete a line to try again, or ask Claude to fill one in. To change a log's genres, edit its `genres:` line.
+They're also searchable: search "thriller" and the thrillers come up. They're looked up after every sync.
+
+**Typos are fine.** Every lookup (covers, genres, and matching a post to a card) forgives a small slip, like "Danganrompa" for "Danganronpa": if a title is one or two letters off and its numbers match, it's treated as the same thing, and the site shows the real name for games and anime. Numbers must match exactly, so "Season 2" never turns into "Season 3".
+
+Anything that couldn't be found (mostly small indie books) is listed in `scripts/.genres-not-found.txt`; delete a line to try again, or ask Claude to fill one in. To change a log's genres, edit its `genres:` line.
 
 ## Films (from Letterboxd)
 

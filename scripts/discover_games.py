@@ -45,7 +45,6 @@ HOW IT RUNS
 """
 
 import argparse
-import difflib
 import json
 import re
 import sys
@@ -53,6 +52,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 import discover_books
+import fuzzy  # the shared "is this the same title, typos and all?" check
 import import_bluesky as imp
 
 REPO = Path(__file__).resolve().parent.parent
@@ -142,13 +142,9 @@ def read_post(text):
 
 
 def same_game(a, b):
-    """True if two game names are the same, or within a small typo (same numbers)."""
-    def key(t):
-        return re.sub(r"[^a-z0-9]+", "", (t or "").lower())
-    ka, kb = key(a), key(b)
-    if not ka or not kb or re.findall(r"\d+", ka) != re.findall(r"\d+", kb):
-        return False
-    return ka == kb or difflib.SequenceMatcher(None, ka, kb).ratio() >= 0.9
+    """True if two game names are the same, or within a small typo (same
+    numbers). The rule itself lives in fuzzy.py, shared by every script."""
+    return fuzzy.near(a, b)
 
 
 def recent_posts(handle):

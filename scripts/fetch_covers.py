@@ -36,7 +36,6 @@ HOW IT RUNS
 """
 
 import argparse
-import difflib
 import json
 import re
 import sys
@@ -45,6 +44,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fuzzy  # noqa: E402  (the shared "same title, typos and all?" check)
 
 REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / "assets" / "images" / "covers"
@@ -65,15 +67,12 @@ def get_json(url):
     return json.loads(get(url)[0])
 
 
-def key(t):
-    return re.sub(r"[^a-z0-9]+", "", (t or "").lower())
+# Title matching lives in fuzzy.py now, shared by every script.
+key = fuzzy.key
+alike = fuzzy.alike
 
 
-def alike(a, b):
-    return difflib.SequenceMatcher(None, key(a), key(b)).ratio()
-
-
-def book_cover(title, author):
+def book_cover(title, author, _retry=False):
     """A cover link from Open Library, or None.
 
     The title is tidied first: "(7-book box set)" and similar notes in
@@ -99,6 +98,11 @@ def book_cover(title, author):
             names = " ".join(d.get("author_name") or []).lower()
             if d.get("cover_i") and surname in names and alike(clean, d.get("title", "")) >= 0.7:
                 return f"https://covers.openlibrary.org/b/id/{d['cover_i']}-M.jpg"
+    # Last try: a typo in the title ("The Hobit"). Wikipedia knows the real
+    # spelling; search again with that, once.
+    fixed = fuzzy.did_you_mean(clean, "novel")
+    if fixed and not _retry:
+        return book_cover(fixed, author, _retry=True)
     return None
 
 
@@ -138,12 +142,10 @@ def game_cover(title):
     if not (data.get("query") or {}).get("pages"):
         # Nothing found: follow Wikipedia's own "did you mean…?" spelling,
         # so "Danganrompa 2x2" still finds "Danganronpa 2×2".
-        hint = get_json("https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({
-            "action": "query", "list": "search", "srsearch": f"{title} video game", "srinfo": "suggestion",
-            "srlimit": 1, "format": "json"}))
-        suggestion = ((hint.get("query") or {}).get("searchinfo") or {}).get("suggestion")
+        suggestion = fuzzy.did_you_mean(title, "video game")
         if suggestion:
-            data = wiki(re.sub(r"\s*video game\s*$", "", suggestion))
+            data = wiki(suggestion)
+            title = suggestion
     pages = sorted((data.get("query") or {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
     for p in pages:
         src = (p.get("original") or {}).get("source", "")

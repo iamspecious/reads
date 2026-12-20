@@ -53,7 +53,8 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import fetch_covers  # noqa: E402  (shares its log reader and title matching)
+import fetch_covers  # noqa: E402  (shares its log reader)
+import fuzzy  # noqa: E402  (the shared "same title, typos and all?" check)
 
 REPO = Path(__file__).resolve().parent.parent
 NOT_FOUND = REPO / "scripts" / ".genres-not-found.txt"
@@ -221,62 +222,109 @@ def sparql(query):
 
 def wikidata_by_tmdb(tmdb):
     rows = sparql(f'SELECT ?gLabel WHERE {{ ?f wdt:P4947 "{int(tmdb)}". ?f wdt:P136 ?g. '
-                  'SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }')
+                  'SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul". } }')
     return [r["gLabel"]["value"] for r in rows]
 
 
 def wikidata_by_title(title, kind, year=None):
-    """Genre labels of the best Wikidata match for a title.
+    """(Wikidata's name for it, its genre labels) for a title, or (None, []).
 
-    kind: "film" or "game". Wikidata's own search puts the best match first,
+    kind: "film" or "game". Wikidata's own search puts likely matches first,
     and only things that really are a film (or a video game) count. For a
-    film, its year has to match too, so a remake can't stand in.
+    film, its year has to match too, so a remake can't stand in. The name
+    must be the title, or near it (fuzzy.near), so a search for one thing
+    can never hand back a different thing's genres.
     """
-    # Animated films are their own kind on Wikidata ("animated feature
-    # film"), not plain "film", so those count too.
-    # Tripped me up: Spirited Away and Totoro weren't found at first.
-    what = {"film": "wd:Q11424 wd:Q29168811 wd:Q202866 wd:Q24869", "game": "wd:Q7889"}[kind]
+    # "Any kind of film": Wikidata files many films under a narrower kind
+    # ("anime film", "animated feature film"), which is itself a kind of
+    # film. wdt:P31/wdt:P279* means "is a…, or a kind of…".
+    # Tripped me up: Spirited Away is an "anime film", so asking only for
+    # "film" never found it.
+    what = {"film": "wd:Q11424", "game": "wd:Q7889"}[kind]
     safe = re.sub(r'["\\]', "", title)
     year_rule = f"?f wdt:P577 ?d. FILTER(YEAR(?d) = {int(year)})" if year and str(year).isdigit() else ""
-    rows = sparql(f'''SELECT ?f ?n ?gLabel WHERE {{
+    # Names come from rdfs:label (the main name) and skos:altLabel (other
+    # names it goes by), asked for directly.
+    # "mul" means "the same in every language": Wikidata now keeps many
+    # names that way instead of under "en".
+    # Tripped me up: Disco Elysium's name is only under "mul", so asking for
+    # English alone gave back "Q71693825" instead of a name.
+    rows = sparql(f'''SELECT ?f ?n ?name ?gLabel WHERE {{
       SERVICE wikibase:mwapi {{ bd:serviceParam wikibase:api "EntitySearch"; wikibase:endpoint "www.wikidata.org";
         mwapi:search "{safe}"; mwapi:language "en". ?f wikibase:apiOutputItem mwapi:item. ?n wikibase:apiOrdinal true. }}
-      VALUES ?kind {{ {what} }} ?f wdt:P31 ?kind. {year_rule} ?f wdt:P136 ?g.
-      SERVICE wikibase:label {{ bd:serviceParam wikibase:language "en". }} }} ORDER BY ?n''')
-    if not rows:
-        return []
-    best = rows[0]["f"]["value"]
-    labels = []
+      ?f wdt:P31/wdt:P279* {what}. {year_rule} ?f wdt:P136 ?g.
+      ?f rdfs:label|skos:altLabel ?name. FILTER(LANG(?name) IN ("en", "mul"))
+      SERVICE wikibase:label {{ bd:serviceParam wikibase:language "en,mul". }} }} ORDER BY ?n''')
+    order, names, labels = [], {}, {}
     for r in rows:
-        if r["f"]["value"] == best and r["gLabel"]["value"] not in labels:
-            labels.append(r["gLabel"]["value"])
-    return labels
+        f = r["f"]["value"]
+        if f not in order:
+            order.append(f)
+        names.setdefault(f, [])
+        labels.setdefault(f, [])
+        if r["name"]["value"] not in names[f]:
+            names[f].append(r["name"]["value"])
+        if r["gLabel"]["value"] not in labels[f]:
+            labels[f].append(r["gLabel"]["value"])
+    for f in order:
+        # names[f][0] isn't always the main name, so the best match wins.
+        name = fuzzy.closest(title, names[f])
+        if name:
+            return name, labels[f]
+    return None, []
+
+
+def with_typo_fix(title, kind, hint, year=None):
+    """wikidata_by_title, and if that finds nothing, again with Wikipedia's
+    spelling of the title (fuzzy.did_you_mean).
+    Tripped me up: "Danganrompa 2x2" (one letter off) found nothing, though
+    its cover had been found fine. Now both use the same typo check."""
+    name, labels = wikidata_by_title(title, kind, year)
+    if not labels:
+        fixed = fuzzy.did_you_mean(title, hint)
+        if fixed:
+            name, labels = wikidata_by_title(fixed, kind, year)
+    return name, labels
 
 
 def film_genres(fields):
     labels = wikidata_by_tmdb(fields["tmdb"]) if fields.get("tmdb", "").isdigit() else []
     if not labels:
-        labels = wikidata_by_title(fields.get("title", ""), "film", fields.get("year"))
+        labels = with_typo_fix(fields.get("title", ""), "film", "film", fields.get("year"))[1]
     return plain_genres(labels)
 
 
-def game_genres(fields):
+def game_genres(fields, path=None):
+    """Genres for a game. If Spec's title was a small typo of the real name
+    ("Danganrompa 2x2"), the log's title is corrected too, the same as anime
+    already does with AniList's name."""
     title = fields.get("title", "")
-    labels = wikidata_by_title(title, "game")
-    if not labels and ":" in title:
+    tries = [title]
+    if ":" in title:
         # "Disco Elysium: Final Cut" is an edition; the game itself is
         # "Disco Elysium".
-        labels = wikidata_by_title(title.split(":")[0], "game")
-    if not labels and ":" not in title:
+        tries.append(title.split(":")[0])
+    else:
         # "The Legend of Zelda Ocarina of Time" is "…Zelda: Ocarina of Time".
-        # Wikidata's search can't see past a missing colon, so try the title
-        # without its first few words too.
+        # Wikidata's search can't see past a missing colon.
         words = title.split()
-        for cut in range(len(words) - 2, 1, -1):
-            labels = wikidata_by_title(" ".join(words[:cut]) + ": " + " ".join(words[cut:]), "game")
-            if labels:
-                break
+        tries += [" ".join(words[:cut]) + ": " + " ".join(words[cut:]) for cut in range(len(words) - 2, 1, -1)]
+    name, labels = None, []
+    for t in tries:
+        name, labels = with_typo_fix(t, "game", "video game") if t == title else wikidata_by_title(t, "game")
+        if labels:
+            break
+    if path and name and labels and not fuzzy.same(title, name) and fuzzy.near(title, name):
+        rename(path, name)
     return plain_genres(labels)
+
+
+def rename(path, name):
+    """Swap the log's title for the real name. Only the title line changes."""
+    text = path.read_text(encoding="utf-8")
+    text = re.sub(r"(?m)^title:.*$", lambda _: "title: " + json.dumps(name, ensure_ascii=False), text, count=1)
+    path.write_text(text, encoding="utf-8")
+    print(f"  {path.stem}: title -> {name} (a small typo, fixed from Wikidata)")
 
 
 # --- Books (Open Library) -----------------------------------------------
@@ -289,8 +337,12 @@ def book_genres(fields):
         params["author"] = author
     docs = get_json("https://openlibrary.org/search.json?" + urllib.parse.urlencode(params)).get("docs", [])
     for d in docs:
-        if d.get("subject") and fetch_covers.alike(title, d.get("title", "")) >= 0.6:
+        if d.get("subject") and fuzzy.alike(title, d.get("title", "")) >= 0.6:
             return plain_genres(d["subject"], count_hits=True)
+    # Nothing: maybe a typo in the title. Try once more with Wikipedia's spelling.
+    fixed = fuzzy.did_you_mean(title, "novel")
+    if fixed and not fields.get("_retry"):
+        return book_genres(dict(fields, title=fixed, _retry=True))
     return []
 
 
@@ -390,7 +442,7 @@ def main(argv=None, repo=REPO):
     for path, kind in todo:
         f = fetch_covers.front(path)[4]
         try:
-            genres = LOOKUP[kind](f)
+            genres = game_genres(f, path) if kind == "game" else LOOKUP[kind](f)
         except Exception as err:  # noqa: BLE001 (one failure shouldn't stop the rest; it's tried again next run)
             print(f"  {path.stem}: couldn't check ({err})")
             continue
