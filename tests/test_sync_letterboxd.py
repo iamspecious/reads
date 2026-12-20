@@ -106,6 +106,30 @@ class LetterboxdTests(unittest.TestCase):
         lb.sync(self.repo, "filmsbyspec", feed(item()))
         self.assertTrue((self.repo / "_logs" / "project-hail-mary-2026-film.md").exists())
 
+    def test_watch_list_card_moves_to_watched(self):
+        # A "Watchlist:" post on the films account made a card first.
+        film = {"title": "Violent Night", "year": "2022", "release": "2022", "platform": "Amazon Prime"}
+        line = lb.start_watchlist_film(self.repo, film, "https://bsky.app/profile/filmbyspec.bsky.social/post/w")
+        self.assertEqual(line, "Added film 'Violent Night' to the watch list")
+        card = self.repo / "_logs" / "violent-night-2022.md"
+        for text in ["type: film", "status: planned", 'release: "2022"', 'tags: ["Amazon Prime"]', "post/w"]:
+            self.assertIn(text, card.read_text())
+        self.assertIsNone(lb.start_watchlist_film(self.repo, film, "x"))  # never twice
+        # Then Spec watches it and logs it on Letterboxd: the same card moves.
+        done = lb.sync(self.repo, "filmsbyspec", feed(item(title="Violent Night", year="2022")))
+        self.assertTrue(done[0].startswith("Watched (from the watch list): Violent Night (2022)"))
+        self.assertEqual([p.name for p in (self.repo / "_logs").iterdir()], ["violent-night-2022.md"])
+        log = card.read_text()
+        for text in ["status: finished", "finished: 2026-03-19", "rating: 4", "letterboxd: https://letterboxd.com/",
+                     "tmdb: 687163", "poster:"]:
+            self.assertIn(text, log)
+        self.assertNotIn("status: planned", log)
+
+    def test_watch_list_card_found_despite_a_typo_or_a_year_out(self):
+        lb.start_watchlist_film(self.repo, {"title": "Avengers: Domsday", "year": "2026", "release": "2026-12"}, "x")
+        lb.sync(self.repo, "filmsbyspec", feed(item(title="Avengers: Doomsday", year="2027")))
+        self.assertEqual([p.name for p in (self.repo / "_logs").iterdir()], ["avengers-domsday-2026.md"])
+
     def test_ratings(self):
         self.assertEqual(lb.tidy_rating("4.0"), "4")
         self.assertEqual(lb.tidy_rating("3.5"), "3.5")

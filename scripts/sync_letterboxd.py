@@ -49,6 +49,7 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 import import_bluesky as imp  # for site_timezone() and yaml_str(), shared on purpose
+import title_match  # the shared "same title, typos and all?" check
 
 REPO = Path(__file__).resolve().parent.parent
 LB = "{https://letterboxd.com}"
@@ -167,20 +168,37 @@ def save_poster(url, slug, repo, dry_run):
 
 
 def write_or_update_log(repo, slug, film, poster, dry_run):
-    """Start the film's log, or for a rewatch bring its rating and date up to date."""
+    """Start the film's log, or bring an existing one up to date. Returns
+    what happened, for the run's report: "Added", "Watched (from the watch
+    list):" or "Rewatch of"."""
     path = repo / "_logs" / f"{slug}.md"
     if path.exists():
         text = path.read_text(encoding="utf-8")
         head, sep, rest = text[4:].partition("\n---\n")
-        old = re.search(r"^finished:\s*(\S*)", head, re.MULTILINE)
-        if film["watched"] and (not old or film["watched"] >= old.group(1)):
+        # A card from the watch list: it's been watched now, so it moves to
+        # Watched, and gets the Letterboxd link (and poster, if it had none).
+        was_planned = bool(re.search(r"^status:\s*planned\s*$", head, re.MULTILINE))
+        if was_planned:
+            head = re.sub(r"(?m)^status:.*$", "status: finished", head, count=1)
+            extra = [f"letterboxd: {film['link']}"] if not re.search(r"^letterboxd:", head, re.MULTILINE) else []
+            if film.get("tmdb", "").isdigit() and not re.search(r"^tmdb:", head, re.MULTILINE):
+                extra.append(f"tmdb: {film['tmdb']}")
+            if poster and not re.search(r"^poster:", head, re.MULTILINE):
+                extra.append(f"poster: {json.dumps(poster)}")
+            head = head.rstrip("\n") + "".join("\n" + line for line in extra)
+        # Tripped me up: "\s*" here also matched the line break after an
+        # empty "finished:" (a watch-list card has one), so the NEXT line was
+        # read as the date. Only a real date counts now.
+        old = re.search(r"^finished:[ \t]*(\d{4}-\d{2}-\d{2})", head, re.MULTILINE)
+        newer = bool(film["watched"] and (not old or film["watched"] >= old.group(1)))
+        if newer:
             head = re.sub(r"(?m)^(finished|rating):.*\n?", "", head).rstrip("\n")
             head += f"\nfinished: {film['watched']}"
             if film["rating"]:
                 head += f"\nrating: {film['rating']}"
-            if not dry_run:
-                path.write_text("---\n" + head + sep + rest, encoding="utf-8")
-        return False
+        if (newer or was_planned) and not dry_run:
+            path.write_text("---\n" + head + sep + rest, encoding="utf-8")
+        return "Watched (from the watch list):" if was_planned else "Rewatch of"
     lines = [
         "---",
         f"title: {json.dumps(film['title'], ensure_ascii=False)}",
@@ -199,7 +217,7 @@ def write_or_update_log(repo, slug, film, poster, dry_run):
     lines += ["tags: []", "---"]
     if not dry_run:
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return True
+    return "Added"
 
 
 def write_entry(repo, slug, film, tz, dry_run):
@@ -245,10 +263,69 @@ def add_tmdb(repo, slug, film, dry_run):
     path.write_text("---\n" + "\n".join(lines) + sep + rest, encoding="utf-8")
 
 
+def watchlist_card(repo, film):
+    """The film's card on the watch list (a "Want to watch" film log), or None.
+
+    Matched by title, typos forgiven (title_match.close_title), and by year
+    if both have one. A year either side is allowed, because a film that
+    comes out in late December in one country is often January elsewhere.
+    """
+    for path in sorted((repo / "_logs").glob("*.md")):
+        head = path.read_text(encoding="utf-8")[4:].partition("\n---\n")[0]
+        if not (re.search(r"^type:\s*film\s*$", head, re.MULTILINE) and re.search(r"^status:\s*planned\s*$", head, re.MULTILINE)):
+            continue
+        title = re.search(r"^title:\s*(.*)$", head, re.MULTILINE)
+        year = re.search(r"^year:\s*(\d{4})\s*$", head, re.MULTILINE)
+        if title and title_match.close_title(film["title"], title.group(1).strip().strip('"')):
+            if not (year and str(film.get("year", "")).isdigit()) or abs(int(year.group(1)) - int(film["year"])) <= 1:
+                return path
+    return None
+
+
+def start_watchlist_film(repo, film, thread, dry_run=False):
+    """A "Want to watch" card on the Films Board, from a "Watchlist:" post on
+    the films Bluesky account (found by discover_shows.py).
+
+    film: {"title", "year", "release", "platform"} as read from the post.
+    It's named the same way a Letterboxd log is (title + year), and when
+    Spec later logs the film on Letterboxd, sync() finds this card
+    (watchlist_card) and moves it to Watched instead of starting a new one.
+    The poster and genres come by themselves afterwards (fetch_covers.py,
+    fetch_genres.py). Returns a line for the run's report, or None if the
+    film already has a log.
+    """
+    if watchlist_card(repo, film):
+        return None
+    slug = film_slug(repo, film)
+    path = repo / "_logs" / f"{slug}.md"
+    if path.exists():
+        return None
+    lines = [
+        "---",
+        f"title: {json.dumps(film['title'], ensure_ascii=False)}",
+        f"year: {film['year']}" if film.get("year") else "year:",
+        "type: film",
+        "status: planned",
+        "started:",
+        "finished:",
+    ]
+    if film.get("release"):
+        lines.append(f"release: {json.dumps(film['release'])}")
+    lines += [f"tags: {json.dumps([film['platform']] if film.get('platform') else [], ensure_ascii=False)}",
+              f"bluesky_thread: {thread}", "---"]
+    if not dry_run:
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return f"Added film '{film['title']}' to the watch list"
+
+
 def film_slug(repo, film):
     """The film's log name. The year is part of it, so two films with the same
     title (remakes) stay apart. If a book or game already has that name, add
-    "-film" so the two can never share a log."""
+    "-film" so the two can never share a log. A film already on the watch
+    list keeps its card's name, so watching it moves that card."""
+    card = watchlist_card(repo, film)
+    if card:
+        return card.stem
     slug = slugify(f"{film['title']} {film['year']}")
     path = repo / "_logs" / f"{slug}.md"
     if path.exists() and not re.search(r"^type:\s*film\s*$", path.read_text(encoding="utf-8"), re.MULTILINE):
@@ -271,10 +348,10 @@ def sync(repo, user, feed_bytes=None, dry_run=False):
             poster = save_poster(film["poster"], slug, repo, dry_run)
         except Exception as err:  # noqa: BLE001 (a missing poster shouldn't stop the film)
             print(f"  Couldn't download the poster for {film['title']}: {err}")
-        new = write_or_update_log(repo, slug, film, poster, dry_run)
+        what = write_or_update_log(repo, slug, film, poster, dry_run)
         name = write_entry(repo, slug, film, tz, dry_run)
         seen.add(film["id"])
-        done.append(f"{'Added' if new else 'Rewatch of'} {film['title']} ({film['year']})"
+        done.append(f"{what} {film['title']} ({film['year']})"
                     f"{', ' + film['rating'] + '/5' if film['rating'] else ''} -> {name}")
     return done
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-fetch_covers.py: find a cover for every book, and every wish-listed game,
-that doesn't have one yet.
+fetch_covers.py: find a cover for every book, every wish-listed game and
+every film on the watch list that doesn't have one yet.
 
 WHERE COVERS COME FROM (all public, no keys)
  Books: Open Library (openlibrary.org), a free library catalogue. We search
@@ -9,17 +9,23 @@ WHERE COVERS COME FROM (all public, no keys)
  Games: Steam first (its store search, then the tall "library" cover
         art), then Wikipedia (the game's page picture) for games that
         aren't on Steam, like Nintendo ones.
+ Films on the watch list: Wikipedia (the film's page picture, which is
+        nearly always its poster). Films Spec has watched get theirs from
+        Letterboxd instead.
 
 WHAT IT CHANGES
  It saves the picture as assets/images/covers/<log file name>.jpg and adds
  a "poster:" line to that log, the same line films and anime use, so the
- Board, the log page and Latest show it.
+ Board, the log page and Latest show it. A film's goes in
+ assets/images/films/ instead, where Letterboxd posters live, so when Spec
+ watches it the Letterboxd sync finds the picture already there and
+ doesn't download a second one.
 
 WHAT IT LEAVES ALONE
  - Anything that already has a poster.
  - Games played in seasons (Wild Rift) and games with a character card:
    they have their own pictures.
- - Films and anime: their syncs bring their own posters.
+ - Watched films and anime: their syncs bring their own posters.
 
 NOT FOUND?
  The log's name is written to scripts/.covers-not-found.txt, so the next
@@ -126,26 +132,9 @@ def game_cover(title):
         tall = f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{steam['id']}/library_600x900.jpg"
         if exists(tall):
             return tall
-    # pilicense=any: box art is never a "free" picture, and without this
-    # Wikipedia only hands out free ones, so every game came back empty.
-    # Tripped me up: Zelda and Danganronpa found their pages but no picture.
-    def wiki(search):
-        return get_json("https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({
-            "action": "query", "generator": "search", "gsrsearch": f"{search} video game", "gsrlimit": 3,
-            "prop": "pageimages", "piprop": "original", "pilicense": "any", "format": "json"}))
-    data = wiki(title)
-    if not (data.get("query") or {}).get("pages"):
-        # Nothing found: follow Wikipedia's own "did you mean…?" spelling,
-        # so "Danganrompa 2x2" still finds "Danganronpa 2×2".
-        suggestion = title_match.wikipedia_spelling(title, "video game")
-        if suggestion:
-            data = wiki(suggestion)
-            title = suggestion
-    pages = sorted((data.get("query") or {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
-    for p in pages:
-        src = (p.get("original") or {}).get("source", "")
-        if src.startswith("https://") and title_match.similarity(title.replace("x", "×"), p.get("title", "").split(" (")[0].replace("x", "×")) >= 0.8:
-            return src
+    src = wikipedia_picture(title, "video game")
+    if src:
+        return src
     if steam:
         # Steam's own wide banner: the store page's picture, there for every game.
         details = get_json(f"https://store.steampowered.com/api/appdetails?appids={steam['id']}&filters=basic")
@@ -153,6 +142,43 @@ def game_cover(title):
         if header and header.startswith("https://"):
             return header
     return None
+
+
+def wikipedia_picture(title, hint):
+    """The main picture on the title's Wikipedia page, or None.
+
+    hint: a word or two that says what kind of thing it is ("video game",
+    "2022 film"), so a search for "Violent Night" finds the film, not a song.
+    pilicense=any: box art and posters are never "free" pictures, and
+    without this Wikipedia only hands out free ones, so everything came back
+    empty. Tripped me up: Zelda and Danganronpa found their pages but no
+    picture.
+    """
+    def ask(search):
+        return get_json("https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({
+            "action": "query", "generator": "search", "gsrsearch": f"{search} {hint}", "gsrlimit": 3,
+            "prop": "pageimages", "piprop": "original", "pilicense": "any", "format": "json"}))
+    data = ask(title)
+    if not (data.get("query") or {}).get("pages"):
+        # Nothing found: follow Wikipedia's own "did you mean…?" spelling,
+        # so "Danganrompa 2x2" still finds "Danganronpa 2×2".
+        suggestion = title_match.wikipedia_spelling(title, hint)
+        if suggestion:
+            data = ask(suggestion)
+            title = suggestion
+    pages = sorted((data.get("query") or {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
+    for p in pages:
+        src = (p.get("original") or {}).get("source", "")
+        # The page's own name, without "(2022 film)" on the end, must be
+        # the title (× and x count as the same letter).
+        if src.startswith("https://") and title_match.similarity(title.replace("x", "×"), p.get("title", "").split(" (")[0].replace("x", "×")) >= 0.8:
+            return src
+    return None
+
+
+def film_cover(title, year):
+    """A watch-list film's poster from Wikipedia, or None."""
+    return wikipedia_picture(title, f"{year} film" if year else "film")
 
 
 def read_front_matter(path):
@@ -178,22 +204,26 @@ def logs_needing_covers(repo):
             out.append((path, "book"))
         elif f.get("type") == "game" and "seasons:" not in head and "character:" not in head:
             out.append((path, "game"))
+        elif f.get("type") == "film" and f.get("status") == "planned":
+            out.append((path, "film"))
     return out
 
 
-def save_cover(url, slug):
+def save_cover(url, slug, folder="covers"):
+    """Download the picture into assets/images/<folder>/. Returns its site path, or None."""
     body, ctype = get(url)
     ext = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}.get(ctype.split(";")[0].strip().lower())
     # Open Library sends a tiny blank picture when it has no cover; skip those.
     if not ext or len(body) < 1500 or len(body) > MAX_BYTES:
         return None
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / f"{slug}{ext}").write_bytes(body)
-    return f"/assets/images/covers/{slug}{ext}"
+    out = OUT.parent / folder
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"{slug}{ext}").write_bytes(body)
+    return f"/assets/images/{folder}/{slug}{ext}"
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Find covers for books and wish-listed games.")
+    parser = argparse.ArgumentParser(description="Find covers for books, wish-listed games and watch-list films.")
     parser.add_argument("--limit", type=int, default=0, help="stop after this many (0 = all)")
     args = parser.parse_args(argv)
     todo = logs_needing_covers(REPO)
@@ -203,8 +233,13 @@ def main(argv=None):
     for path, kind in todo:
         text, head, sep, rest, f = read_front_matter(path)
         try:
-            url = book_cover(f.get("title", ""), f.get("creator", "")) if kind == "book" else game_cover(f.get("title", ""))
-            poster = save_cover(url, path.stem) if url else None
+            if kind == "book":
+                url = book_cover(f.get("title", ""), f.get("creator", ""))
+            elif kind == "film":
+                url = film_cover(f.get("title", ""), f.get("year", ""))
+            else:
+                url = game_cover(f.get("title", ""))
+            poster = save_cover(url, path.stem, "films" if kind == "film" else "covers") if url else None
         except Exception as err:  # noqa: BLE001 (one failure shouldn't stop the rest; it's tried again next run)
             print(f"  {path.stem}: couldn't check ({err})")
             continue

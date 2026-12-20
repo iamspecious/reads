@@ -33,9 +33,14 @@ class SyncTests(unittest.TestCase):
         self.calls = []
         self._real = sync_bluesky.import_bluesky.main
         sync_bluesky.import_bluesky.main = lambda argv: self.calls.append(argv)
+        # The deleted-posts check has its own tests; here it would ask the
+        # real Bluesky about these pretend posts.
+        self._remove = sync_bluesky.remove_deleted_posts.remove_deleted_posts
+        sync_bluesky.remove_deleted_posts.remove_deleted_posts = lambda repo, dry_run=False: []
 
     def tearDown(self):
         sync_bluesky.import_bluesky.main = self._real
+        sync_bluesky.remove_deleted_posts.remove_deleted_posts = self._remove
         self.tmp.cleanup()
 
     def test_only_reading_logs_with_a_thread(self):

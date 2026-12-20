@@ -64,6 +64,7 @@ import discover_books
 import title_match  # the shared "is this the same title, typos and all?" check
 import discover_games
 import import_bluesky as imp
+import sync_letterboxd  # films: a watch-list post on the films account starts a film card
 
 REPO = Path(__file__).resolve().parent.parent
 ANILIST = "https://graphql.anilist.co"
@@ -424,8 +425,14 @@ def recent_reviews(handle):
     return found
 
 
-def discover(repo, handle, dry_run=False):
-    """Start a log for every new review post, and repair missing posters. Returns what was done."""
+def discover(repo, handle, dry_run=False, films_account=False):
+    """Start a log for every new review post, and repair missing posters. Returns what was done.
+
+    films_account: True for the Films by Spec account. There, a "Watchlist:"
+    post is a film Spec wants to see, so it becomes a card on the Films
+    tab's Board (sync_letterboxd.start_watchlist_film), not an anime card.
+    Reviews on that account are still shows, as before.
+    """
     repaired = fill_missing_posters(repo, dry_run) + fix_recent_matches(repo, dry_run=dry_run)
     logs = {p: discover_books.read_front_matter(p) for p in sorted((repo / "_logs").glob("*.md"))}
     linked = {imp.RKEY_IN_URL_RE.search(f["bluesky_thread"]).group(1)
@@ -438,6 +445,12 @@ def discover(repo, handle, dry_run=False):
             continue
         date = datetime.fromisoformat(post["record"]["createdAt"].replace("Z", "+00:00")).astimezone(tz).strftime("%Y-%m-%d")
         thread = f"https://bsky.app/profile/{handle}/post/{rkey}"
+        if films_account and review.get("planned"):
+            line = sync_letterboxd.start_watchlist_film(repo, review, thread, dry_run)
+            if line:
+                done.append(line)
+            linked.add(rkey)
+            continue
         # Already on the watch list? Then this review moves that same card
         # (to Watching, or Watched with the stars) instead of adding another.
         waiting = next((p for p, f in logs.items() if f.get("status") == "planned" and f.get("type") in ("anime", "show")
