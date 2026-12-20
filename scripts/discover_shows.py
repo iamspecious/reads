@@ -51,7 +51,6 @@ HOW IT RUNS
 """
 
 import argparse
-import difflib
 import json
 import re
 import sys
@@ -62,6 +61,7 @@ from datetime import datetime
 from pathlib import Path
 
 import discover_books
+import title_match  # the shared "is this the same title, typos and all?" check
 import discover_games
 import import_bluesky as imp
 
@@ -157,23 +157,6 @@ def read_review(text):
     }
 
 
-def title_key(t):
-    """A title squashed for comparing: lowercase letters and numbers only.
-
-    "Cour" counts as "Part": AniList calls the second half of a season
-    "Cour 2" where Spec writes "Part 2", and they mean the same thing.
-    Tripped me up: "The Apothecary Diaries Season 3 - Part 2" was renamed to
-    AniList's "Season 3 Cour 2" on the site.
-    """
-    t = re.sub(r"\bcour\b", "part", (t or "").lower())
-    return re.sub(r"[^a-z0-9]+", "", t)
-
-
-def same_title(a, b):
-    """True if two titles are the same once case and punctuation are ignored."""
-    return bool(title_key(a)) and title_key(a) == title_key(b)
-
-
 # The kinds of AniList entry that are an actual series. Specials, OVAs and
 # films come after these, so "Season 4" never lands on a one-off special.
 SERIES_FORMATS = ("TV", "TV_SHORT", "ONA")
@@ -213,19 +196,6 @@ def search_tries(title):
         if t and t not in out:
             out.append(t)
     return out
-
-
-def near_title(a, b):
-    """True if two titles differ only by a small typo ("Tokikawa" / "Tonikawa").
-
-    At least 90% alike once case and punctuation are ignored, AND the same
-    numbers in the same order, so "Season 2" can never pass for "Season 3"
-    (those are 96% alike).
-    """
-    ka, kb = title_key(a), title_key(b)
-    if not ka or not kb or re.findall(r"\d+", ka) != re.findall(r"\d+", kb):
-        return False
-    return difflib.SequenceMatcher(None, ka, kb).ratio() >= 0.9
 
 
 def ask_anilist(body):
@@ -337,7 +307,7 @@ def anilist_cover(title, year):
         def bare(n):
             return re.sub(r"\s*\(\d{4}\)\s*$", "", n or "")
         exacts = [m for m in media if cover_of(m) and any(
-            same_title(t, bare(n)) for t in (title, plain_name(title)) for n in (m.get("title") or {}).values())]
+            title_match.same_title(t, bare(n)) for t in (title, plain_name(title)) for n in (m.get("title") or {}).values())]
         exact = next((m for m in exacts if year_of(m) == str(year)), exacts[0] if exacts else None)
         if exact:
             return cover_of(exact), exact.get("siteUrl"), year_of(exact) or None, None
@@ -345,7 +315,7 @@ def anilist_cover(title, year):
         # site uses AniList's spelling of its name (English first).
         for m in media:
             names = [n for n in ((m.get("title") or {}).get("english"), (m.get("title") or {}).get("romaji")) if n]
-            if cover_of(m) and any(near_title(t, n) for t in (title, plain_name(title)) for n in names):
+            if cover_of(m) and any(title_match.close_title(t, n) for t in (title, plain_name(title)) for n in names):
                 return cover_of(m), m.get("siteUrl"), year_of(m) or None, names[0]
         found += [m for m in media if cover_of(m)]
         if any(m.get("format") in SERIES_FORMATS and year_of(m) == str(year) and same_season(title, m) for m in found):
@@ -367,9 +337,9 @@ def anilist_cover(title, year):
             body = json.dumps({"query": query, "variables": {"s": loose}}).encode()
             for m in ask_anilist(body).get("data", {}).get("Page", {}).get("media", []) or []:
                 names = [n for n in ((m.get("title") or {}).get("english"), (m.get("title") or {}).get("romaji")) if n]
-                if cover_of(m) and any(same_title(title, n) for n in names):
+                if cover_of(m) and any(title_match.same_title(title, n) for n in names):
                     return cover_of(m), m.get("siteUrl"), year_of(m) or None, None
-                if cover_of(m) and any(near_title(title, n) for n in names):
+                if cover_of(m) and any(title_match.close_title(title, n) for n in names):
                     return cover_of(m), m.get("siteUrl"), year_of(m) or None, names[0]
     found = [m for m in found if same_season(title, m)]
     for test in (lambda m: m.get("format") in SERIES_FORMATS and year_of(m) == str(year),
@@ -471,8 +441,8 @@ def discover(repo, handle, dry_run=False):
         # Already on the watch list? Then this review moves that same card
         # (to Watching, or Watched with the stars) instead of adding another.
         waiting = next((p for p, f in logs.items() if f.get("status") == "planned" and f.get("type") in ("anime", "show")
-                        and (near_title(review["title"], f.get("title", "")) or same_title(review["title"], f.get("title", ""))
-                             or same_title(plain_name(review["title"]), f.get("title", "")))), None)
+                        and (title_match.close_title(review["title"], f.get("title", "")) or title_match.same_title(review["title"], f.get("title", ""))
+                             or title_match.same_title(plain_name(review["title"]), f.get("title", "")))), None)
         if waiting:
             if review.get("planned"):
                 continue  # on the watch list already

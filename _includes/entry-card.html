@@ -49,6 +49,8 @@
     </a>
     {% if include.show_log and parent %}
       <a class="entry-log" href="{{ parent.url | relative_url }}">{{ parent.title }}</a>
+      {% comment %} Its genres, two at most, so the line stays short. {% endcomment %}
+      {% include genre-chips.html log=parent limit=2 %}
     {% elsif include.show_log %}
       {% comment %} If the log file is missing we still show the slug, so the entry isn't silently orphaned. {% endcomment %}
       <span class="entry-log">{{ e.log }}</span>

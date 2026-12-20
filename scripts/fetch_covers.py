@@ -31,12 +31,11 @@ BEING POLITE
  One request at a time, with a pause between them, as Open Library asks.
 
 HOW IT RUNS
- On GitHub, in the "Fetch portraits" action, whenever a log changes.
+ On GitHub, in the "Fetch covers, portraits and genres" action, whenever a log changes.
  By hand: python scripts/fetch_covers.py [--limit 20]
 """
 
 import argparse
-import difflib
 import json
 import re
 import sys
@@ -45,6 +44,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import title_match  # noqa: E402  (the shared "same title, typos and all?" check)
 
 REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / "assets" / "images" / "covers"
@@ -65,15 +67,7 @@ def get_json(url):
     return json.loads(get(url)[0])
 
 
-def key(t):
-    return re.sub(r"[^a-z0-9]+", "", (t or "").lower())
-
-
-def alike(a, b):
-    return difflib.SequenceMatcher(None, key(a), key(b)).ratio()
-
-
-def book_cover(title, author):
+def book_cover(title, author, _retry=False):
     """A cover link from Open Library, or None.
 
     The title is tidied first: "(7-book box set)" and similar notes in
@@ -86,7 +80,7 @@ def book_cover(title, author):
         params["author"] = first_author
     docs = get_json("https://openlibrary.org/search.json?" + urllib.parse.urlencode(params)).get("docs", [])
     for d in docs:
-        if d.get("cover_i") and alike(clean, d.get("title", "")) >= 0.6:
+        if d.get("cover_i") and title_match.similarity(clean, d.get("title", "")) >= 0.6:
             return f"https://covers.openlibrary.org/b/id/{d['cover_i']}-M.jpg"
     # Second try: a general search with title and author together, which is
     # more forgiving about how names are written ("C.M." vs "C. M."). Only
@@ -97,8 +91,13 @@ def book_cover(title, author):
             {"q": f"{clean} {first_author}", "limit": 10, "fields": "title,author_name,cover_i"})).get("docs", [])
         for d in docs:
             names = " ".join(d.get("author_name") or []).lower()
-            if d.get("cover_i") and surname in names and alike(clean, d.get("title", "")) >= 0.7:
+            if d.get("cover_i") and surname in names and title_match.similarity(clean, d.get("title", "")) >= 0.7:
                 return f"https://covers.openlibrary.org/b/id/{d['cover_i']}-M.jpg"
+    # Last try: a typo in the title ("The Hobit"). Wikipedia knows the real
+    # spelling; search again with that, once.
+    fixed = title_match.wikipedia_spelling(clean, "novel")
+    if fixed and not _retry:
+        return book_cover(fixed, author, _retry=True)
     return None
 
 
@@ -122,7 +121,7 @@ def game_cover(title):
     """
     items = get_json("https://store.steampowered.com/api/storesearch/?" + urllib.parse.urlencode(
         {"term": title, "cc": "us", "l": "en"})).get("items", [])
-    steam = next((it for it in items if alike(title, it.get("name", "")) >= 0.8), None)
+    steam = next((it for it in items if title_match.similarity(title, it.get("name", "")) >= 0.8), None)
     if steam:
         tall = f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{steam['id']}/library_600x900.jpg"
         if exists(tall):
@@ -138,16 +137,14 @@ def game_cover(title):
     if not (data.get("query") or {}).get("pages"):
         # Nothing found: follow Wikipedia's own "did you mean…?" spelling,
         # so "Danganrompa 2x2" still finds "Danganronpa 2×2".
-        hint = get_json("https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({
-            "action": "query", "list": "search", "srsearch": f"{title} video game", "srinfo": "suggestion",
-            "srlimit": 1, "format": "json"}))
-        suggestion = ((hint.get("query") or {}).get("searchinfo") or {}).get("suggestion")
+        suggestion = title_match.wikipedia_spelling(title, "video game")
         if suggestion:
-            data = wiki(re.sub(r"\s*video game\s*$", "", suggestion))
+            data = wiki(suggestion)
+            title = suggestion
     pages = sorted((data.get("query") or {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
     for p in pages:
         src = (p.get("original") or {}).get("source", "")
-        if src.startswith("https://") and alike(title.replace("x", "×"), p.get("title", "").split(" (")[0].replace("x", "×")) >= 0.8:
+        if src.startswith("https://") and title_match.similarity(title.replace("x", "×"), p.get("title", "").split(" (")[0].replace("x", "×")) >= 0.8:
             return src
     if steam:
         # Steam's own wide banner: the store page's picture, there for every game.
@@ -158,7 +155,7 @@ def game_cover(title):
     return None
 
 
-def front(path):
+def read_front_matter(path):
     text = path.read_text(encoding="utf-8")
     head, sep, rest = text[4:].partition("\n---\n")
     fields = {}
@@ -169,12 +166,12 @@ def front(path):
     return text, head, sep, rest, fields
 
 
-def wanted(repo):
+def logs_needing_covers(repo):
     """(path, kind) for every log that should get a cover and has none yet."""
     skip = set(NOT_FOUND.read_text().split()) if NOT_FOUND.exists() else set()
     out = []
     for path in sorted((repo / "_logs").glob("*.md")):
-        text, head, _, _, f = front(path)
+        text, head, _, _, f = read_front_matter(path)
         if f.get("poster") or path.stem in skip:
             continue
         if f.get("type") == "book":
@@ -184,7 +181,7 @@ def wanted(repo):
     return out
 
 
-def save(url, slug):
+def save_cover(url, slug):
     body, ctype = get(url)
     ext = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}.get(ctype.split(";")[0].strip().lower())
     # Open Library sends a tiny blank picture when it has no cover; skip those.
@@ -199,15 +196,15 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Find covers for books and wish-listed games.")
     parser.add_argument("--limit", type=int, default=0, help="stop after this many (0 = all)")
     args = parser.parse_args(argv)
-    todo = wanted(REPO)
+    todo = logs_needing_covers(REPO)
     if args.limit:
         todo = todo[:args.limit]
     found = missing = 0
     for path, kind in todo:
-        text, head, sep, rest, f = front(path)
+        text, head, sep, rest, f = read_front_matter(path)
         try:
             url = book_cover(f.get("title", ""), f.get("creator", "")) if kind == "book" else game_cover(f.get("title", ""))
-            poster = save(url, path.stem) if url else None
+            poster = save_cover(url, path.stem) if url else None
         except Exception as err:  # noqa: BLE001 (one failure shouldn't stop the rest; it's tried again next run)
             print(f"  {path.stem}: couldn't check ({err})")
             continue

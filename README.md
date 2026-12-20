@@ -42,9 +42,24 @@ Cards move by themselves:
 - **Anime** moves as you post reviews (TBD → *Watching*, a score → *Watched*). For a show you want to watch, post `Watchlist: Show title` (or `Wishlist:`, both work) on **animebyspec.bsky.social**, then optionally a platform line and a release line, then your thoughts → *Want to watch*, or **Coming April 2027**. When you later post its review, the same card moves.
 - **Anything else:** ask Claude to add, move or remove a card.
 
-Covers come by themselves (the *Fetch portraits* action): books from **Open Library**; games from **Steam's** tall cover, then **Wikipedia**, then Steam's wide banner (for games not out yet). Small indie books often have no cover anywhere; those show as text cards (Claude can add one if you point at it). A book or game it couldn't find a cover for is listed in `scripts/.covers-not-found.txt` so it isn't searched for again; delete its line to make it try again.
+Covers come by themselves (the *Fetch covers, portraits and genres* action): books from **Open Library**; games from **Steam's** tall cover, then **Wikipedia**, then Steam's wide banner (for games not out yet). Small indie books often have no cover anywhere; those show as text cards (Claude can add one if you point at it). A book or game it couldn't find a cover for is listed in `scripts/.covers-not-found.txt` so it isn't searched for again; delete its line to make it try again.
 
 Your TBR was imported from your spreadsheet (TBR and To buy tabs; "To buy" ones carry a small label). It's a plain list: no scores or ranking on the site.
+
+## Genres
+
+Every film, anime, game and book gets small genre labels beside it (on Latest, the Board, Logs and its own page), found by themselves, so you never need to look anything up while posting:
+
+- **Anime:** from AniList, with who it's made for first (Shonen, Shojo, Seinen, Josei). If one season says Seinen, every season of that show does.
+- **Films:** from Wikidata, matched exactly using Letterboxd's film number.
+- **Games:** from Wikidata, by title.
+- **Books:** your own tags from the reading list come first. Books without any get theirs from Open Library.
+
+They're also searchable: search "thriller" and the thrillers come up. They're looked up after every sync.
+
+**Typos are fine.** Every lookup (covers, genres, and matching a post to a card) forgives a small slip, like "Danganrompa" for "Danganronpa": if a title is one or two letters off and its numbers match, it's treated as the same thing, and the site shows the real name for games and anime. Numbers must match exactly, so "Season 2" never turns into "Season 3".
+
+Anything that couldn't be found (mostly small indie books) is listed in `scripts/.genres-not-found.txt`; delete a line to try again, or ask Claude to fill one in. To change a log's genres, edit its `genres:` line.
 
 ## Films (from Letterboxd)
 
@@ -105,7 +120,7 @@ seasons:
 - **The log page** has one block per season, newest first: the season's banner, then the notes for it.
 - **On `/new`** the number box becomes **Season** for these games and starts on the current one. Notes are tagged `S23`.
 - **New season or rank change:** edit the log file on GitHub. Put the new season at the top of the list and update `rank:` whenever it changes.
-- **Champion portraits** come from Riot's official images (Data Dragon). The *Fetch portraits* action downloads any new main's portrait by itself when a log file changes. Spell names as Riot does (`Kai'Sa`, `Wukong`). A name with no portrait just shows as text.
+- **Champion portraits** come from Riot's official images (Data Dragon). The *Fetch covers, portraits and genres* action downloads any new main's portrait by itself when a log file changes. Spell names as Riot does (`Kai'Sa`, `Wukong`). A name with no portrait just shows as text.
 - Rank and match history can't be fetched automatically: Riot has no public data service for Wild Rift, so they're typed in.
 
 ## Wild Rift sessions, stats and player card
@@ -174,7 +189,7 @@ character:
         - {name: Scholar, level: 72}
 ```
 
-- **The portrait** downloads by itself: the *Fetch portraits* action asks the wiki (Fandom or Wikipedia) for the page's main picture and saves a copy as `assets/images/characters/<log file name>.png`. A small "Image:" credit links back to the wiki. To swap it, delete that file and change the link.
+- **The portrait** downloads by itself: the *Fetch covers, portraits and genres* action asks the wiki (Fandom or Wikipedia) for the page's main picture and saves a copy as `assets/images/characters/<log file name>.png`. A small "Image:" credit links back to the wiki. To swap it, delete that file and change the link.
 - **Level snapshots:** send your character screen (stats), Actions & Traits and Classes/Jobs screenshots, and Claude adds a tab for that level (`levels:` in the log, oldest first). Each tab shows the outfit, HP/MP, item level, story quest, every stat with how much it went up since the last tab, and the actions learned and coming up.
 - **Your own character** (like Final Fantasy): send Claude your character screen and it fills in the name, details and levels. A screenshot of your character can be the portrait too.
 - **Final Fantasy Online** shows Liliah Proudfoot. Her home world and Free Company are left off on purpose, for privacy.

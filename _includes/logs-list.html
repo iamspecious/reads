@@ -58,6 +58,7 @@
     <li class="log-card" data-type="{{ log.type }}" data-status="{{ log.status }}">
       <a class="log-card-title" href="{{ log.url | relative_url }}">{{ log.title }}</a>
       <span class="log-card-creator">{{ log.creator | default: log.year }}</span>
+      {% include genre-chips.html log=log limit=3 %}
       <span class="log-card-meta">
         <span class="status status-{{ log.status }}">{% include status-label.html status=log.status %}</span>
         {% if present.size > 1 %}<span>{{ log.type | capitalize }}</span>{% endif %}

@@ -48,7 +48,7 @@ class PortraitTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_only_https_links_count(self):
-        slugs = [w[0] for w in fp.wanted(self.repo)]
+        slugs = [w[0] for w in fp.logs_needing_portraits(self.repo)]
         self.assertEqual(slugs, ["disco", "ff"])  # empty and http-only are skipped
 
     def test_wiki_page_and_direct_link_are_saved_once(self):

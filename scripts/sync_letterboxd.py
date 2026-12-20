@@ -52,6 +52,9 @@ import import_bluesky as imp  # for site_timezone() and yaml_str(), shared on pu
 
 REPO = Path(__file__).resolve().parent.parent
 LB = "{https://letterboxd.com}"
+# The film's number on TMDB (a big film database). Saved in the log as
+# "tmdb:" so fetch_genres.py can find the exact film on Wikidata.
+TMDB = "{https://themoviedb.org}"
 USER_AGENT = "reads-letterboxd-sync/1.0 (+static site)"
 POSTER_HOST = "https://a.ltrbxd.com/"
 MAX_POSTER = 5 * 1024 * 1024
@@ -130,6 +133,7 @@ def read_feed(xml_bytes):
             "text": text,
             "spoilers": spoilers,
             "poster": poster_url(desc),
+            "tmdb": (it.findtext(f"{TMDB}movieId") or "").strip(),
         })
     out.sort(key=lambda x: x["published"])
     return out
@@ -189,7 +193,10 @@ def write_or_update_log(repo, slug, film, poster, dry_run):
         lines.append(f"rating: {film['rating']}")
     if poster:
         lines.append(f"poster: {json.dumps(poster)}")
-    lines += [f"letterboxd: {film['link']}", "tags: []", "---"]
+    lines.append(f"letterboxd: {film['link']}")
+    if film.get("tmdb", "").isdigit():
+        lines.append(f"tmdb: {film['tmdb']}")
+    lines += ["tags: []", "---"]
     if not dry_run:
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return True
@@ -222,6 +229,22 @@ def write_entry(repo, slug, film, tz, dry_run):
     return name
 
 
+def add_tmdb(repo, slug, film, dry_run):
+    """Films logged before "tmdb:" existed get it added, so their genres can
+    be found exactly. Nothing else in the log changes."""
+    path = repo / "_logs" / f"{slug}.md"
+    if dry_run or not film.get("tmdb", "").isdigit() or not path.exists():
+        return
+    text = path.read_text(encoding="utf-8")
+    head, sep, rest = text[4:].partition("\n---\n")
+    if re.search(r"^tmdb:", head, re.MULTILINE) or not re.search(r"^type:\s*film\s*$", head, re.MULTILINE):
+        return
+    lines = head.split("\n")
+    at = next((i + 1 for i, l in enumerate(lines) if l.startswith("letterboxd:")), len(lines))
+    lines.insert(at, f"tmdb: {film['tmdb']}")
+    path.write_text("---\n" + "\n".join(lines) + sep + rest, encoding="utf-8")
+
+
 def film_slug(repo, film):
     """The film's log name. The year is part of it, so two films with the same
     title (remakes) stay apart. If a book or game already has that name, add
@@ -240,6 +263,7 @@ def sync(repo, user, feed_bytes=None, dry_run=False):
     done = []
     for film in read_feed(feed_bytes):
         if film["id"] in seen:
+            add_tmdb(repo, film_slug(repo, film), film, dry_run)
             continue
         slug = film_slug(repo, film)
         poster = None

@@ -32,7 +32,7 @@ RULES THAT KEEP IT SAFE
    one, delete the file and the next run fetches it fresh.
 
 HOW IT RUNS
- On GitHub, in the "Fetch portraits" action, whenever a log changes.
+ On GitHub, in the "Fetch covers, portraits and genres" action, whenever a log changes.
  By hand: python scripts/fetch_portraits.py
 """
 
@@ -81,7 +81,7 @@ def picture_from_wiki_page(page):
     return None
 
 
-def wanted(repo):
+def logs_needing_portraits(repo):
     """(log file name, page or None, url or None) for every log asking for a portrait."""
     out = []
     for path in sorted((repo / "_logs").glob("*.md")):
@@ -99,7 +99,7 @@ def already_have(slug):
 
 
 def main():
-    todo = [w for w in wanted(REPO) if not already_have(w[0])]
+    todo = [w for w in logs_needing_portraits(REPO) if not already_have(w[0])]
     if not todo:
         print("Every character portrait asked for is already here. Nothing to do.")
         return 0

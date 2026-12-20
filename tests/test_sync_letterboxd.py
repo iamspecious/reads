@@ -16,11 +16,11 @@ ITEM = """<item><title>{title}</title><link>https://letterboxd.com/filmsbyspec/f
 <letterboxd:watchedDate>{watched}</letterboxd:watchedDate><letterboxd:rewatch>{rewatch}</letterboxd:rewatch>
 <letterboxd:filmTitle>{title}</letterboxd:filmTitle><letterboxd:filmYear>{year}</letterboxd:filmYear>
 {rating}<description><![CDATA[ <p><img src="https://a.ltrbxd.com/resized/film-poster/{slug}.jpg?v=1"/></p> {body} ]]></description>
-<dc:creator>Someone's Full Name</dc:creator></item>"""
+<tmdb:movieId>687163</tmdb:movieId><dc:creator>Someone's Full Name</dc:creator></item>"""
 
 
 def feed(*items):
-    return ('<?xml version="1.0"?><rss xmlns:letterboxd="https://letterboxd.com" xmlns:dc="http://purl.org/dc/elements/1.1/">'
+    return ('<?xml version="1.0"?><rss xmlns:letterboxd="https://letterboxd.com" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:tmdb="https://themoviedb.org">'
             "<channel>" + "".join(items) + "</channel></rss>").encode()
 
 
@@ -61,6 +61,16 @@ class LetterboxdTests(unittest.TestCase):
         self.assertIn("watched: 2026-03-19", text)
         self.assertTrue(text.endswith("---\nI'm glad they kept it true to the books.\n"))
         self.assertTrue((self.repo / "assets/images/films/project-hail-mary-2026.jpg").exists())
+
+    def test_tmdb_number_is_kept(self):
+        lb.sync(self.repo, "filmsbyspec", feed(item()))
+        log = self.repo / "_logs" / "project-hail-mary-2026.md"
+        self.assertIn("tmdb: 687163", log.read_text())
+        # A film logged before "tmdb:" existed gets it on the next sync, once.
+        log.write_text(log.read_text().replace("tmdb: 687163\n", ""))
+        lb.sync(self.repo, "filmsbyspec", feed(item()))
+        lb.sync(self.repo, "filmsbyspec", feed(item()))
+        self.assertEqual(log.read_text().count("tmdb: 687163"), 1)
 
     def test_safe_to_run_twice(self):
         lb.sync(self.repo, "filmsbyspec", feed(item()))

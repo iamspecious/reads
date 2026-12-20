@@ -58,6 +58,7 @@
             <span class="board-text">
               <span class="board-title">{{ l.title }}</span>
               <span class="board-sub">{{ l.creator | default: l.year }}</span>
+              {% include genre-chips.html log=l limit=2 %}
               {% if col == "planned" and l.release %}<span class="chip">{% include status-label.html status=l.status release=l.release %}</span>{% endif %}
               {% if l.tags contains "To buy" %}<span class="chip chip-quiet">To buy</span>{% endif %}
               {% if l.rating %}{% include rating.html value=l.rating %}{% endif %}
