@@ -6,5 +6,6 @@ status: planned
 started:
 finished:
 tags: ["To buy"]
+genres: ["Mythology", "Fantasy"]
 poster: "/assets/images/covers/ithaca.jpg"
 ---

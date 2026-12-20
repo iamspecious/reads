@@ -6,5 +6,6 @@ status: planned
 started:
 finished:
 tags: ["To buy"]
+genres: ["Mystery", "Fantasy", "Thriller"]
 poster: "/assets/images/covers/the-tainted-cup.jpg"
 ---

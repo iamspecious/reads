@@ -6,5 +6,6 @@ status: planned
 started:
 finished:
 tags: ["To buy"]
+genres: ["Historical Fiction"]
 poster: "/assets/images/covers/galatea.jpg"
 ---
