@@ -111,6 +111,22 @@ class DiscoverTests(unittest.TestCase):
         for line in ["status: finished", "rating: 4", "finished: 2026-12-25", "post/r"]:
             self.assertIn(line, log)
 
+    def test_watch_list_on_films_account_is_a_film(self):
+        def post(rkey, text, created):
+            return {"post": {"uri": f"at://did:plc:x/app.bsky.feed.post/{rkey}", "record": {"text": text, "createdAt": created}}}
+        self.feed = [post("v", "Watchlist: Violent Night 2\nOnline (tbd)\nRelease Date: December 2026\n\nCan't wait",
+                          "2026-12-20T09:00:00Z")]
+        done = ds.discover(self.repo, "filmbyspec.bsky.social", films_account=True)
+        self.assertEqual(done, ["Added film 'Violent Night 2' to the watch list"])
+        log = (self.repo / "_logs" / "violent-night-2-2026.md").read_text()
+        for line in ["type: film", "status: planned", 'release: "2026-12"', 'tags: ["Online"]', "post/v"]:
+            self.assertIn(line, log)
+        self.assertEqual(ds.discover(self.repo, "filmbyspec.bsky.social", films_account=True), [])
+        # The same post on the anime account is still an anime card.
+        self.feed = [post("a", "Watchlist: Sanda\nAmazon Prime\nRelease Date: 2025", "2026-12-20T09:00:00Z")]
+        ds.discover(self.repo, "animebyspec.bsky.social")
+        self.assertIn("type: anime", (self.repo / "_logs" / "sanda.md").read_text())
+
     def test_missing_poster_is_fetched_again(self):
         real_save = ds.save_poster
         ds.save_poster = lambda url, slug, repo: f"/assets/images/films/{slug}.jpg"  # "forgets" to write the file

@@ -62,6 +62,7 @@ import close_books
 import discover_books
 import discover_games
 import discover_shows
+import remove_deleted_posts
 import import_bluesky
 
 REPO = Path(__file__).resolve().parent.parent
@@ -99,7 +100,17 @@ def main(argv=None):
     parser.add_argument("--repo", default=str(REPO), help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
 
-    # First, start a log for any new reading thread ("My thoughts as I go
+    # Before anything else: take posts Spec deleted on Bluesky off the site
+    # (remove_deleted_posts.py). First, so a deleted post's log is gone
+    # before the new posts below are looked at. If Bluesky can't be asked,
+    # nothing is removed and the sync carries on.
+    try:
+        for line in remove_deleted_posts.remove_deleted_posts(Path(args.repo), dry_run=args.dry_run):
+            print(line)
+    except (SystemExit, Exception) as err:  # noqa: BLE001 (any problem here shouldn't stop the sync)
+        print(f"Couldn't check for deleted posts this time: {err}")
+
+    # Then start a log for any new reading thread ("My thoughts as I go
     # through <title> by <author>"), so this same run syncs it too.
     # See discover_books.py. If Bluesky has a hiccup here, carry on: the
     # books already linked should still sync.
@@ -120,16 +131,18 @@ def main(argv=None):
     except (SystemExit, Exception) as err:  # noqa: BLE001
         print(f"Couldn't check for new game posts this time: {err}")
 
-    # Then the same for show reviews on the films account (discover_shows.py).
+    # Then show reviews and watch lists (discover_shows.py).
     try:
         # Anime reviews come from the Anime by Spec account now; the films
         # account is still checked, for older reviews (or one posted there
-        # out of habit). Both go on the Anime tab.
+        # out of habit). Reviews go on the Anime tab. A "Watchlist:" post on
+        # the films account is a FILM, so it goes on the Films tab's Board.
         config = (Path(args.repo) / "_config.yml").read_text(encoding="utf-8")
         for key in ("bluesky_anime", "bluesky_films"):
             account = re.search(rf"^{key}:\s*(\S+)", config, re.MULTILINE)
             if account:
-                for line in discover_shows.discover(Path(args.repo), account.group(1), dry_run=args.dry_run):
+                for line in discover_shows.discover(Path(args.repo), account.group(1), dry_run=args.dry_run,
+                                                    films_account=(key == "bluesky_films")):
                     print(line)
     except (SystemExit, Exception) as err:  # noqa: BLE001
         print(f"Couldn't check for new show reviews this time: {err}")

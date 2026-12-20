@@ -40,9 +40,10 @@ Cards move by themselves:
   
   Starting a wish-list game moves the same card. Wild Rift is never touched by these posts; its sessions keep working the usual way.
 - **Anime** moves as you post reviews (TBD → *Watching*, a score → *Watched*). For a show you want to watch, post `Watchlist: Show title` (or `Wishlist:`, both work) on **animebyspec.bsky.social**, then optionally a platform line and a release line, then your thoughts → *Want to watch*, or **Coming April 2027**. When you later post its review, the same card moves.
+- **Films** you want to watch: post `Watchlist: Film title` (or `Wishlist:`) on **filmbyspec.bsky.social**, then optionally a platform line and a release line, then your thoughts → *Want to watch* on the Films Board, with a poster from Wikipedia. When you log the film on Letterboxd, the same card moves to *Watched* (a small difference in the title, or a year out, is fine).
 - **Anything else:** ask Claude to add, move or remove a card.
 
-Covers come by themselves (the *Fetch covers, portraits and genres* action): books from **Open Library**; games from **Steam's** tall cover, then **Wikipedia**, then Steam's wide banner (for games not out yet). Small indie books often have no cover anywhere; those show as text cards (Claude can add one if you point at it). A book or game it couldn't find a cover for is listed in `scripts/.covers-not-found.txt` so it isn't searched for again; delete its line to make it try again.
+Covers come by themselves (the *Fetch covers, portraits and genres* action): books from **Open Library**; games from **Steam's** tall cover, then **Wikipedia**, then Steam's wide banner (for games not out yet); watch-list films from **Wikipedia**. Small indie books often have no cover anywhere; those show as text cards (Claude can add one if you point at it). A book or game it couldn't find a cover for is listed in `scripts/.covers-not-found.txt` so it isn't searched for again; delete its line to make it try again.
 
 Your TBR was imported from your spreadsheet (TBR and To buy tabs; "To buy" ones carry a small label). It's a plain list: no scores or ranking on the site.
 
@@ -232,6 +233,7 @@ If a log has a `bluesky_thread:` line (a link to the **first post** of the threa
   - anything too big stays on Bluesky, and the entry's *Bluesky* link still gets you to it.
 - **Older entries get their media back:** if an entry is missing a GIF or picture its post has, the next sync adds it. The text is never changed.
 - **Safe to re-run:** posts already on the site are skipped (matched by the post's ID).
+- **Deleted a post on Bluesky?** The next sync takes it off the site too, with its pictures. If it was the first post of a log (a review, a watch-list post, a thread opener) and nothing else is in that log, the log goes as well. Posts from the last 30 days and every log's first post are checked. If Bluesky seems to be having a bad moment (more than half of an account's posts look missing at once), nothing is removed.
 - **Posting in both places?** The same thing posted on Bluesky *and* on `/new` shows up twice. Pick one place per post.
 - **Paused?** GitHub pauses timed jobs after 60 days with no activity in the repo. If the Actions tab says so, press the button there to turn it back on.
 
