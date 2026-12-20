@@ -54,7 +54,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fetch_covers  # noqa: E402  (shares its log reader)
-import fuzzy  # noqa: E402  (the shared "same title, typos and all?" check)
+import title_match  # noqa: E402  (the shared "same title, typos and all?" check)
 
 REPO = Path(__file__).resolve().parent.parent
 NOT_FOUND = REPO / "scripts" / ".genres-not-found.txt"
@@ -232,7 +232,7 @@ def wikidata_by_title(title, kind, year=None):
     kind: "film" or "game". Wikidata's own search puts likely matches first,
     and only things that really are a film (or a video game) count. For a
     film, its year has to match too, so a remake can't stand in. The name
-    must be the title, or near it (fuzzy.near), so a search for one thing
+    must be the title, or near it (title_match.close_title), so a search for one thing
     can never hand back a different thing's genres.
     """
     # "Any kind of film": Wikidata files many films under a narrower kind
@@ -268,20 +268,20 @@ def wikidata_by_title(title, kind, year=None):
             labels[f].append(r["gLabel"]["value"])
     for f in order:
         # names[f][0] isn't always the main name, so the best match wins.
-        name = fuzzy.closest(title, names[f])
+        name = title_match.closest_title(title, names[f])
         if name:
             return name, labels[f]
     return None, []
 
 
-def with_typo_fix(title, kind, hint, year=None):
+def search_with_spelling_fix(title, kind, hint, year=None):
     """wikidata_by_title, and if that finds nothing, again with Wikipedia's
-    spelling of the title (fuzzy.did_you_mean).
+    spelling of the title (title_match.wikipedia_spelling).
     Tripped me up: "Danganrompa 2x2" (one letter off) found nothing, though
     its cover had been found fine. Now both use the same typo check."""
     name, labels = wikidata_by_title(title, kind, year)
     if not labels:
-        fixed = fuzzy.did_you_mean(title, hint)
+        fixed = title_match.wikipedia_spelling(title, hint)
         if fixed:
             name, labels = wikidata_by_title(fixed, kind, year)
     return name, labels
@@ -290,7 +290,7 @@ def with_typo_fix(title, kind, hint, year=None):
 def film_genres(fields):
     labels = wikidata_by_tmdb(fields["tmdb"]) if fields.get("tmdb", "").isdigit() else []
     if not labels:
-        labels = with_typo_fix(fields.get("title", ""), "film", "film", fields.get("year"))[1]
+        labels = search_with_spelling_fix(fields.get("title", ""), "film", "film", fields.get("year"))[1]
     return plain_genres(labels)
 
 
@@ -311,15 +311,15 @@ def game_genres(fields, path=None):
         tries += [" ".join(words[:cut]) + ": " + " ".join(words[cut:]) for cut in range(len(words) - 2, 1, -1)]
     name, labels = None, []
     for t in tries:
-        name, labels = with_typo_fix(t, "game", "video game") if t == title else wikidata_by_title(t, "game")
+        name, labels = search_with_spelling_fix(t, "game", "video game") if t == title else wikidata_by_title(t, "game")
         if labels:
             break
-    if path and name and labels and not fuzzy.same(title, name) and fuzzy.near(title, name):
-        rename(path, name)
+    if path and name and labels and not title_match.same_title(title, name) and title_match.close_title(title, name):
+        correct_title(path, name)
     return plain_genres(labels)
 
 
-def rename(path, name):
+def correct_title(path, name):
     """Swap the log's title for the real name. Only the title line changes."""
     text = path.read_text(encoding="utf-8")
     text = re.sub(r"(?m)^title:.*$", lambda _: "title: " + json.dumps(name, ensure_ascii=False), text, count=1)
@@ -337,10 +337,10 @@ def book_genres(fields):
         params["author"] = author
     docs = get_json("https://openlibrary.org/search.json?" + urllib.parse.urlencode(params)).get("docs", [])
     for d in docs:
-        if d.get("subject") and fuzzy.alike(title, d.get("title", "")) >= 0.6:
+        if d.get("subject") and title_match.similarity(title, d.get("title", "")) >= 0.6:
             return plain_genres(d["subject"], count_hits=True)
     # Nothing: maybe a typo in the title. Try once more with Wikipedia's spelling.
-    fixed = fuzzy.did_you_mean(title, "novel")
+    fixed = title_match.wikipedia_spelling(title, "novel")
     if fixed and not fields.get("_retry"):
         return book_genres(dict(fields, title=fixed, _retry=True))
     return []
@@ -356,12 +356,12 @@ def tags_of(head):
         return []
 
 
-def wanted(repo):
+def logs_needing_genres(repo):
     """(path, kind) for every log that should get genres and has none yet."""
     skip = set(NOT_FOUND.read_text().split()) if NOT_FOUND.exists() else set()
     out = []
     for path in sorted((repo / "_logs").glob("*.md")):
-        text, head, _, _, f = fetch_covers.front(path)
+        text, head, _, _, f = fetch_covers.read_front_matter(path)
         if path.stem in skip or re.search(r"^genres:", head, re.MULTILINE):
             continue
         kind = f.get("type")
@@ -379,7 +379,7 @@ def wanted(repo):
 
 
 def add_genres(path, genres):
-    text, head, sep, rest, f = fetch_covers.front(path)
+    text, head, sep, rest, f = fetch_covers.read_front_matter(path)
     line = "genres: " + json.dumps(genres, ensure_ascii=False)
     lines = head.rstrip("\n").split("\n")
     # Put it right after "tags:" so the two sit together; at the end if there's no tags line.
@@ -395,7 +395,7 @@ def series_name(title):
     """The show's name without "Season 2", "Part 1" and so on, so every
     season of one show can be grouped together."""
     t = re.sub(r"[\s:,\-–—]*\b(?:season|part|cour)\s*\d+\b", "", title or "", flags=re.IGNORECASE)
-    return fetch_covers.key(t.replace("’", "'").replace("'s ", "s "))
+    return title_match.title_key(t.replace("’", "'").replace("'s ", "s "))
 
 
 def share_demographics(repo):
@@ -407,7 +407,7 @@ def share_demographics(repo):
     """
     logs = []
     for path in sorted((repo / "_logs").glob("*.md")):
-        text, head, sep, rest, f = fetch_covers.front(path)
+        text, head, sep, rest, f = fetch_covers.read_front_matter(path)
         m = re.search(r"^genres:\s*(\[.*\])\s*$", head, re.MULTILINE)
         if f.get("type") in ("anime", "show") and m:
             logs.append((path, series_name(f.get("title")), json.loads(m.group(1))))
@@ -435,12 +435,12 @@ def main(argv=None, repo=REPO):
     parser = argparse.ArgumentParser(description="Look up genres for films, anime, games and books.")
     parser.add_argument("--limit", type=int, default=0, help="stop after this many (0 = all)")
     args = parser.parse_args(argv)
-    todo = wanted(repo)
+    todo = logs_needing_genres(repo)
     if args.limit:
         todo = todo[:args.limit]
     found = missing = 0
     for path, kind in todo:
-        f = fetch_covers.front(path)[4]
+        f = fetch_covers.read_front_matter(path)[4]
         try:
             genres = game_genres(f, path) if kind == "game" else LOOKUP[kind](f)
         except Exception as err:  # noqa: BLE001 (one failure shouldn't stop the rest; it's tried again next run)

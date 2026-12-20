@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import discover_shows as ds  # noqa: E402
+import title_match  # noqa: E402
 
 ds.ANILIST_PAUSE = 0  # tests never talk to AniList, so no need to wait
 
@@ -43,8 +44,8 @@ class ReadTests(unittest.TestCase):
         self.assertTrue(ds.read_review("Watch list - Frieren\nCrunchyroll\n\nSoon")["planned"])
 
     def test_cour_is_part_and_remakes(self):
-        self.assertTrue(ds.same_title("The Apothecary Diaries Season 3 - Part 2", "The Apothecary Diaries Season 3 Cour 2"))
-        self.assertFalse(ds.same_title("Season 3 Part 2", "Season 3 Cour 1"))
+        self.assertTrue(title_match.same_title("The Apothecary Diaries Season 3 - Part 2", "The Apothecary Diaries Season 3 Cour 2"))
+        self.assertFalse(title_match.same_title("Season 3 Part 2", "Season 3 Cour 1"))
         self.assertIn("Hunter x Hunter", ds.search_tries("HunterXHunter"))
         self.assertIn("The 100 Girlfriends Who Really Love You", ds.search_tries("The 100 Girlfriend's Who Really Love You!"))
 
@@ -151,9 +152,9 @@ class DiscoverTests(unittest.TestCase):
         self.assertEqual(ds.fix_recent_matches(self.repo, today=date(2027, 1, 30)), [])   # too old to re-check
 
     def test_near_titles(self):
-        self.assertTrue(ds.near_title("Tokikawa: Over the moon for you", "TONIKAWA: Over The Moon For You"))
-        self.assertFalse(ds.near_title("The Apothecary Diaries Season 2", "The Apothecary Diaries Season 3"))  # numbers differ
-        self.assertFalse(ds.near_title("Summer Pockets", "Summer Pockets REFLECTION BLUE"))
+        self.assertTrue(title_match.close_title("Tokikawa: Over the moon for you", "TONIKAWA: Over The Moon For You"))
+        self.assertFalse(title_match.close_title("The Apothecary Diaries Season 2", "The Apothecary Diaries Season 3"))  # numbers differ
+        self.assertFalse(title_match.close_title("Summer Pockets", "Summer Pockets REFLECTION BLUE"))
 
     def test_search_tries(self):
         self.assertEqual(ds.search_tries("Sword Art Online: Season 4"), ["Sword Art Online: Season 4", "Sword Art Online"])
@@ -225,9 +226,9 @@ class DiscoverTests(unittest.TestCase):
         self.assertNotEqual(ds.show_slug(t2), ds.show_slug(t2.replace("Season 2", "Season 1")))
 
     def test_title_matching(self):
-        self.assertTrue(ds.same_title("Kaguya-sama: Love Is War", "Kaguya-sama: Love is War"))
-        self.assertTrue(ds.same_title("love is like a cocktail", "Love is Like a Cocktail"))
-        self.assertFalse(ds.same_title("Attack on Titan", "Attack on Titan Season 3"))
+        self.assertTrue(title_match.same_title("Kaguya-sama: Love Is War", "Kaguya-sama: Love is War"))
+        self.assertTrue(title_match.same_title("love is like a cocktail", "Love is Like a Cocktail"))
+        self.assertFalse(title_match.same_title("Attack on Titan", "Attack on Titan Season 3"))
 
     def test_run_twice_adds_nothing(self):
         ds.discover(self.repo, "filmbyspec.bsky.social")

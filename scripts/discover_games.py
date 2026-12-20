@@ -37,7 +37,7 @@ IF THE GAME IS ALREADY ON THE SITE
 
 THE COVER
  Found by fetch_covers.py (Steam first, then Wikipedia) in the
- "Fetch portraits" action, the same way books get theirs.
+ "Fetch covers, portraits and genres" action, the same way books get theirs.
 
 HOW IT RUNS
  Called by sync_bluesky.py at the start of every sync, on GitHub.
@@ -52,7 +52,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 import discover_books
-import fuzzy  # the shared "is this the same title, typos and all?" check
+import title_match  # the shared "is this the same title, typos and all?" check
 import import_bluesky as imp
 
 REPO = Path(__file__).resolve().parent.parent
@@ -141,12 +141,6 @@ def read_post(text):
             "release": read_release(head[release_i]), "rating": rating, "platform": platform}
 
 
-def same_game(a, b):
-    """True if two game names are the same, or within a small typo (same
-    numbers). The rule itself lives in fuzzy.py, shared by every script."""
-    return fuzzy.near(a, b)
-
-
 def recent_posts(handle):
     feed = imp.xrpc("app.bsky.feed.getAuthorFeed", actor=handle, filter="posts_no_replies", limit=50)
     out = []
@@ -184,7 +178,7 @@ def discover(repo, handle, dry_run=False):
             continue
         day = datetime.fromisoformat(post["record"]["createdAt"].replace("Z", "+00:00")).astimezone(tz).strftime("%Y-%m-%d")
         thread = f"https://bsky.app/profile/{handle}/post/{rkey}"
-        match = next((p for p, f in games.items() if same_game(post_info["title"], f.get("title", ""))), None)
+        match = next((p for p, f in games.items() if title_match.close_title(post_info["title"], f.get("title", ""))), None)
 
         if match:
             text = match.read_text(encoding="utf-8")

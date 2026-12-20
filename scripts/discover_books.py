@@ -49,7 +49,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-import fuzzy  # the shared "is this the same title, typos and all?" check
+import title_match  # the shared "is this the same title, typos and all?" check
 import import_bluesky as imp
 
 REPO = Path(__file__).resolve().parent.parent
@@ -152,12 +152,6 @@ def tidy_title(title):
     return " ".join(out)
 
 
-def near_title(a, b):
-    """True if two titles are the same, or within a small typo, with the same
-    numbers. The rule itself lives in fuzzy.py, shared by every script."""
-    return fuzzy.near(a, b)
-
-
 def write_log(path, title, creator, started, thread):
     """A new log file, in the same shape the /new page writes."""
     lines = [
@@ -214,7 +208,7 @@ def discover(repo, handle, now=None, dry_run=False):
             # A book on the TBR typed a little differently in the opener
             # ("Howls Moving Castle"): use that card rather than a new one.
             near = next((p for p, f in logs.items() if f.get("status") == "planned" and f.get("type") == "book"
-                         and near_title(title, f.get("title", ""))), None)
+                         and title_match.close_title(title, f.get("title", ""))), None)
             if near:
                 path = near
         if path.exists():

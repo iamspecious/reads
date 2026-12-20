@@ -13,7 +13,8 @@ This is **Books by Spec**, **Tech by Spec**, **Films by Spec** and **Anime by Sp
 ## Code rules
 
 - **Keep it simple and light.** This is a small project. Pick the plain, well-known way to solve a problem; don't reinvent the wheel or over-engineer. Use only free, public sources (no keys). Code should be clean, safe and easy to follow.
-- **One place per job.** If two scripts need the same check, share it (title matching lives in `scripts/fuzzy.py`). Don't copy it.
+- **Names say what things do.** Files, functions and workflows get plain, descriptive names (`title_match.py`, `logs_needing_covers()`, `fetch-pictures-and-genres.yml`), never jargon or a leftover old name. Python files and functions use snake_case.
+- **One place per job.** If two scripts need the same check, share it (title matching lives in `scripts/title_match.py`). Don't copy it.
 - Comment every script and template with **why** each part exists, in very plain English (like explaining to a kid).
 - When something trips you up, add a "Tripped me up:" note in a comment where it happened.
 - **Never put comments in generated files** (entries, the search index, images). Notes about them go in the script that makes them.
@@ -72,9 +73,9 @@ Anime has its own tab, **Anime by Spec** (`anime:` in `_data/sections.yml`; its 
 
 ## Genres
 
-**Typos:** every title lookup (covers, genres, matching a post to a log) uses `scripts/fuzzy.py`: `near()` (90% alike, same numbers; Roman numerals count) and `did_you_mean()` (Wikipedia's spelling). A game whose title is a small typo gets its real name from Wikidata; anime from AniList. Spec shouldn't ever have to correct a one-letter slip.
+**Typos:** every title lookup (covers, genres, matching a post to a log) uses `scripts/title_match.py`: `near()` (90% alike, same numbers; Roman numerals count) and `did_you_mean()` (Wikipedia's spelling). A game whose title is a small typo gets its real name from Wikidata; anime from AniList. Spec shouldn't ever have to correct a one-letter slip.
 
-`genres:` in a log (e.g. `genres: ["Seinen", "Drama"]`) comes from `scripts/fetch_genres.py`: AniList for anime, Wikidata for films (by `tmdb:`, which `sync_letterboxd.py` saves) and games, Open Library for books with no genre tags of Spec's own. It runs after each sync and in *Fetch portraits*. `_includes/genre-chips.html` shows them; books without `genres:` show Spec's own tags instead. `genres:` is a separate line from `tags:`, so Spec's tags are never changed. Misses go in `scripts/.genres-not-found.txt`. Genres will feed a yearly "Wrapped" page later.
+`genres:` in a log (e.g. `genres: ["Seinen", "Drama"]`) comes from `scripts/fetch_genres.py`: AniList for anime, Wikidata for films (by `tmdb:`, which `sync_letterboxd.py` saves) and games, Open Library for books with no genre tags of Spec's own. It runs after each sync and in *Fetch covers, portraits and genres*. `_includes/genre-chips.html` shows them; books without `genres:` show Spec's own tags instead. `genres:` is a separate line from `tags:`, so Spec's tags are never changed. Misses go in `scripts/.genres-not-found.txt`. Genres will feed a yearly "Wrapped" page later.
 
 ## Character cards
 

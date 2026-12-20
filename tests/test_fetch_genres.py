@@ -70,7 +70,7 @@ class LogTests(unittest.TestCase):
         log(self.repo, "game", 'title: "F"\ntype: game\ntags: ["PS5"]')
         fg.NOT_FOUND.write_text("skipped\n")
         log(self.repo, "skipped", 'title: "G"\ntype: film\ntags: []')
-        got = [(p.stem, k) for p, k in fg.wanted(self.repo)]
+        got = [(p.stem, k) for p, k in fg.logs_needing_genres(self.repo)]
         self.assertEqual(got, [("anime", "anime"), ("game", "game"), ("to-buy", "book")])
 
     def test_line_goes_after_tags_and_nothing_else_changes(self):

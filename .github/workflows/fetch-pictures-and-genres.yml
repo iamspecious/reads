@@ -1,17 +1,19 @@
-# fetch-champions.yml — downloads two kinds of portraits:
+# fetch-pictures-and-genres.yml — fills in the extras a log needs:
 #  - champions: the mains listed in your logs (scripts/fetch_champions.py)
 #  - characters: a game's character card picture (scripts/fetch_portraits.py)
 #  - covers: books (Open Library) and wish-listed games (Steam, Wikipedia)
 #    that don't have a cover yet (scripts/fetch_covers.py)
-# Each script explains how and why. The file keeps its old name so its run
-# history stays in one place; only the name shown on GitHub changed.
+#  - genres: for anything without them yet (scripts/fetch_genres.py)
+# Each script explains how and why. (It used to be called
+# fetch-champions.yml, back when champions were all it did; it was renamed
+# so the name says what it does.)
 #
 # Runs by itself whenever a log or entry changes on main (so a new main, or
 # a champion first played in a logged session, gets its portrait within a
 # minute or two), or with the Run workflow button.
 # Portraits already in the repo are never downloaded again.
 
-name: Fetch portraits
+name: Fetch covers, portraits and genres
 
 on:
   push:
