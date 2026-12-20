@@ -1,0 +1,13 @@
+---
+title: "The 100 Girlfriend's Who Really, Really, Really, Love You! Season 3"
+year: 2026
+type: anime
+status: planned
+started:
+finished:
+release: "2026"
+poster: "/assets/images/films/the-100-girlfriend-s-who-really-really-really-love-you-season-3.jpg"
+anilist: https://anilist.co/anime/200637
+tags: ["Crunchyroll"]
+bluesky_thread: https://bsky.app/profile/animebyspec.bsky.social/post/3n53fvbuqnc2y
+---

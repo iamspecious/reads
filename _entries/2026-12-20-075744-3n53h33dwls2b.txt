@@ -1,0 +1,15 @@
+---
+date: 2026-12-20 07:57:44 +0100
+log: assassination-classroom
+chapter:
+source_url: https://bsky.app/profile/animebyspec.bsky.social/post/3n53h33dwls2b
+videos:
+  - src: "/assets/images/entries/3n53h33dwls2b-1.mp4"
+    alt: "Danganronpa Monokuma"
+    gif: true
+---
+Watchlist: Assassination Classroom
+Crunchyroll 
+Release Date: 2015
+
+It's giving Danganronpa and therefore I'm in.

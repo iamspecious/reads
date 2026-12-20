@@ -1,0 +1,11 @@
+---
+date: 2026-12-20 07:33:56 +0100
+log: the-apothecary-diaries-season-3-part-2
+chapter:
+source_url: https://bsky.app/profile/animebyspec.bsky.social/post/3n53fqj6kak2y
+videos:
+  - src: "/assets/images/entries/3n53fqj6kak2y-1.mp4"
+    alt: "Epic The Musical Odysseus"
+    gif: true
+---
+I think we like to glaze Jinchi a bit in this fandom. Like he's just a man.
