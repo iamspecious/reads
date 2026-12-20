@@ -56,8 +56,8 @@ films:
   tab: Films
 # Anime (and any other shows): its own tab, so films and anime don't mix.
 # Called Anime by Spec, with its own warm sunset colours (see .theme-anime in
-# reads.css), but it keeps the clapperboard logo, because the reviews come
-# from the films Bluesky account (scripts/discover_shows.py).
+# reads.css), and its own logo: the same picture as the animebyspec Bluesky
+# profile, so the site and the account look like one thing.
 anime:
   name: Anime by Spec
   home: /anime/
@@ -65,6 +65,6 @@ anime:
   doing: watching
   want: watch
   done: Watched
-  logo: /assets/images/logo-films-160.jpg
+  logo: /assets/images/logo-anime-160.jpg
   about: Anime reviews and ratings by Spec.
   tab: Anime

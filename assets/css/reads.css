@@ -100,7 +100,8 @@
 
 /* Anime by Spec: warm sunset colours, hot pink (#ff5c9a), coral (#ff8a6b)
    and gold (#ffc35c), so it feels different from Films' cool purple and
-   cyan right next to it, even with the same clapperboard logo. */
+   cyan right next to it. They match its own logo, the animebyspec Bluesky
+   profile picture. */
 .theme-anime {
   --bg: #170f14;
   --surface: #21161d;
