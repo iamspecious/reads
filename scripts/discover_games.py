@@ -57,7 +57,8 @@ import import_bluesky as imp
 
 REPO = Path(__file__).resolve().parent.parent
 
-WISH_RE = re.compile(r"^\s*wish\s*-?\s*list(?:ed)?\s*[:\-–—]\s*(?P<title>.+?)\s*$", re.IGNORECASE)
+# "Watchlist:" works too, so Spec can use either word on any account.
+WISH_RE = re.compile(r"^\s*(?:wish|watch)\s*-?\s*list(?:ed)?\s*[:\-–—]\s*(?P<title>.+?)\s*$", re.IGNORECASE)
 SCORE_RE = re.compile(r"(?<![\d./])([0-5](?:\.\d{1,2})?)\s*/\s*5(?![\d/])")
 YEAR_RE = re.compile(r"\b(19\d\d|20\d\d)\b")
 MONTHS = {m: i for i, m in enumerate(

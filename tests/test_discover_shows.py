@@ -34,6 +34,20 @@ class ReadTests(unittest.TestCase):
         c = ds.read_review(COCKTAIL)
         self.assertEqual((c["title"], c["rating"], c["platform"], c["year"]), ("Love is like a cocktail", "3", "Crunchyroll", "2017"))
 
+    def test_watch_list_posts(self):
+        # Spec's real posts: "Wishlist:" by habit, "Watchlist:" too. Both work.
+        sanda = ds.read_review("Wishlist: Sanda\nAmazon Prime\nRelease Date: 2025\n\nWe can thank")
+        self.assertEqual((sanda["title"], sanda["platform"], sanda["year"], sanda["planned"]), ("Sanda", "Amazon Prime", "2025", True))
+        part2 = ds.read_review("Watchlist: The Apothecary Diaries Season 3 - Part 2\nCrunchyroll\nRelease Date: April 2027\n\nExcited")
+        self.assertEqual((part2["title"], part2["release"], part2["rating"]), ("The Apothecary Diaries Season 3 - Part 2", "2027-04", None))
+        self.assertTrue(ds.read_review("Watch list - Frieren\nCrunchyroll\n\nSoon")["planned"])
+
+    def test_cour_is_part_and_remakes(self):
+        self.assertTrue(ds.same_title("The Apothecary Diaries Season 3 - Part 2", "The Apothecary Diaries Season 3 Cour 2"))
+        self.assertFalse(ds.same_title("Season 3 Part 2", "Season 3 Cour 1"))
+        self.assertIn("Hunter x Hunter", ds.search_tries("HunterXHunter"))
+        self.assertIn("The 100 Girlfriends Who Really Love You", ds.search_tries("The 100 Girlfriend's Who Really Love You!"))
+
     def test_ordinary_posts_are_ignored(self):
         for text in ["Watched a great film tonight!", "Season 2 was a 3/5 for me", "It came out in 2025 and I loved it",
                      "Hot take\nthis is a 3/5 but no year anywhere", ""]:
@@ -79,6 +93,22 @@ class DiscoverTests(unittest.TestCase):
         s3 = (self.repo / "_logs" / "the-apothecary-diaries-season-3.md").read_text()
         self.assertIn("status: reading", s3)
         self.assertNotIn("rating:", s3)
+
+    def test_watch_list_card_moves_when_reviewed(self):
+        def post(rkey, text, created):
+            return {"post": {"uri": f"at://did:plc:x/app.bsky.feed.post/{rkey}", "record": {"text": text, "createdAt": created}}}
+        self.feed = [post("w", "Wishlist: Sanda\nAmazon Prime\nRelease Date: 2025\n\nWe can thank", "2026-12-18T06:00:00Z")]
+        ds.discover(self.repo, "animebyspec.bsky.social")
+        log = (self.repo / "_logs" / "sanda.md").read_text()
+        self.assertIn("status: planned", log)
+        self.assertIn('release: "2025"', log)
+        self.assertEqual(ds.discover(self.repo, "animebyspec.bsky.social"), [])  # the same post again adds nothing
+        self.feed.insert(0, post("r", "Sanda\n4/5\nAmazon Prime\nRelease Date: 2025\n\nLoved it", "2026-12-25T06:00:00Z"))
+        ds.discover(self.repo, "animebyspec.bsky.social")
+        self.assertEqual(sorted(p.name for p in (self.repo / "_logs").iterdir()), ["sanda.md"])  # same card, no copy
+        log = (self.repo / "_logs" / "sanda.md").read_text()
+        for line in ["status: finished", "rating: 4", "finished: 2026-12-25", "post/r"]:
+            self.assertIn(line, log)
 
     def test_missing_poster_is_fetched_again(self):
         real_save = ds.save_poster
@@ -176,6 +206,13 @@ class DiscoverTests(unittest.TestCase):
             self.assertEqual(self._a("You’re lie in April", "2014"), (None, None, None, None))
         finally:
             ds.ask_anilist = real
+
+    def test_parts_never_mix(self):
+        def m(title, fmt="TV"):
+            return {"title": {"english": title}, "format": fmt}
+        self.assertTrue(ds.same_season("The Apothecary Diaries Season 3 - Part 2", m("The Apothecary Diaries Season 3 Cour 2")))
+        self.assertFalse(ds.same_season("The Apothecary Diaries Season 3 - Part 2", m("The Apothecary Diaries Season 3")))
+        self.assertFalse(ds.same_season("The Apothecary Diaries Season 3", m("The Apothecary Diaries Season 3 Cour 2")))
 
     def test_seasons_never_mix(self):
         s1 = {"title": {"english": "The 100 Girlfriends Who Really, Really, Really, Really, REALLY Love You"}}

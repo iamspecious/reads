@@ -62,6 +62,7 @@ from datetime import datetime
 from pathlib import Path
 
 import discover_books
+import discover_games
 import import_bluesky as imp
 
 REPO = Path(__file__).resolve().parent.parent
@@ -81,11 +82,43 @@ UNRATED_RE = re.compile(r"^\s*(undecided|unrated|no rating|not rated)\b", re.IGN
 YEAR_RE = re.compile(r"\b(19\d\d|20\d\d)\b")
 
 
+# "Wishlist: <title>" or "Watchlist: <title>" (either word, any spacing):
+# a show Spec wants to watch. Both words work, because Spec started with
+# "Wishlist" on the anime account (as on Tech by Spec) and meant "Watchlist".
+WATCH_RE = re.compile(r"^\s*(?:wish|watch)\s*-?\s*list(?:ed)?\s*[:\-–—]\s*(?P<title>.+?)\s*$", re.IGNORECASE)
+
+
+def read_watchlist(text):
+    """A wish/watch-list post as a dict (planned=True), or None.
+
+    The header (above the first blank line) can have a platform and a
+    release line ("Release Date: April 2027", a year, or TBA); below it are
+    Spec's thoughts, which come in as an entry.
+    """
+    lines = [l.strip() for l in (text or "").strip().split("\n\n")[0].splitlines() if l.strip()]
+    m = WATCH_RE.match(lines[0]) if lines else None
+    if not m:
+        return None
+    release, platform = None, ""
+    for l in lines[1:4]:
+        bare = re.sub(r"\s*\(.*$", "", l).strip(" -–—:|")
+        if re.match(r"^\s*release", l, re.IGNORECASE) or discover_games.read_release(l) == "TBA" or YEAR_RE.fullmatch(bare):
+            release = release or discover_games.read_release(l)
+        elif not platform and bare:
+            platform = bare
+    return {"title": m.group("title").strip(" -–—:|"), "rating": None, "platform": platform,
+            "year": release[:4] if release and release != "TBA" else "", "watched": False,
+            "planned": True, "release": release}
+
+
 def read_review(text):
     """The review's parts from a post's text, or None if it isn't a review post.
 
     Returns a dict: title, rating (None while TBD), platform, year.
     """
+    planned = read_watchlist(text)
+    if planned:
+        return planned
     lines = [l.strip() for l in (text or "").splitlines()]
     head = [l for l in lines if l][:5]
     if len(head) < 2:
@@ -124,11 +157,21 @@ def read_review(text):
     }
 
 
+def title_key(t):
+    """A title squashed for comparing: lowercase letters and numbers only.
+
+    "Cour" counts as "Part": AniList calls the second half of a season
+    "Cour 2" where Spec writes "Part 2", and they mean the same thing.
+    Tripped me up: "The Apothecary Diaries Season 3 - Part 2" was renamed to
+    AniList's "Season 3 Cour 2" on the site.
+    """
+    t = re.sub(r"\bcour\b", "part", (t or "").lower())
+    return re.sub(r"[^a-z0-9]+", "", t)
+
+
 def same_title(a, b):
     """True if two titles are the same once case and punctuation are ignored."""
-    def key(t):
-        return re.sub(r"[^a-z0-9]+", "", (t or "").lower())
-    return bool(key(a)) and key(a) == key(b)
+    return bool(title_key(a)) and title_key(a) == title_key(b)
 
 
 # The kinds of AniList entry that are an actual series. Specials, OVAs and
@@ -155,7 +198,13 @@ def search_tries(title):
     4. the part before a colon, without "Season N"
     """
     season = re.compile(r"[\s:,\-–—]*\bseason\s*\d+\s*$", re.IGNORECASE)
-    tries = [title, plain_name(title), season.sub("", title)]
+    # A tidied copy: "Girlfriend's" -> "Girlfriends", no "!" or "?".
+    # Tripped me up: AniList's search found nothing for "The 100 Girlfriend's
+    # Who …" because of the stray apostrophe.
+    tidy = re.sub(r"\s+", " ", re.sub(r"[!?]", "", re.sub(r"[’']s\b", "s", title))).strip()
+    # "HunterXHunter" written as one word: AniList knows "Hunter x Hunter".
+    tidy = re.sub(r"(?<=[a-z])X(?=[A-Z])", " x ", tidy)
+    tries = [title, plain_name(title), tidy, season.sub("", title)]
     if ":" in title:
         before, after = title.split(":", 1)
         tries += [season.sub("", after).strip(), season.sub("", before).strip()]
@@ -173,9 +222,7 @@ def near_title(a, b):
     numbers in the same order, so "Season 2" can never pass for "Season 3"
     (those are 96% alike).
     """
-    def key(t):
-        return re.sub(r"[^a-z0-9]+", "", (t or "").lower())
-    ka, kb = key(a), key(b)
+    ka, kb = title_key(a), title_key(b)
     if not ka or not kb or re.findall(r"\d+", ka) != re.findall(r"\d+", kb):
         return False
     return difflib.SequenceMatcher(None, ka, kb).ratio() >= 0.9
@@ -221,11 +268,18 @@ def same_season(title, media):
     because Season 2's name on AniList is spelled quite differently and the
     year Spec wrote (2023) was Season 1's.
     """
-    n = season_number(title)
+    names = " ".join(v for v in (media.get("title") or {}).values() if v)
+    # Parts too: "Season 3 - Part 2" must land on Part 2, and a plain
+    # "Season 3" must not land on Part 2.
+    def part(t):
+        m = re.search(r"\b(?:part|cour)\s*(\d+)\b", t or "", re.IGNORECASE)  # AniList says "Cour"
+        return int(m.group(1)) if m else 1
+    if part(title) != part(names):
+        return False
+    n = season_number(re.sub(r"\b(?:part|cour)\s*\d+\b", "", title, flags=re.IGNORECASE))
     if not n or n == 1:
         return True
-    names = " ".join(v for v in (media.get("title") or {}).values() if v)
-    return season_number(names) == n or bool(re.search(rf"(?<!\d){n}(?!\d)", names))
+    return season_number(re.sub(r"\b(?:part|cour)\s*\d+\b", "", names, flags=re.IGNORECASE)) == n or bool(re.search(rf"(?<!\d){n}(?!\d)", names))
 
 
 def anilist_cover(title, year):
@@ -276,8 +330,15 @@ def anilist_cover(title, year):
         # "Season 1"/"Part 1"). A shortened LATER season ("Sword Art Online"
         # for "Season 4") is never exact, or it would land on season one.
         # Tripped me up: it did, the first time this was tried.
-        exact = next((m for m in media if cover_of(m) and any(
-            same_title(t, n) for t in (title, plain_name(title)) for n in (m.get("title") or {}).values())), None)
+        # AniList adds a year to tell remakes apart ("Hunter x Hunter (2011)"),
+        # so that ending is ignored, and if several match, the one from
+        # Spec's year wins.
+        # Tripped me up: Spec's 2011 HunterXHunter landed on the 1999 show.
+        def bare(n):
+            return re.sub(r"\s*\(\d{4}\)\s*$", "", n or "")
+        exacts = [m for m in media if cover_of(m) and any(
+            same_title(t, bare(n)) for t in (title, plain_name(title)) for n in (m.get("title") or {}).values())]
+        exact = next((m for m in exacts if year_of(m) == str(year)), exacts[0] if exacts else None)
         if exact:
             return cover_of(exact), exact.get("siteUrl"), year_of(exact) or None, None
         # A small typo ("Tokikawa" for "Tonikawa"): the same show, and the
@@ -355,19 +416,23 @@ def write_log(path, review, date, thread, poster, anilist):
         f"title: {json.dumps(review['title'], ensure_ascii=False)}",
         f"year: {review['year']}",
         "type: anime" if anilist else "type: show",
-        "status: finished" if review["watched"] else "status: reading",
+        "status: planned" if review.get("planned") else ("status: finished" if review["watched"] else "status: reading"),
         # A show reviewed with a score is started and finished the same day,
         # so it only gets the "watched" date. One still being watched (TBD)
-        # gets the start date instead.
-        "started:" if review["watched"] else f"started: {date}",
+        # gets the start date instead. One on the watch list gets neither.
+        "started:" if review["watched"] or review.get("planned") else f"started: {date}",
         f"finished: {date}" if review["watched"] else "finished:",
     ]
+    if review.get("release"):
+        lines.append(f'release: "{review["release"]}"')
     if review["rating"]:
         lines.append(f"rating: {review['rating']}")
     if poster:
         lines.append(f"poster: {json.dumps(poster)}")
     if anilist:
         lines.append(f"anilist: {anilist}")
+    if not review["year"]:
+        lines = [l for l in lines if l != "year: "]
     lines += [f"tags: {json.dumps(tags, ensure_ascii=False)}", f"bluesky_thread: {thread}", "---"]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -401,6 +466,29 @@ def discover(repo, handle, dry_run=False):
         rkey = post["uri"].rsplit("/", 1)[-1]
         if rkey in linked or not re.fullmatch(r"[A-Za-z0-9]{1,64}", rkey):
             continue
+        date = datetime.fromisoformat(post["record"]["createdAt"].replace("Z", "+00:00")).astimezone(tz).strftime("%Y-%m-%d")
+        thread = f"https://bsky.app/profile/{handle}/post/{rkey}"
+        # Already on the watch list? Then this review moves that same card
+        # (to Watching, or Watched with the stars) instead of adding another.
+        waiting = next((p for p, f in logs.items() if f.get("status") == "planned" and f.get("type") in ("anime", "show")
+                        and (near_title(review["title"], f.get("title", "")) or same_title(review["title"], f.get("title", ""))
+                             or same_title(plain_name(review["title"]), f.get("title", "")))), None)
+        if waiting:
+            if review.get("planned"):
+                continue  # on the watch list already
+            text = waiting.read_text(encoding="utf-8")
+            head, _, rest = text[4:].partition("\n---\n")
+            head = re.sub(r"(?m)^status:.*$", "status: finished" if review["watched"] else "status: reading", head, count=1)
+            head = re.sub(r"(?m)^started:.*$", "started:" if review["watched"] else f"started: {date}", head, count=1)
+            head = re.sub(r"(?m)^finished:.*$", f"finished: {date}" if review["watched"] else "finished:", head, count=1)
+            if review["rating"]:
+                head += f"\nrating: {review['rating']}"
+            head = re.sub(r"(?m)^bluesky_thread:.*$", f"bluesky_thread: {thread}", head, count=1)
+            if not dry_run:
+                waiting.write_text("---\n" + head + "\n---\n" + rest, encoding="utf-8")
+            done.append(f"Moved '{logs[waiting].get('title')}' from the watch list to {'Watched' if review['watched'] else 'Watching'}")
+            linked.add(rkey)
+            continue
         slug = show_slug(review["title"])
         path = repo / "_logs" / f"{slug}.md"
         if path.exists():
@@ -409,8 +497,6 @@ def discover(repo, handle, dry_run=False):
             if path.exists():
                 print(f"  Skipped '{review['title']}': a log called {slug} already exists.")
                 continue
-        date = datetime.fromisoformat(post["record"]["createdAt"].replace("Z", "+00:00")).astimezone(tz).strftime("%Y-%m-%d")
-        thread = f"https://bsky.app/profile/{handle}/post/{rkey}"
         poster = anilist = None
         if not dry_run:
             try:
@@ -429,7 +515,8 @@ def discover(repo, handle, dry_run=False):
             except Exception as err:  # noqa: BLE001 (no poster is fine; the review still goes up)
                 print(f"  Couldn't get cover art for {review['title']}: {err}")
             write_log(path, review, date, thread, poster, anilist)
-        score = f"{review['rating']}/5" if review["rating"] else ("no stars" if review["watched"] else "TBD")
+        score = "watch list" if review.get("planned") else (
+            f"{review['rating']}/5" if review["rating"] else ("no stars" if review["watched"] else "TBD"))
         done.append(f"Started show '{review['title']}' ({review['year']}), {score}{', with poster' if poster else ''}")
         linked.add(rkey)
     return repaired + done
