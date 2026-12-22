@@ -210,6 +210,9 @@ def discover(repo, handle, dry_run=False):
             head = re.sub(r"(?m)^finished:.*$", f"finished: {day}" if post_info["rating"] else "finished:", head, count=1)
             if post_info["rating"]:
                 head += f"\nrating: {post_info['rating']}"
+            # The card follows the new thread. Its old wish-list line goes,
+            # so the log doesn't end up with two thread lines.
+            head = re.sub(r"(?m)^bluesky_thread:.*\n?", "", head).rstrip("\n")
             head += f"\nbluesky_thread: {thread}"
             if not dry_run:
                 write_head(match, head, rest)

@@ -466,6 +466,15 @@ def discover(repo, handle, dry_run=False, films_account=False):
     logs = {p: discover_books.read_front_matter(p) for p in sorted((repo / "_logs").glob("*.md"))}
     linked = {imp.RKEY_IN_URL_RE.search(f["bluesky_thread"]).group(1)
               for f in logs.values() if f.get("bluesky_thread") and imp.RKEY_IN_URL_RE.search(f["bluesky_thread"])}
+    # A post that's already on the site never starts a card either.
+    # Tripped me up: once a review moved the SpyXFamily card, the card
+    # followed the review's thread, so its old watch-list post wasn't linked
+    # to anything. The next sync took it for a new watch-list post and made
+    # a second SpyXFamily card. That post is an entry, so now it's skipped.
+    for entry in (repo / "_entries").glob("*.txt"):
+        m = re.search(r"(?m)^source_url:\s*(\S+)", entry.read_text(encoding="utf-8"))
+        if m and imp.RKEY_IN_URL_RE.search(m.group(1)):
+            linked.add(imp.RKEY_IN_URL_RE.search(m.group(1)).group(1))
     tz = imp.site_timezone(repo)
     done = []
     for review, post in recent_reviews(handle):

@@ -59,6 +59,16 @@ class CloseTests(unittest.TestCase):
         self.entry("end", "2026-12-20", "Finished it. 4.5/5")
         self.assertIn("rated 4.5/5 on 2026-12-20", cb.close_if_scored(self.repo, "book"))
 
+    def test_a_so_far_score_does_not_close(self):
+        # Spec's real SpyXFamily reply at episode 3, with no ignore line this time.
+        self.entry("abc", "2026-12-02", "SpyXFamily\nTBD")
+        self.entry("sofar", "2026-12-03", "I know it's all gonna go down hill from here and it won't remain this way "
+                                          "but so far it's giving me the same vibes love is like a cocktail. Solid 5/5")
+        self.assertIsNone(cb.close_if_scored(self.repo, "book"))
+        # "for now" still counts: Spec's A Court of Splintered Harmony score was final.
+        self.entry("final", "2026-12-04", "So yeah it\u2019s a 3/5 for now.")
+        self.assertIn("rated 3/5 on 2026-12-04", cb.close_if_scored(self.repo, "book"))
+
     def test_closes_with_score_and_date(self):
         self.entry("2026-12-10-a", "2026-12-10", "Chapter 1: wow")
         self.entry("2026-12-14-b", "2026-12-14", "That was a solid 3/5.")

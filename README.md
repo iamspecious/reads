@@ -92,7 +92,7 @@ The score can also go on the title line ("Love is like a cocktail 3/5 stars"). T
 - **Small typos are caught:** a title within a letter or two of a real show (but with the same numbers, so seasons never mix) gets that show's art and its correct name ("Tokikawa" becomes "TONIKAWA: Over The Moon For You"). If a typo means AniList finds nothing at all, it searches again with one word left out at a time (first, last, then each middle word), and only accepts a show whose name matches ("You're lie in April" becomes "Your lie in April").
 - **Later seasons are found** even when AniList calls them something else ("Sword Art Online: Season 4" finds *Alicization – War of Underworld*, from your year).
 - Your review post and **every reply under it** come in, word for word. The review post shows your stars.
-- **TBD** puts the show under **Currently watching**. When a later reply in that thread has a score ("4/5"), it's marked watched with that score. So keep "x/5" out of episode replies until you're done; if one slips in, ask Claude to skip that post's score.
+- **TBD** puts the show under **Currently watching**. When a later reply in that thread has a score ("4/5"), it's marked watched with that score. A score with "so far" in the same post ("so far it's a 5/5") is taken as a score along the way and doesn't finish anything ("thus far", "up to now", "until now" and "halfway" work too). "For now" still counts as final. For any other mid-way score, ask Claude to skip that post's score.
 - **Forgot the year?** If the show is already on your watch list, a review with the year left off ("Release Date: ") still moves its card, because the card knows the year. A show that isn't on the watch list still needs one.
 - Replies keep syncing for **3 days** after a show (or book) is finished, so last thoughts still come in.
 - Each season is its own review: "Season 1", "Season 2" and "Season 3" each get a page and their own art.
@@ -248,6 +248,7 @@ A post gets a chapter tag when it starts with or mentions one of these:
 - a bare number and a colon at the very start: `31: kiss of life…`, `34-37:`
 - a named part and a colon at the very start: `Chapter Azriel:`, `Prelude:`, `Prologue:`, `Epilogue:`, `Interlude:` → tagged exactly as written, and shown without "Ch" in front
 - **episodes, for shows:** `EP 12`, `Ep. 12`, `ep12`, `Episode 12`, `Episodes 47-49` → on a show's page the tag reads **Ep 12** (books keep **Ch 12**)
+- **a season and an episode together:** `S1 Ep9`, `S1E9`, `Season 2 Episode 3`, `S1 Ep 3-4` → the tag reads **S1 Ep 9**, so the season isn't lost
 - two markers together at the very start: `Part 1 Chapter 2:`, `Chapter 1 Part 4:` → tagged exactly as written
 - `Chapter 0:` works too, for something before chapter 1 like an author's letter
 
@@ -268,7 +269,7 @@ To re-import a whole thread from scratch: delete that log's entries that have a 
 
 ## Ratings, finished books and DNFs
 
-- **Finishing a book from Bluesky (automatic):** post your score in the book's thread written as a number over 5, like "That was a solid 3/5" or "3.5/5". The next sync marks the book finished, with that rating and the date of that post. It has to be "x/5": words alone ("I finished it!") never close a book. Posts after the score won't sync, so put the score in your last post (or post your final thoughts at the same time). If a book closes by mistake, ask Claude to reopen it; Claude also lists that post on the log so its score is skipped from then on.
+- **Finishing a book from Bluesky (automatic):** post your score in the book's thread written as a number over 5, like "That was a solid 3/5" or "3.5/5". The next sync marks the book finished, with that rating and the date of that post. It has to be "x/5": words alone ("I finished it!") never close a book, and a score with "so far" in the same post ("so far it's a 4/5") doesn't either. Posts after the score won't sync, so put the score in your last post (or post your final thoughts at the same time). If a book closes by mistake, ask Claude to reopen it; Claude also lists that post on the log so its score is skipped from then on.
 - **Ratings** are out of 5, decimals allowed (`rating: 2.53`). They show as stars, partly filled for exact values, on the book's page and in the Logs list.
 - **Did not finish:** set `status: dropped`. The site shows it as **Did not finish**, and the Logs list can filter for it.
 - **Books from before the site** (the reading-list back catalogue) can have **no dates at all**. Only something you're currently reading needs a `started:` date. Your note about the book goes under the second `---` in its log file and shows at the top of its page.

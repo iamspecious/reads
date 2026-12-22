@@ -1,7 +1,7 @@
 ---
 date: 2026-12-22 11:43:42 +0100
 log: spyxfamily
-chapter: 6
+chapter: "S1 Ep 6"
 source_url: https://bsky.app/profile/animebyspec.bsky.social/post/3n5aumxllos2x
 ---
 S1 Ep6 Brats be brats but I can't see Loid being ok with Anya being bullied even if it is for the mission
