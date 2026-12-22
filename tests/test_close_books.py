@@ -50,6 +50,15 @@ class CloseTests(unittest.TestCase):
         self.entry("def", "2026-12-09", "3/5 in the end")
         self.assertIn("rated 3/5 on 2026-12-09", cb.close_if_scored(self.repo, "book"))
 
+    def test_a_listed_post_score_is_skipped(self):
+        # Spec's SpyXFamily reply at episode 3: "so far... Solid 5/5".
+        self.entry("abc", "2026-12-02", "SpyXFamily\nTBD")
+        self.entry("sofar", "2026-12-03", "so far it's giving me the same vibes. Solid 5/5")
+        self.log.write_text(self.log.read_text().replace("tags: []", 'tags: []\nignore_scores_in: ["sofar"]'))
+        self.assertIsNone(cb.close_if_scored(self.repo, "book"))
+        self.entry("end", "2026-12-20", "Finished it. 4.5/5")
+        self.assertIn("rated 4.5/5 on 2026-12-20", cb.close_if_scored(self.repo, "book"))
+
     def test_closes_with_score_and_date(self):
         self.entry("2026-12-10-a", "2026-12-10", "Chapter 1: wow")
         self.entry("2026-12-14-b", "2026-12-14", "That was a solid 3/5.")

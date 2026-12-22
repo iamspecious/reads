@@ -32,8 +32,14 @@ WHICH POST WINS
 
 TO UNDO
  If a book closes by mistake (say a post compared it to another book's
- score), set status: reading again and remove the finished/rating lines.
- The thread starts syncing again on the next run.
+ score), set status: reading again, remove the finished/rating lines, and
+ add that post's ID (the end of its Bluesky link) to the log:
+     ignore_scores_in: ["3n5aqkcnv6k2z"]
+ The thread starts syncing again on the next run, and that post's score
+ is skipped from then on.
+ Tripped me up: without that line, the same post closed it again on the
+ very next sync. Spec's SpyXFamily reply "so far... Solid 5/5", written
+ at episode 3, would have marked the show Watched.
 
 HOW IT RUNS
  Called by sync_bluesky.py after each book's thread is synced, on GitHub.
@@ -85,9 +91,12 @@ def close_if_scored(repo, slug, dry_run=False):
     # it isn't here, every post counts, as before.
     thread = re.search(r"^bluesky_thread:\s*(\S+)", head, re.MULTILINE)
     start = next((i for i, e in enumerate(found) if thread and e[2] == thread.group(1)), 0)
-    for date, body, _ in found[start:]:
+    # Posts whose score doesn't count, listed by ID (see TO UNDO above).
+    skip = re.search(r"^ignore_scores_in:(.*)$", head, re.MULTILINE)
+    skip = set(re.findall(r"[A-Za-z0-9]+", skip.group(1))) if skip else set()
+    for date, body, link in found[start:]:
         score = find_score(body)
-        if score is None:
+        if score is None or link.rstrip("/").rsplit("/", 1)[-1] in skip:
             continue
         head = re.sub(r"(?m)^status:.*$", "status: finished", head, count=1)
         head = re.sub(r"(?m)^(finished|rating):.*\n?", "", head).rstrip("\n")

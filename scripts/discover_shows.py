@@ -24,6 +24,10 @@ THE SHAPE OF A REVIEW POST
  five lines.
  Tripped me up: the first real posts used both layouts, and three different
  year lines ("2026", "Release date:  2025", "Release Year: 2023").
+ One exception: a show already on the watch list doesn't need the year,
+ because its card has one. A review of it with no year still moves the card.
+ Tripped me up: Spec's SpyXFamily TBD post said "Release Date: " with the
+ year left off, so it was skipped, and 40 episode replies never came in.
 
 A WRONG YEAR IS FIXED
  If the title is an exact match for a show on AniList, AniList's year is
@@ -112,10 +116,13 @@ def read_watchlist(text):
             "planned": True, "release": release}
 
 
-def read_review(text):
+def read_review(text, year_needed=True):
     """The review's parts from a post's text, or None if it isn't a review post.
 
     Returns a dict: title, rating (None while TBD), platform, year.
+    year_needed=False also gives back a review with no year (year None).
+    discover() uses one of those only to move a card already on the watch
+    list, never to start a new show.
     """
     planned = read_watchlist(text)
     if planned:
@@ -139,7 +146,7 @@ def read_review(text):
     if rating_line is None:
         return None
     year_line = next((i for i, l in enumerate(head) if i > 0 and i != rating_line and YEAR_RE.search(l)), None)
-    if year_line is None:
+    if year_line is None and year_needed:
         return None
     title = head[0]
     if rating_line == 0:
@@ -148,6 +155,8 @@ def read_review(text):
     title = title.strip(" -–—:|")
     if not title:
         return None
+    if year_line is None:
+        return {"title": title, "rating": rating, "platform": "", "year": None, "watched": watched}
     platform = next((head[i] for i in range(1, year_line) if i != rating_line), "")
     return {
         "title": title,
@@ -439,7 +448,7 @@ def recent_reviews(handle):
         record = post.get("record", {})
         if record.get("reply"):
             continue
-        review = read_review(record.get("text"))
+        review = read_review(record.get("text"), year_needed=False)
         if review:
             found.append((review, post))
     return found
@@ -492,6 +501,8 @@ def discover(repo, handle, dry_run=False, films_account=False):
             done.append(f"Moved '{logs[waiting].get('title')}' from the watch list to {'Watched' if review['watched'] else 'Watching'}")
             linked.add(rkey)
             continue
+        if not review["year"]:
+            continue  # no year, and not on the watch list: not enough to start a new show
         slug = show_slug(review["title"])
         path = repo / "_logs" / f"{slug}.md"
         if path.exists():
