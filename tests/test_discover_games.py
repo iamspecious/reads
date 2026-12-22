@@ -73,6 +73,7 @@ class DiscoverTests(unittest.TestCase):
         text = self.log("hollow-knight-silksong")
         self.assertIn("status: reading", text)
         self.assertIn("bluesky_thread: https://bsky.app/profile/techbyspec.bsky.social/post/p1", text)
+        self.assertEqual(text.count("bluesky_thread:"), 1)  # the wish-list one is replaced, not doubled
         self.assertEqual(len(list((self.repo / "_logs").glob("hollow*"))), 1)
 
     def test_played_review(self):

@@ -127,6 +127,15 @@ class DiscoverTests(unittest.TestCase):
             self.assertIn(line, log)
         # With no year and no card, nothing new is started.
         self.assertEqual(sorted(p.name for p in (self.repo / "_logs").iterdir()), ["spyxfamily.md"])
+        # The next sync: the old watch-list post is now only an entry on the
+        # site. It must not make a second card.
+        (self.repo / "_entries").mkdir(exist_ok=True)
+        (self.repo / "_entries" / "2026-12-21-071105-w.txt").write_text(
+            "---\nlog: spyxfamily\nsource_url: https://bsky.app/profile/animebyspec.bsky.social/post/w\n---\nWatchlist post\n")
+        self.feed = [post("w", "Watchlist: SpyXFamily\nCrunchyroll\nRelease Date: 2022\n\nSoon", "2026-12-21T07:11:00Z")]
+        done = ds.discover(self.repo, "animebyspec.bsky.social")
+        self.assertFalse([d for d in done if d.startswith("Started")], done)
+        self.assertEqual(sorted(p.name for p in (self.repo / "_logs").iterdir()), ["spyxfamily.md"])
 
     def test_watch_list_on_films_account_is_a_film(self):
         def post(rkey, text, created):
