@@ -1,0 +1,11 @@
+---
+date: 2026-12-22 13:56:14 +0100
+log: spyxfamily
+chapter:
+source_url: https://bsky.app/profile/animebyspec.bsky.social/post/3n5b3zxp3mk2z
+videos:
+  - src: "/assets/images/entries/3n5b3zxp3mk2z-1.mp4"
+    alt: "Cardcaptor Sakura's Adorable Heart Eyes"
+    gif: true
+---
+How I feel watching SpyxFamily.
