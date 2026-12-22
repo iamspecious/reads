@@ -111,6 +111,23 @@ class DiscoverTests(unittest.TestCase):
         for line in ["status: finished", "rating: 4", "finished: 2026-12-25", "post/r"]:
             self.assertIn(line, log)
 
+    def test_review_with_no_year_moves_a_watch_list_card(self):
+        # Spec's real SpyXFamily post: "Release Date: " with the year left off.
+        def post(rkey, text, created):
+            return {"post": {"uri": f"at://did:plc:x/app.bsky.feed.post/{rkey}", "record": {"text": text, "createdAt": created}}}
+        (self.repo / "_logs" / "spyxfamily.md").write_text(
+            '---\ntitle: "SpyXFamily"\nyear: 2022\ntype: anime\nstatus: planned\nstarted:\nfinished:\nrelease: "2022"\n'
+            'tags: ["Crunchyroll"]\nbluesky_thread: https://bsky.app/profile/animebyspec.bsky.social/post/w\n---\n')
+        self.feed = [post("tbd", "SpyXFamily\nTBD\nCrunchyroll \nRelease Date: \n\nI'm excited", "2026-12-22T08:35:00Z"),
+                     post("other", "Frieren\nTBD\nCrunchyroll\n\nNot on the watch list", "2026-12-22T08:00:00Z")]
+        done = ds.discover(self.repo, "animebyspec.bsky.social")
+        self.assertEqual(done, ["Moved 'SpyXFamily' from the watch list to Watching"])
+        log = (self.repo / "_logs" / "spyxfamily.md").read_text()
+        for line in ["year: 2022", "status: reading", "started: 2026-12-22", "post/tbd"]:
+            self.assertIn(line, log)
+        # With no year and no card, nothing new is started.
+        self.assertEqual(sorted(p.name for p in (self.repo / "_logs").iterdir()), ["spyxfamily.md"])
+
     def test_watch_list_on_films_account_is_a_film(self):
         def post(rkey, text, created):
             return {"post": {"uri": f"at://did:plc:x/app.bsky.feed.post/{rkey}", "record": {"text": text, "createdAt": created}}}
