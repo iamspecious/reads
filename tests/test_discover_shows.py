@@ -197,6 +197,35 @@ class DiscoverTests(unittest.TestCase):
         finally:
             ds.urllib.request.urlopen, ds.ANILIST_PAUSE = real, pause
 
+    def test_series_beats_a_special_with_nearly_the_same_name(self):
+        import json as _json
+        def show(id_, year, fmt, english, romaji):
+            return {"seasonYear": year, "format": fmt, "siteUrl": f"https://anilist.co/anime/{id_}",
+                    "title": {"english": english, "romaji": romaji},
+                    "coverImage": {"extraLarge": f"https://s4.anilist.co/{id_}.jpg"}}
+        ova = show(21691, 2016, "OVA", "Food Wars! Shokugeki no Soma OVA", "Shokugeki no Souma OVA")
+        tv = show(20923, 2015, "TV", "Food Wars!", "Shokugeki no Souma")
+        answers = {"Food Wars!: Shokugeki no Soma": [ova], "Food Wars: Shokugeki no Soma": [ova],
+                   "Shokugeki no Soma": [ova], "Food Wars!": [tv, ova]}
+        real = ds.ask_anilist
+        ds.ask_anilist = lambda body: {"data": {"Page": {"media": answers.get(_json.loads(body)["variables"]["s"], [])}}}
+        try:
+            # The real Food Wars mix-up: the one-off OVA is 90% alike, but the
+            # series from Spec's year wins, and Spec's own title is kept.
+            self.assertEqual(self._a("Food Wars!: Shokugeki no Soma", "2015"),
+                             ("https://s4.anilist.co/20923.jpg", "https://anilist.co/anime/20923", None, None))
+            # With no series anywhere, the near-miss special is still used.
+            answers["Food Wars!"] = [ova]
+            self.assertEqual(self._a("Food Wars!: Shokugeki no Soma", "2015")[1], "https://anilist.co/anime/21691")
+            # "(TV)" on AniList's name is ignored, like a year in brackets.
+            answers.clear()
+            answers["Jojo's Bizarre Adventure"] = [
+                show(666, 1993, "OVA", "JoJo's Bizarre Adventure", "JoJo no Kimyou na Bouken"),
+                show(14719, 2012, "TV", "JoJo's Bizarre Adventure (TV)", "JoJo no Kimyou na Bouken (TV)")]
+            self.assertEqual(self._a("Jojo's Bizarre Adventure", "2012")[1:3], ("https://anilist.co/anime/14719", "2012"))
+        finally:
+            ds.ask_anilist = real
+
     def test_wider_search_needs_a_name_match(self):
         import json as _json
         answers = {

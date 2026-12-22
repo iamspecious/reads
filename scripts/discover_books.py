@@ -6,7 +6,8 @@ Bluesky thread for it.
 THE MARKER
  Spec opens each reading thread with the same kind of first post:
      My thoughts as I go through A Court of Splintered Harmony by Sarah J Maas
- ("read through", "make my way through" and so on work too.)
+ ("read through", "make my way through" and so on work too, and the
+ "My" at the start can be left out.)
  Only that FIRST post needs the phrase. Everything after it is a reply in
  the thread ("Chapter 1: ...", a GIF, anything), and the normal sync picks
  those up because they're in the thread, whatever they say.
@@ -20,6 +21,16 @@ WHAT IT DOES
       - otherwise it writes a new log: type book, status reading, started
         on the day of the post, linked to the post as its bluesky_thread.
  3. Then sync_bluesky.py runs as usual and pulls the whole thread in.
+
+SAMPLES
+ "Thoughts as I read through a sample of Dungeon Crawler Carl by Matt
+ Dinniman" starts the log for "Dungeon Crawler Carl" (not "a sample of
+ ..."), with a "sample: true" line, so the site shows a Sample label.
+ If Spec then opens a normal thread for the same book, that same log
+ carries on with the full book: the Sample label goes, it follows the new
+ thread, and the sample's posts stay at the top. One log per book.
+ (A score in the sample thread can close the sample, like any book. The
+ full book then opens it again, without that score.)
 
 WHY ONLY THE LAST 14 DAYS
  So an old opening post can never bring back a book from long ago, for
@@ -61,8 +72,11 @@ REPO = Path(__file__).resolve().parent.parent
 # The title is everything up to the
 # LAST " by ", so a title with "by" in it still works ("Stand by Me by ...").
 # A full stop, colon or "..." at the end is ignored.
+# "My" at the start is optional, and "a sample of" (or "the sample of")
+# just before the title marks a sample; it's not part of the title.
 OPENER_RE = re.compile(
-    r"^\s*my thoughts as i\s+(?:\w+\s+){1,3}?through\s+(?P<title>.+)\s+by\s+(?P<author>.+?)\s*[.!:…]*\s*$",
+    r"^\s*(?:my\s+)?thoughts as i\s+(?:\w+\s+){1,3}?through\s+"
+    r"(?P<sample>(?:a|the)\s+sample\s+of\s+)?(?P<title>.+)\s+by\s+(?P<author>.+?)\s*[.!:…]*\s*$",
     re.IGNORECASE,
 )
 
@@ -106,7 +120,7 @@ def tidy_author(author, known):
 
 
 def recent_openers(handle, now):
-    """Spec's opening posts from the last 14 days: (title, author, post)."""
+    """Spec's opening posts from the last 14 days: (title, author, post, is it a sample?)."""
     feed = imp.xrpc("app.bsky.feed.getAuthorFeed", actor=handle, filter="posts_no_replies", limit=50)
     found = []
     for item in feed.get("feed", []):
@@ -122,7 +136,7 @@ def recent_openers(handle, now):
         first_line = (record.get("text") or "").strip().splitlines()[0] if record.get("text") else ""
         m = OPENER_RE.match(first_line)
         if m:
-            found.append((tidy_title(m.group("title").strip()), m.group("author").strip(), post))
+            found.append((tidy_title(m.group("title").strip()), m.group("author").strip(), post, bool(m.group("sample"))))
     return found
 
 
@@ -152,7 +166,7 @@ def tidy_title(title):
     return " ".join(out)
 
 
-def write_log(path, title, creator, started, thread):
+def write_log(path, title, creator, started, thread, sample=False):
     """A new log file, in the same shape the /new page writes."""
     lines = [
         "---",
@@ -160,6 +174,7 @@ def write_log(path, title, creator, started, thread):
         f"creator: {json.dumps(creator, ensure_ascii=False)}",
         "type: book",
         "status: reading",
+    ] + (["sample: true"] if sample else []) + [
         f"started: {started}",
         "finished:",
         "tags: []",
@@ -169,11 +184,12 @@ def write_log(path, title, creator, started, thread):
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def link_thread(path, thread, started=None):
+def link_thread(path, thread, started=None, sample=False):
     """Add a bluesky_thread line to an existing log that doesn't have one.
 
     A book on the TBR (status: planned) also moves to Reading, from the day
     of the opening post: that's how a card moves across the Board.
+    A sample opener also adds the "sample: true" line.
     """
     text = path.read_text(encoding="utf-8")
     head, rest = text[4:].split("\n---\n", 1)
@@ -181,6 +197,25 @@ def link_thread(path, thread, started=None):
     if started and re.search(r"(?m)^status:\s*planned\s*$", head):
         head = re.sub(r"(?m)^status:.*$", "status: reading", head, count=1)
         head = re.sub(r"(?m)^started:.*$", f"started: {started}", head, count=1)
+    if sample and not re.search(r"(?m)^sample:", head):
+        head = re.sub(r"(?m)^(status:.*)$", r"\1\nsample: true", head, count=1)
+    path.write_text("---\n" + head + f"\nbluesky_thread: {thread}\n---\n" + rest, encoding="utf-8")
+
+
+def go_on_from_sample(path, thread):
+    """Spec has started the full book after reading a sample: use the same log.
+
+    The Sample label goes, the log follows the new thread, and it's back
+    to Reading. If the sample was closed with a score, that finish date and
+    score go too: they were for the sample, not the book. (The score is
+    still in Spec's post, word for word.) The sample's posts stay where
+    they are, at the top of the log.
+    """
+    text = path.read_text(encoding="utf-8")
+    head, rest = text[4:].split("\n---\n", 1)
+    head = re.sub(r"(?m)^(sample|rating|bluesky_thread):.*\n?", "", head).rstrip("\n")
+    head = re.sub(r"(?m)^status:.*$", "status: reading", head, count=1)
+    head = re.sub(r"(?m)^finished:.*$", "finished:", head, count=1)
     path.write_text("---\n" + head + f"\nbluesky_thread: {thread}\n---\n" + rest, encoding="utf-8")
 
 
@@ -195,7 +230,10 @@ def discover(repo, handle, now=None, dry_run=False):
     tz = imp.site_timezone(repo)
 
     done = []
-    for title, author, post in recent_openers(handle, now):
+    # Oldest first, so a sample opener is dealt with before the full book's.
+    # (Bluesky lists newest first.)
+    openers = sorted(recent_openers(handle, now), key=lambda o: o[2]["record"].get("createdAt", ""))
+    for title, author, post, sample in openers:
         rkey = post["uri"].rsplit("/", 1)[-1]
         if rkey in linked or not re.fullmatch(r"[A-Za-z0-9]{1,64}", rkey):
             continue  # already has a log, or not a normal post ID
@@ -205,28 +243,38 @@ def discover(repo, handle, now=None, dry_run=False):
             continue
         path = logs_dir / f"{slug}.md"
         if not path.exists():
-            # A book on the TBR typed a little differently in the opener
-            # ("Howls Moving Castle"): use that card rather than a new one.
-            near = next((p for p, f in logs.items() if f.get("status") == "planned" and f.get("type") == "book"
-                         and title_match.close_title(title, f.get("title", ""))), None)
+            # A book on the TBR, or one Spec read a sample of, typed a little
+            # differently in the opener ("Howls Moving Castle"): use that
+            # card rather than a new one.
+            near = next((p for p, f in logs.items() if (f.get("status") == "planned" or f.get("sample") == "true")
+                         and f.get("type") == "book" and title_match.close_title(title, f.get("title", ""))), None)
             if near:
                 path = near
         if path.exists():
             existing = logs.get(path, {})
             if existing.get("bluesky_thread"):
+                # After a sample, the full book goes on in the same log.
+                if existing.get("sample") == "true" and not sample:
+                    if not dry_run:
+                        go_on_from_sample(path, thread)
+                    done.append(f"'{existing.get('title', title)}' goes on from its sample to the full book, in the new thread")
+                    linked.add(rkey)
+                    continue
                 print(f"  Skipped '{title}': a log called {slug} already follows a different thread.")
                 continue
             started = datetime.fromisoformat(post["record"]["createdAt"].replace("Z", "+00:00")).astimezone(tz).strftime("%Y-%m-%d")
             if not dry_run:
-                link_thread(path, thread, started)
+                link_thread(path, thread, started, sample)
+                logs[path] = read_front_matter(path)
             moved = " and moved it from the TBR to Reading" if existing.get("status") == "planned" else ""
-            done.append(f"Linked existing log '{existing.get('title', title)}' to its new thread{moved}")
+            done.append(f"Linked existing log '{existing.get('title', title)}' to its new {'sample ' if sample else ''}thread{moved}")
             continue
         creator = tidy_author(author, authors)
         started = datetime.fromisoformat(post["record"]["createdAt"].replace("Z", "+00:00")).astimezone(tz).strftime("%Y-%m-%d")
         if not dry_run:
-            write_log(path, title, creator, started, thread)
-        done.append(f"Started '{title}' by {creator} (from {started})")
+            write_log(path, title, creator, started, thread, sample)
+            logs[path] = read_front_matter(path)
+        done.append(f"Started {'a sample of ' if sample else ''}'{title}' by {creator} (from {started})")
         linked.add(rkey)
     return done
 
