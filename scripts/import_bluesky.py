@@ -334,8 +334,28 @@ EPISODE_RE = re.compile(
     re.IGNORECASE)
 
 
+# A season and an episode together, for shows: "S1 Ep9", "S1E9",
+# "Season 2 Episode 3", "S1 Ep 3-4". Saved as "S1 Ep 9", which the site
+# shows exactly as written, so the season isn't lost.
+# (?<!['’]) stops "it's 2 episodes" from reading as season 2.
+# Tripped me up: Spec's SpyXFamily posts start "S1 Ep9", and only the 9
+# was kept. With about 3 seasons to watch, "Ep 9" alone would be unclear.
+SEASON_EPISODE_RE = re.compile(
+    r"(?<!['’])\b(?:s|season)\s*(\d{1,2})\s*,?\s*(?:ep(?:isodes?|s)?\.?|e)\s*#?\s*(\d{1,4})\b"
+    r"(?:\s*(?:-|–|—|to|through|thru)\s*(\d{1,4})\b)?",
+    re.IGNORECASE)
+
+
+def season_episode(m):
+    """ "S1 Ep 9" (or "S1 Ep 3-4") from a SEASON_EPISODE_RE match."""
+    season, start, end = int(m.group(1)), int(m.group(2)), m.group(3)
+    eps = f"{start}-{int(end)}" if end and int(end) > start else f"{start}"
+    return f"S{season} Ep {eps}"
+
+
 def find_chapter(text):
-    """Return the chapter or episode: 12, "7-9" for a range, a name like "Prelude", or None.
+    """Return the chapter or episode: 12, "7-9" for a range, a name like "Prelude",
+    "S1 Ep 9" for a season and episode, or None.
 
     A marker at the very start of the post wins over a chapter mentioned
     later on, so "Prelude: … unlike chapter 3 …" is the prelude.
@@ -343,11 +363,17 @@ def find_chapter(text):
     two = TWO_PART_RE.match(text)
     if two:
         return re.sub(r"\s+", " ", two.group(1)).strip()
+    se = SEASON_EPISODE_RE.match(text.lstrip())
+    if se:
+        return season_episode(se)
     m = CHAPTER_RE.match(text.lstrip()) or EPISODE_RE.match(text.lstrip()) or BARE_CHAPTER_RE.match(text)
     if not m:
         named = NAMED_CHAPTER_RE.match(text)
         if named:
             return re.sub(r"\s+", " ", named.group(1)).strip()
+        se = SEASON_EPISODE_RE.search(text)
+        if se:
+            return season_episode(se)
         m = CHAPTER_RE.search(text) or EPISODE_RE.search(text)
     if not m:
         return None

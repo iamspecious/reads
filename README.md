@@ -248,6 +248,7 @@ A post gets a chapter tag when it starts with or mentions one of these:
 - a bare number and a colon at the very start: `31: kiss of life…`, `34-37:`
 - a named part and a colon at the very start: `Chapter Azriel:`, `Prelude:`, `Prologue:`, `Epilogue:`, `Interlude:` → tagged exactly as written, and shown without "Ch" in front
 - **episodes, for shows:** `EP 12`, `Ep. 12`, `ep12`, `Episode 12`, `Episodes 47-49` → on a show's page the tag reads **Ep 12** (books keep **Ch 12**)
+- **a season and an episode together:** `S1 Ep9`, `S1E9`, `Season 2 Episode 3`, `S1 Ep 3-4` → the tag reads **S1 Ep 9**, so the season isn't lost
 - two markers together at the very start: `Part 1 Chapter 2:`, `Chapter 1 Part 4:` → tagged exactly as written
 - `Chapter 0:` works too, for something before chapter 1 like an author's letter
 

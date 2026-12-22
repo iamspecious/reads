@@ -1,7 +1,7 @@
 ---
 date: 2026-12-22 11:30:45 +0100
 log: spyxfamily
-chapter: 5
+chapter: S1 Ep 5
 source_url: https://bsky.app/profile/animebyspec.bsky.social/post/3n5atvt5sjc2x
 ---
 S1 Ep5

@@ -204,6 +204,14 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(imp.find_chapter("because after episode 47, we just go straight"), 47)
         self.assertIsNone(imp.find_chapter("an epic 3 hours"))
         self.assertIsNone(imp.find_chapter("deep 5 thoughts"))
+        # A season and an episode together keep both (the real SpyXFamily thread).
+        self.assertEqual(imp.find_chapter("S1 Ep9\n\nCause you asked her"), "S1 Ep 9")
+        self.assertEqual(imp.find_chapter("S1 Ep7 as we're 7 episodes in"), "S1 Ep 7")
+        self.assertEqual(imp.find_chapter("S2E3 already"), "S2 Ep 3")
+        self.assertEqual(imp.find_chapter("Season 2, Episode 10: wow"), "S2 Ep 10")
+        self.assertEqual(imp.find_chapter("S1 Ep 3-4 binged"), "S1 Ep 3-4")
+        self.assertEqual(imp.find_chapter("so after season 1 episode 12 it all changed"), "S1 Ep 12")
+        self.assertEqual(imp.find_chapter("it's 2 episodes in and Ep 3: is next"), 3)  # "it's 2" isn't season 2
         # Part and chapter together (the real Divorcing thread), kept as written.
         self.assertEqual(imp.find_chapter("Part 1 Chapter 2: So, is this letter"), "Part 1 Chapter 2")
         self.assertEqual(imp.find_chapter("Chapter 1 Part 4: I understand"), "Chapter 1 Part 4")
