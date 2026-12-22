@@ -25,7 +25,9 @@ WHAT COUNTS AS A SCORE
  date like "13/5/2026", so the numbers either side are checked too.
 
 WHICH POST WINS
- The first post in the thread (oldest) with a score. Once the book is
+ The first post in the thread (oldest) with a score. Only posts from the
+ log's own thread on count: a book that began as a sample keeps the
+ sample's posts at the top, and a score there was for the sample. Once the book is
  closed the sync stops visiting it, so a later post can't change it.
 
 TO UNDO
@@ -53,7 +55,7 @@ def find_score(text):
 
 
 def entries_for(repo, slug):
-    """(date, body) for each Bluesky entry of this log, oldest first."""
+    """(date, body, link to the post) for each Bluesky entry of this log, oldest first."""
     out = []
     for path in sorted((repo / "_entries").glob("*.txt")):
         text = path.read_text(encoding="utf-8")
@@ -65,8 +67,9 @@ def entries_for(repo, slug):
         if not re.search(r"^source_url:\s*https://bsky\.app/", head, re.MULTILINE):
             continue  # only posts from the Bluesky thread count
         date = DATE_RE.search(head)
+        link = re.search(r"^source_url:\s*(\S+)", head, re.MULTILINE).group(1)
         if date:
-            out.append((date.group(1), body))
+            out.append((date.group(1), body, link))
     return out
 
 
@@ -77,7 +80,12 @@ def close_if_scored(repo, slug, dry_run=False):
     head, sep, rest = text[4:].partition("\n---\n")
     if not re.search(r"^status:\s*reading\s*$", head, re.MULTILINE):
         return None
-    for date, body in entries_for(repo, slug):
+    found = entries_for(repo, slug)
+    # Start at the thread's first post (entries are in time order). If
+    # it isn't here, every post counts, as before.
+    thread = re.search(r"^bluesky_thread:\s*(\S+)", head, re.MULTILINE)
+    start = next((i for i, e in enumerate(found) if thread and e[2] == thread.group(1)), 0)
+    for date, body, _ in found[start:]:
         score = find_score(body)
         if score is None:
             continue

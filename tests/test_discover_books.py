@@ -113,6 +113,52 @@ class DiscoverTests(unittest.TestCase):
         self.assertIn("bluesky_thread: https://bsky.app/profile/booksbyspec.bsky.social/post/howl", text)
         self.assertEqual(len(list((self.repo / "_logs").glob("howl*"))), 1)  # no second card
 
+    def test_opener_without_my(self):
+        m = db.OPENER_RE.match("Thoughts as I read through Piranesi by Susanna Clarke")
+        self.assertEqual((m.group("title"), m.group("author"), m.group("sample")), ("Piranesi", "Susanna Clarke", None))
+
+    def test_sample_starts_the_book_with_a_sample_line(self):
+        self.feed = [item("s1", "Thoughts as I read through a sample of Dungeon Crawler Carl by Matt Dinniman")]
+        done = db.discover(self.repo, HANDLE, now=NOW)
+        self.assertEqual(done, ["Started a sample of 'Dungeon Crawler Carl' by Matt Dinniman (from 2026-11-18)"])
+        text = (self.repo / "_logs" / "dungeon-crawler-carl.md").read_text()
+        self.assertIn('title: "Dungeon Crawler Carl"', text)  # "a sample of" isn't part of the title
+        self.assertIn("status: reading\nsample: true\n", text)
+        # "the sample of" works too.
+        self.assertTrue(db.OPENER_RE.match("My thoughts as I go through the sample of Piranesi by Susanna Clarke").group("sample"))
+
+    def test_full_book_goes_on_in_the_sample_log(self):
+        # The sample was closed with a score; then Spec opened a thread for the whole book.
+        (self.repo / "_logs" / "dungeon-crawler-carl.md").write_text(
+            '---\ntitle: "Dungeon Crawler Carl"\ncreator: "Matt Dinniman"\ntype: book\nstatus: finished\nsample: true\n'
+            'started: 2026-11-10\nfinished: 2026-11-12\nrating: 4\ntags: []\n'
+            'bluesky_thread: https://bsky.app/profile/booksbyspec.bsky.social/post/s1\n---\n')
+        self.feed = [item("full", "My thoughts as I go through Dungeon Crawler Karl by Matt Dinniman")]  # typo, on purpose
+        done = db.discover(self.repo, HANDLE, now=NOW)
+        self.assertIn("goes on from its sample to the full book", done[0])
+        text = (self.repo / "_logs" / "dungeon-crawler-carl.md").read_text()
+        self.assertEqual(text, '---\ntitle: "Dungeon Crawler Carl"\ncreator: "Matt Dinniman"\ntype: book\nstatus: reading\n'
+                               'started: 2026-11-10\nfinished:\ntags: []\n'
+                               'bluesky_thread: https://bsky.app/profile/booksbyspec.bsky.social/post/full\n---\n')
+        self.assertEqual(len(list((self.repo / "_logs").glob("dungeon*"))), 1)  # still one log
+
+    def test_sample_then_full_book_in_one_sync(self):
+        # Both openers turn up in the same sync (Bluesky lists newest first).
+        self.feed = [item("full", "My thoughts as I go through Dungeon Crawler Carl by Matt Dinniman", created="2026-11-18T10:00:00Z"),
+                     item("s1", "Thoughts as I read through a sample of Dungeon Crawler Carl by Matt Dinniman")]
+        self.assertEqual(len(db.discover(self.repo, HANDLE, now=NOW)), 2)
+        text = (self.repo / "_logs" / "dungeon-crawler-carl.md").read_text()
+        self.assertNotIn("sample:", text)
+        self.assertIn("post/full\n", text)
+
+    def test_sample_of_a_tbr_book(self):
+        (self.repo / "_logs" / "piranesi.md").write_text(
+            '---\ntitle: "Piranesi"\ncreator: "Susanna Clarke"\ntype: book\nstatus: planned\nstarted:\nfinished:\ntags: []\n---\n')
+        self.feed = [item("p1", "Thoughts as I read through a sample of Piranesi by Susanna Clarke")]
+        db.discover(self.repo, HANDLE, now=NOW)
+        text = (self.repo / "_logs" / "piranesi.md").read_text()
+        self.assertIn("status: reading\nsample: true\nstarted: 2026-11-18\n", text)
+
     def test_dry_run_writes_nothing(self):
         self.feed = [item("newroot", "My thoughts as I go through A Court of Splintered Harmony by Sarah J Maas")]
         self.assertEqual(len(db.discover(self.repo, HANDLE, now=NOW, dry_run=True)), 1)

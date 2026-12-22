@@ -42,6 +42,14 @@ class CloseTests(unittest.TestCase):
         (self.repo / "_entries" / f"{name}.txt").write_text(
             f"---\ndate: {date} 04:44:12 +0100\nlog: book\nchapter:\n{src}---\n{body}\n")
 
+    def test_a_score_in_the_sample_does_not_close_the_full_book(self):
+        # The book began as a sample ("old" posts), then went on in thread "abc".
+        self.entry("2026-11-01-old", "2026-11-01", "Sample done, 4/5, buying it")
+        self.entry("abc", "2026-12-02", "My thoughts as I go through Book by Someone")
+        self.assertIsNone(cb.close_if_scored(self.repo, "book"))
+        self.entry("def", "2026-12-09", "3/5 in the end")
+        self.assertIn("rated 3/5 on 2026-12-09", cb.close_if_scored(self.repo, "book"))
+
     def test_closes_with_score_and_date(self):
         self.entry("2026-12-10-a", "2026-12-10", "Chapter 1: wow")
         self.entry("2026-12-14-b", "2026-12-14", "That was a solid 3/5.")

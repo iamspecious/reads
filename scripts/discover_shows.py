@@ -263,9 +263,12 @@ def anilist_cover(title, year):
      1. A show whose English or Japanese title is EXACTLY one Spec wrote
         (ignoring capitals and punctuation) wins, whatever year Spec wrote.
         Its year comes back too, so the site can show the right one.
-     2. Otherwise, an actual series (not a special or film) from the year
+     2. A series whose name is nearly Spec's (a one-letter typo) wins too,
+        and its proper name comes back.
+     3. Otherwise, an actual series (not a special or film) from the year
         Spec wrote.
-     3. Otherwise, the first series found, then the first thing found.
+     4. Otherwise, a special or film whose name is nearly Spec's, then the
+        first series found, then the first thing found.
     Tripped me up:
      - Spec's Attack on Titan review said "Release: 2019", and picking by
        year chose Season 3 Part 2. Trusting an exact title first fixes that.
@@ -291,6 +294,7 @@ def anilist_cover(title, year):
         c = (m.get("coverImage") or {}).get("extraLarge") or (m.get("coverImage") or {}).get("large")
         return c if c and c.startswith("https://") else None
     found = []
+    near_miss = None  # a special or film whose name is nearly Spec's title
     for search, only_year in plan:
         if only_year:
             body = json.dumps({"query": query_year, "variables": {"s": search, "y": only_year}}).encode()
@@ -301,23 +305,33 @@ def anilist_cover(title, year):
         # "Season 1"/"Part 1"). A shortened LATER season ("Sword Art Online"
         # for "Season 4") is never exact, or it would land on season one.
         # Tripped me up: it did, the first time this was tried.
-        # AniList adds a year to tell remakes apart ("Hunter x Hunter (2011)"),
-        # so that ending is ignored, and if several match, the one from
-        # Spec's year wins.
+        # AniList adds a year or "(TV)" to tell versions apart ("Hunter x
+        # Hunter (2011)", "JoJo's Bizarre Adventure (TV)"), so that ending is
+        # ignored. If several match, the one from Spec's year wins, then an
+        # actual series, then the first.
         # Tripped me up: Spec's 2011 HunterXHunter landed on the 1999 show.
+        # Tripped me up: JoJo's (2012, "(TV)" on AniList) landed on a 1993 OVA.
         def bare(n):
-            return re.sub(r"\s*\(\d{4}\)\s*$", "", n or "")
+            return re.sub(r"\s*\((?:\d{4}|TV)\)\s*$", "", n or "")
         exacts = [m for m in media if cover_of(m) and any(
             title_match.same_title(t, bare(n)) for t in (title, plain_name(title)) for n in (m.get("title") or {}).values())]
-        exact = next((m for m in exacts if year_of(m) == str(year)), exacts[0] if exacts else None)
+        exact = next((m for m in exacts if year_of(m) == str(year)),
+                     next((m for m in exacts if m.get("format") in SERIES_FORMATS), exacts[0] if exacts else None))
         if exact:
             return cover_of(exact), exact.get("siteUrl"), year_of(exact) or None, None
         # A small typo ("Tokikawa" for "Tonikawa"): the same show, and the
-        # site uses AniList's spelling of its name (English first).
+        # site uses AniList's spelling of its name (English first). Only an
+        # actual series counts straight away. A special or film that's
+        # nearly the title is kept for later, in case nothing better turns up.
+        # Tripped me up: "Food Wars!: Shokugeki no Soma" is over 90% alike
+        # "Food Wars! Shokugeki no Soma OVA", so the one-off special took the
+        # place of the series (which AniList calls just "Food Wars!").
         for m in media:
             names = [n for n in ((m.get("title") or {}).get("english"), (m.get("title") or {}).get("romaji")) if n]
             if cover_of(m) and any(title_match.close_title(t, n) for t in (title, plain_name(title)) for n in names):
-                return cover_of(m), m.get("siteUrl"), year_of(m) or None, names[0]
+                if m.get("format") in SERIES_FORMATS:
+                    return cover_of(m), m.get("siteUrl"), year_of(m) or None, names[0]
+                near_miss = near_miss or (m, names[0])
         found += [m for m in media if cover_of(m)]
         if any(m.get("format") in SERIES_FORMATS and year_of(m) == str(year) and same_season(title, m) for m in found):
             break  # a series from Spec's year: good enough, no need to search more
@@ -343,9 +357,15 @@ def anilist_cover(title, year):
                 if cover_of(m) and any(title_match.close_title(title, n) for n in names):
                     return cover_of(m), m.get("siteUrl"), year_of(m) or None, names[0]
     found = [m for m in found if same_season(title, m)]
-    for test in (lambda m: m.get("format") in SERIES_FORMATS and year_of(m) == str(year),
-                 lambda m: m.get("format") in SERIES_FORMATS,
-                 lambda m: True):
+    # Best first: a series from Spec's year; then the special or film whose
+    # name was nearly Spec's (a typo'd film title still finds the film);
+    # then any series; then anything at all.
+    pick = next((m for m in found if m.get("format") in SERIES_FORMATS and year_of(m) == str(year)), None)
+    if pick:
+        return cover_of(pick), pick.get("siteUrl"), None, None
+    if near_miss:
+        return cover_of(near_miss[0]), near_miss[0].get("siteUrl"), year_of(near_miss[0]) or None, near_miss[1]
+    for test in (lambda m: m.get("format") in SERIES_FORMATS, lambda m: True):
         pick = next((m for m in found if test(m)), None)
         if pick:
             return cover_of(pick), pick.get("siteUrl"), None, None

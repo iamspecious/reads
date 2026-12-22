@@ -61,6 +61,7 @@
               {% include genre-chips.html log=l limit=2 %}
               {% if col == "planned" and l.release %}<span class="chip">{% include status-label.html status=l.status release=l.release %}</span>{% endif %}
               {% if l.tags contains "To buy" %}<span class="chip chip-quiet">To buy</span>{% endif %}
+              {% if l.sample %}<span class="chip chip-quiet">Sample</span>{% endif %}
               {% if l.rating %}{% include rating.html value=l.rating %}{% endif %}
             </span>
           </a></li>

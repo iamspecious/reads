@@ -43,6 +43,8 @@ Entries are `.txt` (not Markdown) so text shows exactly as written. A post Spec 
 
 Spec opens each reading thread with "My thoughts as I go through <title> by <author>" (or "read through"; any short phrase before "through" works). The sync starts that book's log by itself (see `scripts/discover_books.py`). A title typed all in lowercase gets capital letters ("Sunrise on the Reaping"); one with any capitals is kept as typed. If Spec asks why a new book didn't appear, check the first post really starts with that phrase and was made in the last 14 days, then read the *Sync Bluesky threads* run log.
 
+The "My" is optional. "Thoughts as I read through **a sample of** <title> by <author>" starts the book's log with `sample: true` (a "Sample" label on the site). A later normal opener for the same book carries on in that log (`go_on_from_sample()`): one log per book, and only scores from the new thread can close it.
+
 ## Finishing a book or game
 
 A book with a `bluesky_thread` finishes **by itself** when one of Spec's posts in the thread has a score written as "x/5" (see `scripts/close_books.py`): status finished, that post's date, rating as written. Spec asked that only "x/5" closes a book, never words alone. To reopen one closed by mistake: `status: reading`, remove `finished:` and `rating:`.

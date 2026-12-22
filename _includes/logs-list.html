@@ -61,6 +61,8 @@
       {% include genre-chips.html log=log limit=3 %}
       <span class="log-card-meta">
         <span class="status status-{{ log.status }}">{% include status-label.html status=log.status %}</span>
+        {% comment %} "sample: true": Spec is reading (or read) a free sample of this book, not the whole thing yet. {% endcomment %}
+        {% if log.sample %}<span class="chip chip-quiet">Sample</span>{% endif %}
         {% if present.size > 1 %}<span>{{ log.type | capitalize }}</span>{% endif %}
         {% if log.rating %}{% include rating.html value=log.rating %}{% endif %}
         {% comment %} Books added from the reading list have no entries, so the count only shows when there's something to count. {% endcomment %}
