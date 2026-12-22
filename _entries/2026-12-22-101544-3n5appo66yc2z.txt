@@ -1,7 +1,7 @@
 ---
 date: 2026-12-22 10:15:44 +0100
 log: spyxfamily
-chapter: S1 Ep 3
+chapter: "S1 Ep 3"
 source_url: https://bsky.app/profile/animebyspec.bsky.social/post/3n5appo66yc2z
 ---
 S1 Ep3
