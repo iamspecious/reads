@@ -13,22 +13,28 @@ character:
   portrait_url:
   details:
     - {label: Race, value: "Miqo'te ♀"}
-    - {label: Clan, value: "Keepers of the Moon"}
+    - {label: Clan, value: "Keeper of the Moon"}
     - {label: Nameday, value: "10th Sun of the 4th Astral Moon"}
     - {label: Guardian, value: "Thaliak, the Scholar"}
-    - {label: Class, value: "Conjurer (Gridania)"}
-    - {label: Grand Company, value: }
-  main: Conjurer
+    - {label: City-state, value: "Gridania"}
+    - {label: Job, value: "White Mage"}
+    - {label: Grand Company, value: "Immortal Flames, Second Flame Lieutenant"}
+    - {label: Commendations, value: 33}
+  main: White Mage
   sheet_max: 100
   sheet:
     - group: Tanks
       rows: []
     - group: Healers
       rows:
-        - {name: Conjurer, level: 34}
+        - {name: White Mage, level: 62}
     - group: DPS
       rows:
-        - {name: Thaumaturge, level: 11}
+        - {name: Samurai, level: 50}
+        - {name: Black Mage, level: 52}
+        - {name: Arcanist, level: 26}
+        - {name: Red Mage, level: 50}
+        - {name: Blue Mage, level: 12}
     - group: Crafters
       rows: []
     - group: Gatherers
@@ -260,4 +266,141 @@ character:
           rows:
             - {name: Tenacity, value: 202}
             - {name: Piety, value: 123}
+    - level: 52
+      class: Black Mage
+      date: 2026-12-23
+      picture: /assets/images/characters/final-fantasy-online-blm52.jpg
+      item_level: 102
+      quest: A Time to Every Purpose
+      hp: 4389
+      mp: 10000
+      stats:
+        - group: Attributes
+          rows:
+            - {name: Strength, value: 91}
+            - {name: Dexterity, value: 207}
+            - {name: Vitality, value: 457}
+            - {name: Intelligence, value: 514}
+            - {name: Mind, value: 156}
+        - group: Offensive
+          rows:
+            - {name: Critical Hit, value: 472}
+            - {name: Determination, value: 341}
+            - {name: Direct Hit Rate, value: 462}
+        - group: Defensive
+          rows:
+            - {name: Defense, value: 312}
+            - {name: Magic Defense, value: 541}
+        - group: Physical
+          rows:
+            - {name: Attack Power, value: 91}
+            - {name: Skill Speed, value: 344}
+        - group: Mental
+          rows:
+            - {name: Attack Magic Potency, value: 514}
+            - {name: Healing Magic Potency, value: 156}
+            - {name: Spell Speed, value: 467}
+        - group: Role
+          rows:
+            - {name: Tenacity, value: 344}
+            - {name: Piety, value: 205}
+      learned:
+        - {name: Blizzard, level: 1}
+        - {name: Aspect Mastery, level: 1, trait: true}
+        - {name: Fire, level: 2}
+        - {name: Transpose, level: 4}
+        - {name: Thunder, level: 6}
+        - {name: Blizzard II, level: 12}
+        - {name: Scathe, level: 15}
+        - {name: Fire II, level: 18}
+        - {name: Maim and Mend, level: 20, trait: true}
+        - {name: Aspect Mastery II, level: 20, trait: true}
+        - {name: Thunder II, level: 26}
+        - {name: Manaward, level: 30}
+        - {name: Manafont, level: 30}
+        - {name: Fire III, level: 35}
+        - {name: Blizzard III, level: 35}
+        - {name: Umbral Soul, level: 35}
+        - {name: Aspect Mastery III, level: 35, trait: true}
+        - {name: Freeze, level: 40}
+        - {name: Maim and Mend II, level: 40, trait: true}
+        - {name: Firestarter, level: 42, trait: true}
+        - {name: Thunder III, level: 45}
+        - {name: Thunder Mastery, level: 45, trait: true}
+        - {name: Aetherial Manipulation, level: 50}
+        - {name: Flare, level: 50}
+    - level: 62
+      class: White Mage
+      date: 2026-12-23
+      picture: /assets/images/characters/final-fantasy-online-whm62.jpg
+      item_level: 120
+      quest: A Time to Every Purpose
+      hp: 6012
+      mp: 10000
+      stats:
+        - group: Attributes
+          rows:
+            - {name: Strength, value: 124}
+            - {name: Dexterity, value: 241}
+            - {name: Vitality, value: 561}
+            - {name: Intelligence, value: 240}
+            - {name: Mind, value: 618}
+        - group: Offensive
+          rows:
+            - {name: Critical Hit, value: 432}
+            - {name: Determination, value: 396}
+            - {name: Direct Hit Rate, value: 425}
+        - group: Defensive
+          rows:
+            - {name: Defense, value: 323}
+            - {name: Magic Defense, value: 563}
+        - group: Physical
+          rows:
+            - {name: Attack Power, value: 124}
+            - {name: Skill Speed, value: 356}
+        - group: Mental
+          rows:
+            - {name: Attack Magic Potency, value: 618}
+            - {name: Healing Magic Potency, value: 618}
+            - {name: Spell Speed, value: 464}
+        - group: Role
+          rows:
+            - {name: Tenacity, value: 356}
+            - {name: Piety, value: 458}
+      learned:
+        - {name: Stone, level: 1}
+        - {name: Cure, level: 2}
+        - {name: Aero, level: 4}
+        - {name: Repose, level: 8, role: true}
+        - {name: Medica, level: 10}
+        - {name: Esuna, level: 10, role: true}
+        - {name: Raise, level: 12}
+        - {name: Lucid Dreaming, level: 14, role: true}
+        - {name: Stone II, level: 18}
+        - {name: Swiftcast, level: 18, role: true}
+        - {name: Stone Mastery, level: 18, trait: true}
+        - {name: Maim and Mend, level: 20, trait: true}
+        - {name: Cure II, level: 30}
+        - {name: Presence of Mind, level: 30}
+        - {name: Freecure, level: 32, trait: true}
+        - {name: Regen, level: 35}
+        - {name: Cure III, level: 40}
+        - {name: Aetherial Shift, level: 40}
+        - {name: Maim and Mend II, level: 40, trait: true}
+        - {name: Surecast, level: 44, role: true}
+        - {name: Holy, level: 45}
+        - {name: Aero II, level: 46}
+        - {name: Aero Mastery, level: 46, trait: true}
+        - {name: Rescue, level: 48, role: true}
+        - {name: Benediction, level: 50}
+        - {name: Medica II, level: 50}
+      next:
+        - {name: Afflatus Solace, level: 52}
+        - {name: Asylum, level: 52}
+        - {name: Secret of the Lily, level: 52, trait: true}
+        - {name: Stone III, level: 54}
+        - {name: Stone Mastery II, level: 54, trait: true}
+        - {name: Assize, level: 56}
+        - {name: Thin Air, level: 58}
+        - {name: Tetragrammaton, level: 60}
 ---
