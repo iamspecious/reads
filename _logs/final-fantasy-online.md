@@ -28,11 +28,11 @@ character:
       rows: []
     - group: Healers
       rows:
-        - {name: "White Mage", level: 62}
+        - {name: "White Mage", level: 63}
     - group: DPS
       rows:
         - {name: "Samurai", level: 50}
-        - {name: "Black Mage", level: 52}
+        - {name: "Black Mage", level: 54}
         - {name: "Arcanist", level: 26}
         - {name: "Red Mage", level: 50}
         - {name: "Blue Mage", level: 12}
@@ -407,6 +407,54 @@ character:
         - {name: Assize, level: 56}
         - {name: Thin Air, level: 58}
         - {name: Tetragrammaton, level: 60}
+      gear:
+        - {slot: "Weapon", name: "Yagrush", item_level: 110, bonuses: "Vitality +39, Mind +42, Determination +31, Direct Hit Rate +9, Piety +44"}
+        - {slot: "Head", name: "Augmented Ironworks Optics of Healing", item_level: 130, defense: 56, magic_defense: 98, bonuses: "Vitality +32, Mind +33, Critical Hit +22, Direct Hit Rate +6, Piety +31"}
+        - {slot: "Body", name: "Augmented Ironworks Robe of Healing", item_level: 130, defense: 75, magic_defense: 132, bonuses: "Vitality +50, Mind +52, Determination +34, Direct Hit Rate +10, Piety +49"}
+        - {slot: "Hands", name: "Augmented Ironworks Gloves of Healing", item_level: 130, defense: 56, magic_defense: 98, bonuses: "Vitality +32, Mind +33, Determination +22, Spell Speed +31, Direct Hit Rate +6"}
+        - {slot: "Legs", name: "Augmented Ironworks Slops of Healing", item_level: 130, defense: 75, magic_defense: 132, bonuses: "Vitality +50, Mind +52, Determination +49, Spell Speed +34, Direct Hit Rate +10"}
+        - {slot: "Feet", name: "Augmented Ironworks Thighboots of Healing", item_level: 130, defense: 56, magic_defense: 98, bonuses: "Vitality +32, Mind +33, Critical Hit +22, Direct Hit Rate +6, Piety +31"}
+        - {slot: "Earrings", name: "Augmented Ironworks Earrings of Healing", item_level: 130, defense: 1, magic_defense: 1, bonuses: "Vitality +25, Mind +26, Spell Speed +24, Direct Hit Rate +5, Piety +17"}
+        - {slot: "Necklace", name: "Bogatyr's Necklace of Healing", item_level: 100, defense: 1, magic_defense: 1, bonuses: "Vitality +16, Mind +18, Critical Hit +13, Spell Speed +19, Direct Hit Rate +4"}
+        - {slot: "Bracelets", name: "Bogatyr's Armillae of Healing", item_level: 100, defense: 1, magic_defense: 1, bonuses: "Vitality +16, Mind +18, Critical Hit +19, Direct Hit Rate +4, Piety +13"}
+        - {slot: "Ring", name: "Daystar Ring", item_level: 110, defense: 1, magic_defense: 1, bonuses: "Vitality +18, Mind +20, Determination +15, Direct Hit Rate +4, Piety +21"}
+        - {slot: "Ring", name: "Augmented Ironworks Ring of Healing", item_level: 130, defense: 1, magic_defense: 1, bonuses: "Vitality +25, Mind +26, Determination +17, Direct Hit Rate +5, Piety +24"}
+    - level: 63
+      class: "White Mage"
+      date: 2026-12-23
+      picture: /assets/images/characters/final-fantasy-online-white-mage-63.jpg
+      hp: 6066
+      mp: 10000
+      stats:
+        - group: "Attributes"
+          rows:
+            - {name: "Strength", value: 128}
+            - {name: "Dexterity", value: 249}
+            - {name: "Vitality", value: 569}
+            - {name: "Intelligence", value: 248}
+            - {name: "Mind", value: 627}
+        - group: "Offensive"
+          rows:
+            - {name: "Critical Hit", value: 433}
+            - {name: "Determination", value: 404}
+            - {name: "Direct Hit Rate", value: 426}
+        - group: "Defensive"
+          rows:
+            - {name: "Defense", value: 323}
+            - {name: "Magic Defense", value: 563}
+        - group: "Physical"
+          rows:
+            - {name: "Attack Power", value: 128}
+            - {name: "Skill Speed", value: 357}
+        - group: "Mental"
+          rows:
+            - {name: "Attack Magic Potency", value: 627}
+            - {name: "Healing Magic Potency", value: 627}
+            - {name: "Spell Speed", value: 465}
+        - group: "Role"
+          rows:
+            - {name: "Tenacity", value: 357}
+            - {name: "Piety", value: 466}
       gear:
         - {slot: "Weapon", name: "Yagrush", item_level: 110, bonuses: "Vitality +39, Mind +42, Determination +31, Direct Hit Rate +9, Piety +44"}
         - {slot: "Head", name: "Augmented Ironworks Optics of Healing", item_level: 130, defense: 56, magic_defense: 98, bonuses: "Vitality +32, Mind +33, Critical Hit +22, Direct Hit Rate +6, Piety +31"}
