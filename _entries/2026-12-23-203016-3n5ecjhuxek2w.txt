@@ -1,0 +1,11 @@
+---
+date: 2026-12-23 20:30:16 +0100
+log: dungeon-crawler-carl
+chapter: 5
+source_url: https://bsky.app/profile/booksbyspec.bsky.social/post/3n5ecjhuxek2w
+videos:
+  - src: "/assets/images/entries/3n5ecjhuxek2w-1.mp4"
+    alt: "Robin Williams as Flubber's Professor Brainard"
+    gif: true
+---
+Ch 5 I thought you couldn't get stuff that's outright cursed then why did Biscuit turn into fleshy flubber?

@@ -1,0 +1,11 @@
+---
+date: 2026-12-23 21:36:14 +0100
+log: dungeon-crawler-carl
+chapter: 8
+source_url: https://bsky.app/profile/booksbyspec.bsky.social/post/3n5eg7gvog22w
+videos:
+  - src: "/assets/images/entries/3n5eg7gvog22w-1.mp4"
+    alt: "Llamas With Hats: The Rumblies Quote"
+    gif: true
+---
+Ch 8
