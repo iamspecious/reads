@@ -9,6 +9,7 @@ tags: ["Fantasy","Online"]
 genres: ["MMORPG", "Fantasy"]
 character:
   name: Liliah Proudfoot
+  lodestone: true
   portrait_page:
   portrait_url:
   details:

@@ -32,6 +32,7 @@ This is **Books by Spec**, **Tech by Spec**, **Films by Spec** and **Anime by Sp
 | Pictures, GIFs, videos | `assets/images/entries/` |
 | Champion portraits | `assets/images/champions/<name>.png` (fetched by a workflow) |
 | Character portraits | `assets/images/characters/<log slug>.<ext>` (`scripts/fetch_portraits.py`, same workflow) |
+| Final Fantasy card from the Lodestone | `scripts/fetch_lodestone.py` (the *Fetch Final Fantasy character* action; link in the `LODESTONE_CHARACTER_LINK` secret) |
 | Books / Tech halves | `_data/sections.yml` |
 | Bluesky import and sync | `scripts/import_bluesky.py`, `scripts/sync_bluesky.py` |
 | New books from Bluesky openers | `scripts/discover_books.py` (runs at the start of every sync) |
@@ -83,6 +84,8 @@ Anime has its own tab, **Anime by Spec** (`anime:` in `_data/sections.yml`; its 
 ## Character cards
 
 A game log's `character:` section drives `_includes/character-card.html` (format in the README). Wiki pictures (Fandom, Wikipedia) are fine as portraits: use `portrait_page:` and the workflow downloads it. For Spec's own character, read their screenshots for name, details and levels, show them what you read, and only fill in what's visible. **Never put Spec's home world (their own server, like the one shown at the top of the screen) or Free Company on the site**, even if a screenshot shows them: Spec asked for this, for privacy. A data centre name (Chaos, Light) in Spec's own words is fine: Spec says it's as broad as "the southern hemisphere". Crop screenshots so the home world doesn't show. A screenshot of their own character goes in directly as `assets/images/characters/<log slug>.jpg` (cropped to the character, about 600×800, with the photo's hidden details such as location removed).
+
+**Lodestone:** a log with `lodestone: true` under `character:` (Final Fantasy Online) is kept up to date by `scripts/fetch_lodestone.py` (the *Fetch Final Fantasy character* action, every 6 hours): the jobs sheet, a new tab for each new level (stats, HP/MP, gear, picture), and the missing parts of a tab made from Spec's screenshots. Actions, traits, story quest and item level still come from screenshots. The link to the character's page is the `LODESTONE_CHARACTER_LINK` secret, never in the repo or a log, because that page shows the home world and Free Company. Never print it or the character's number.
 
 ## Wild Rift sessions
 
