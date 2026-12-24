@@ -31,6 +31,11 @@ SAMPLES
  thread, and the sample's posts stay at the top. One log per book.
  (A score in the sample thread can close the sample, like any book. The
  full book then opens it again, without that score.)
+ Spec may instead carry on in the sample's own thread after buying the
+ book. A post there that says so ("I was curious enough to buy the first
+ book", "I bought it") takes the Sample label off too (and the "To buy"
+ tag, if it has one), and the thread carries on as the full book. See
+ drop_sample_if_bought().
 
 WHY ONLY THE LAST 14 DAYS
  So an old opening post can never bring back a book from long ago, for
@@ -200,6 +205,61 @@ def link_thread(path, thread, started=None, sample=False):
     if sample and not re.search(r"(?m)^sample:", head):
         head = re.sub(r"(?m)^(status:.*)$", r"\1\nsample: true", head, count=1)
     path.write_text("---\n" + head + f"\nbluesky_thread: {thread}\n---\n" + rest, encoding="utf-8")
+
+
+# Words in a sample's thread that mean Spec now has the whole book.
+# Tripped me up: Spec often writes "buy it" meaning "believe it" ("not
+# really sure I buy it"), so "buy" alone never counts. It has to be:
+#  - "I bought / I've bought / I purchased / I ordered" (past tense, said by
+#    Spec, so "Carl bought a potion" doesn't count) followed in the same
+#    sentence by the book, it, a copy, the series or "one" ("bought into"
+#    means "believed", so that's left out);
+#  - "enough to buy the (first) book": Spec's own words on Dungeon Crawler
+#    Carl were "I was curious enough to buy the first book";
+#  - "got / have / own the full (or whole) book".
+# Only sample logs are checked, so these words in any other book's posts
+# change nothing.
+BOUGHT_RE = re.compile(
+    r"\bI(?:'ve|’ve| have)?(?: just| finally| actually| went and)?\s+(?:bought|purchased|ordered)\b(?!\s+into)"
+    r"[^.!?\n]{0,30}?\b(?:book|books|it|copy|series|one)\b"
+    r"|\benough to (?:buy|get|order) (?:the|a|my) (?:\w+ )?(?:book|copy)\b"
+    r"|\b(?:got|have|own) the (?:full|whole) book\b",
+    re.IGNORECASE,
+)
+
+
+def says_bought_the_book(text):
+    """The words that say Spec bought the book (like "enough to buy the first book"), or None."""
+    m = BOUGHT_RE.search(text)
+    return m.group(0) if m else None
+
+
+def drop_sample_if_bought(repo, slug, dry_run=False):
+    """Take the Sample label off a log once a post in it says Spec bought the book.
+
+    Called by sync_bluesky.py after each thread syncs. The thread carries
+    on as it was: same log, same thread, the posts before the purchase
+    stay where they are. Returns a line saying what changed, or None.
+    """
+    path = repo / "_logs" / f"{slug}.md"
+    if not path.exists() or read_front_matter(path).get("sample") != "true":
+        return None
+    for entry in sorted((repo / "_entries").glob("*.txt")):
+        parts = entry.read_text(encoding="utf-8").split("---", 2)
+        if len(parts) < 3 or not re.search(rf"(?m)^log:\s*{re.escape(slug)}\s*$", parts[1]):
+            continue
+        words = says_bought_the_book(parts[2])
+        if words:
+            if not dry_run:
+                text = path.read_text(encoding="utf-8")
+                head, rest = text[4:].split("\n---\n", 1)
+                head = re.sub(r"(?m)^sample:.*\n?", "", head).rstrip("\n")
+                # "To buy" (a reading-list tag) isn't true any more either.
+                # Only that one tag goes; Spec's other tags stay as written.
+                head = re.sub(r"(?m)^tags:.*$", lambda m: re.sub(r'"To buy",\s*|,\s*"To buy"|"To buy"', "", m.group(0)), head)
+                path.write_text("---\n" + head + "\n---\n" + rest, encoding="utf-8")
+            return f"  {slug}: the full book now, not a sample (\"{words}\" in {entry.name})"
+    return None
 
 
 def go_on_from_sample(path, thread):
