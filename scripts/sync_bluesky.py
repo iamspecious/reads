@@ -17,6 +17,10 @@ NEW BOOKS START BY THEMSELVES
  through <title> by <author>" and starts that book's log (see
  discover_books.py). Replies in the thread then sync as normal.
 
+SAMPLES BECOME THE FULL BOOK
+ After a sample's thread syncs, a post in it saying Spec bought the book
+ takes the Sample label off (see discover_books.drop_sample_if_bought).
+
 BOOKS FINISH BY THEMSELVES (only with a score)
  After each thread syncs, if one of Spec's posts in it has a score written
  as "x/5" (like "That was a solid 3/5"), the book is marked finished with
@@ -169,6 +173,12 @@ def main(argv=None):
             print(f"Could not sync {slug}: {err!r}")
             failed.append(slug)
             continue
+        # A sample whose thread now says Spec bought the book becomes the
+        # full book (discover_books.drop_sample_if_bought). Before the score
+        # check, so a score after buying counts for the full book.
+        bought = discover_books.drop_sample_if_bought(Path(args.repo), slug, dry_run=args.dry_run)
+        if bought:
+            print(bought)
         # The whole thread is in now, so check for a score post ("3/5").
         # Only after a sync that worked, so a half-synced thread never closes.
         done = close_books.close_if_scored(Path(args.repo), slug, dry_run=args.dry_run)

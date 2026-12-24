@@ -44,7 +44,7 @@ Entries are `.txt` (not Markdown) so text shows exactly as written. A post Spec 
 
 Spec opens each reading thread with "My thoughts as I go through <title> by <author>" (or "read through"; any short phrase before "through" works). The sync starts that book's log by itself (see `scripts/discover_books.py`). A title typed all in lowercase gets capital letters ("Sunrise on the Reaping"); one with any capitals is kept as typed. If Spec asks why a new book didn't appear, check the first post really starts with that phrase and was made in the last 14 days, then read the *Sync Bluesky threads* run log.
 
-The "My" is optional. "Thoughts as I read through **a sample of** <title> by <author>" starts the book's log with `sample: true` (a "Sample" label on the site). A later normal opener for the same book carries on in that log (`go_on_from_sample()`): one log per book, and only scores from the new thread can close it.
+The "My" is optional. "Thoughts as I read through **a sample of** <title> by <author>" starts the book's log with `sample: true` (a "Sample" label on the site). A later normal opener for the same book carries on in that log (`go_on_from_sample()`): one log per book, and only scores from the new thread can close it. If Spec carries on in the sample's own thread instead, a post there saying they bought the book ("I was curious enough to buy the first book") takes off `sample: true` and the "To buy" tag (`drop_sample_if_bought()`, run by the sync after each thread). "Buy it" alone never counts: Spec uses it to mean "believe it".
 
 ## Finishing a book or game
 

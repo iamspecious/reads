@@ -165,5 +165,63 @@ class DiscoverTests(unittest.TestCase):
         self.assertFalse((self.repo / "_logs" / "a-court-of-splintered-harmony.md").exists())
 
 
+
+class BoughtAfterSampleTests(unittest.TestCase):
+    """A sample becomes the full book when a post in its thread says Spec bought it."""
+
+    def test_words_that_count(self):
+        # Spec's real Dungeon Crawler Carl post, then other ways of saying it.
+        self.assertEqual(db.says_bought_the_book("Ch 4 I was curious enough to buy the first book so I suppose"),
+                         "enough to buy the first book")
+        for text in ["I bought it today", "I’ve just bought the full series", "i bought the book", "I have the whole book now"]:
+            self.assertTrue(db.says_bought_the_book(text), text)
+
+    def test_words_that_dont(self):
+        # "buy it" as in "believe it" (Spec's real posts), someone else
+        # buying, maybe-buying, not bought yet, and buying something else.
+        for text in ["But I’m not gripped by it because I don’t personally buy it", "not really sure I buy it",
+                     "Carl bought a potion with it", "I might buy the book", "I haven’t bought it yet",
+                     "I bought into the whole plan", "I bought snacks for the read", "I would buy the next one"]:
+            self.assertIsNone(db.says_bought_the_book(text), text)
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = Path(self.tmp.name)
+        (self.repo / "_logs").mkdir()
+        (self.repo / "_entries").mkdir()
+        self.log = self.repo / "_logs" / "dungeon-crawler-carl.md"
+        self.log.write_text('---\ntitle: "Dungeon Crawler Carl"\ntype: book\nstatus: reading\nsample: true\n'
+                            'tags: ["Fantasy", "To buy"]\nbluesky_thread: https://bsky.app/profile/x/post/root\n---\n',
+                            encoding="utf-8")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def entry(self, name, log, text):
+        (self.repo / "_entries" / name).write_text(f"---\ndate: 2026-12-23 20:14:44 +0100\nlog: {log}\nchapter: 4\n---\n{text}\n",
+                                                   encoding="utf-8")
+
+    def test_drops_the_sample_label(self):
+        self.entry("a.txt", "dungeon-crawler-carl", "Ch 3 the cat is great")
+        self.entry("b.txt", "dungeon-crawler-carl", "Ch 4 I was curious enough to buy the first book")
+        said = db.drop_sample_if_bought(self.repo, "dungeon-crawler-carl")
+        self.assertIn("the full book now", said)
+        text = self.log.read_text(encoding="utf-8")
+        self.assertNotIn("sample:", text)
+        # Everything else stays: still reading, same thread.
+        # "To buy" goes too; the other tag stays.
+        self.assertIn("status: reading\ntags: [\"Fantasy\"]\nbluesky_thread: https://bsky.app/profile/x/post/root\n---\n", text)
+        # Running again changes nothing.
+        self.assertIsNone(db.drop_sample_if_bought(self.repo, "dungeon-crawler-carl"))
+
+    def test_other_logs_and_dry_run_change_nothing(self):
+        # The words in another log's post don't count for this one.
+        self.entry("a.txt", "some-other-book", "I bought it")
+        self.assertIsNone(db.drop_sample_if_bought(self.repo, "dungeon-crawler-carl"))
+        self.entry("b.txt", "dungeon-crawler-carl", "I bought it")
+        self.assertTrue(db.drop_sample_if_bought(self.repo, "dungeon-crawler-carl", dry_run=True))
+        self.assertIn("sample: true", self.log.read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()
