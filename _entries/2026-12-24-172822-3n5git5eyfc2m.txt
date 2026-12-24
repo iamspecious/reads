@@ -1,0 +1,11 @@
+---
+date: 2026-12-24 17:28:22 +0100
+log: spyxfamily
+chapter: "S1 Ep 20"
+source_url: https://bsky.app/profile/animebyspec.bsky.social/post/3n5git5eyfc2m
+videos:
+  - src: "/assets/images/entries/3n5git5eyfc2m-1.mp4"
+    alt: "Anya Forger with Sunglasses - Spy x Family"
+    gif: true
+---
+S1 Ep20 look Anya in her assassin's gear is both cool and cute.
