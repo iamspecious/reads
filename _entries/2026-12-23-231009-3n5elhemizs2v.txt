@@ -1,0 +1,11 @@
+---
+date: 2026-12-23 23:10:09 +0100
+log: spyxfamily
+chapter: "S1 Ep 16"
+source_url: https://bsky.app/profile/animebyspec.bsky.social/post/3n5elhemizs2v
+videos:
+  - src: "/assets/images/entries/3n5elhemizs2v-1.mp4"
+    alt: "Sora Cooking with Fiery Wok in Food Wars"
+    gif: true
+---
+S1 Ep16

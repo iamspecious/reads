@@ -1,0 +1,11 @@
+---
+date: 2026-12-23 23:13:46 +0100
+log: spyxfamily
+chapter:
+source_url: https://bsky.app/profile/animebyspec.bsky.social/post/3n5elnta3ds2v
+videos:
+  - src: "/assets/images/entries/3n5elnta3ds2v-1.mp4"
+    alt: "Oprah Winfrey: You Get A Surgery!"
+    gif: true
+---
+Yor you deserve a family! So do you Lloyd!
