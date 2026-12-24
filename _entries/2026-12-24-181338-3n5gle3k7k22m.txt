@@ -1,0 +1,11 @@
+---
+date: 2026-12-24 18:13:38 +0100
+log: spyxfamily
+chapter: "S1 Ep 21"
+source_url: https://bsky.app/profile/animebyspec.bsky.social/post/3n5gle3k7k22m
+videos:
+  - src: "/assets/images/entries/3n5gle3k7k22m-1.mp4"
+    alt: "Anya Forger's Deadpan Look from Spy x Family"
+    gif: true
+---
+S1 Ep21 valid Anya id have the same response. Plus Yor and Lloyd are perfect together.
