@@ -1,0 +1,11 @@
+---
+date: 2026-12-24 11:16:17 +0100
+log: dungeon-crawler-carl
+chapter: 10
+source_url: https://bsky.app/profile/booksbyspec.bsky.social/post/3n5ftzsmeds22
+videos:
+  - src: "/assets/images/entries/3n5ftzsmeds22-1.mp4"
+    alt: "Omg Demoman Tf2 Demoman"
+    gif: true
+---
+Ch 10 Carl deciding to do his best Demoman from TF2
