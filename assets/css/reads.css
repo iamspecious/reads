@@ -13,8 +13,9 @@
    It's meant to look clearly different from the portfolio (dark grey header,
    navy monospace cards), because this is a different kind of place.
 
-   Mobile first: the base styles are for a phone. The one @media rule for
-   wider screens near the bottom only adds a bit of room.
+   Mobile first: the base styles are for a phone. A few @media rules add a
+   bit of room on tablets, and "On a computer" near the bottom spreads the
+   page into two columns on big screens.
 
    Colours are written once as "variables" (the --names below) and reused.
    Each half (.theme-books / .theme-games on <body>) only swaps a few of
@@ -627,6 +628,48 @@ mark { background: color-mix(in srgb, #e06a95 25%, transparent); color: inherit;
 .board-sub { color: var(--muted); font-size: 0.8rem; }
 .board-text .chip, .board-text .rating { align-self: flex-start; font-size: 0.75rem; }
 .board-more { margin: 10px 0 0; font-size: 0.85rem; }
+
+/* ── On a computer ──
+   On a phone everything is one column, and that's what was showing on big
+   screens too: a 640px strip down the middle of a wide monitor, which
+   looked like the phone version. From 1000px wide (a laptop or bigger) the
+   page spreads out:
+   - the header, footer and page go up to 1180px wide;
+   - "two-col" pages put a column of details on the left and the main
+     thing on the right: the "Currently" box beside Latest on the front
+     page, a log's cover and facts beside its entries;
+   - "one-col" pages (Search, New entry, and a front page with nothing on
+     the go) stay one comfortable reading column, centred;
+   - the Logs list becomes a grid of cards, three to a row.
+   Anything narrower than 1000px (phones, and tablets held upright) is not
+   touched: all of this is inside the rule. A tablet held sideways (an iPad
+   is 1024px) is wide enough to get it, and it fits there too. */
+@media (min-width: 1000px) {
+  /* Only the sides: the header row has its own top and bottom padding.
+     Tripped me up: "padding: 0 32px" wiped that out and the logo touched
+     the top of the window. */
+  .wrap { max-width: 1180px; padding-left: 32px; padding-right: 32px; }
+  .one-col { max-width: 720px; margin: 0 auto; }
+  /* minmax(0, 1fr): the right column may shrink, so a wide picture or
+     table can never push it wider than the page. */
+  .two-col { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 40px; align-items: start; }
+  /* The front page's "Currently" box stays in view while Latest scrolls
+     past. If it's taller than the window, it scrolls inside itself, so
+     nothing in it is ever out of reach. */
+  .side-sticky { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; }
+  .now-box.side { margin-top: 28px; }
+  /* A log's details in the left column: the cover on top, bigger, with the
+     title and facts under it, so long titles don't squeeze into a sliver. */
+  .log-cols .log-head { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+  .log-cols .log-head-poster { display: block; }
+  .log-cols .log-poster { display: block; width: 180px; margin-top: 24px; }
+  .log-cols .main-col { padding-top: 28px; }
+  .log-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* The page is wide enough for the Board now, so it no longer needs to
+     step out of the column (see "Board" above), and it lines up with its
+     title. */
+  .board { width: auto; left: 0; transform: none; }
+}
 
 /* ── Smooth changes between tabs ──
    Moving between pages (say Books to Games), the browser blends the old

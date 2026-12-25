@@ -13,6 +13,8 @@
 {% include section.html %}
 {% assign search_url = sec.home | append: "search/" %}
 {% assign logs_url = sec.home | append: "logs/" %}
+{% comment %} One centred column on a computer ("one-col", see reads.css). {% endcomment %}
+<div class="one-col">
 <h1 class="page-title">Search</h1>
 <form class="search-form" role="search" action="{{ search_url | relative_url }}" method="get">
   <label for="q" class="visually-hidden">Search entries and logs</label>
@@ -21,6 +23,7 @@
 <p class="filter-count" id="search-status" aria-live="polite"></p>
 <div id="search-results" class="search-results"></div>
 <noscript><p class="empty">Search needs JavaScript. Every entry is also on its <a href="{{ logs_url | relative_url }}">log page</a>.</p></noscript>
+</div>
 {% comment %}
   The index's address and this half's types, handed to search.js as data.
   Only Liquid knows the baseurl and the section; plain .js files don't go

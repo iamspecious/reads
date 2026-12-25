@@ -70,6 +70,8 @@ csp: true
 {%- endcapture %}
 <script type="application/json" id="reads-data">{{ reads_data | replace: "</", "<\/" }}</script>
 
+{% comment %} One centred column on a computer ("one-col", see reads.css). {% endcomment %}
+<div class="one-col">
 <h1 class="page-title">New entry</h1>
 
 <noscript><p class="empty">This page needs JavaScript to work.</p></noscript>
@@ -177,4 +179,5 @@ csp: true
   </p>
 </section>
 
+</div>
 <script src="{{ '/assets/js/new-entry.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

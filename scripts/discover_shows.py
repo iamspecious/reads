@@ -197,7 +197,13 @@ def search_tries(title):
     tidy = re.sub(r"\s+", " ", re.sub(r"[!?]", "", re.sub(r"[’']s\b", "s", title))).strip()
     # "HunterXHunter" written as one word: AniList knows "Hunter x Hunter".
     tidy = re.sub(r"(?<=[a-z])X(?=[A-Z])", " x ", tidy)
-    tries = [title, plain_name(title), tidy, season.sub("", title)]
+    # The same with a small x: "Spyxfamily" -> "Spy x family". Its own try,
+    # because an ordinary word with an x in it ("Complexity") would be
+    # broken up too; the other tries still search it as written.
+    # Tripped me up: "Spyxfamily Season 2" found nothing on AniList, so
+    # season 2 had no cover or genres. "Spy x family Season 2" finds it.
+    split_x = re.sub(r"(?i)(?<=[a-z]{3})x(?=[a-z]{3})", " x ", tidy)
+    tries = [title, plain_name(title), tidy, season.sub("", title), split_x]
     if ":" in title:
         before, after = title.split(":", 1)
         tries += [season.sub("", after).strip(), season.sub("", before).strip()]

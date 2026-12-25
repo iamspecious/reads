@@ -47,6 +47,10 @@ class ReadTests(unittest.TestCase):
         self.assertTrue(title_match.same_title("The Apothecary Diaries Season 3 - Part 2", "The Apothecary Diaries Season 3 Cour 2"))
         self.assertFalse(title_match.same_title("Season 3 Part 2", "Season 3 Cour 1"))
         self.assertIn("Hunter x Hunter", ds.search_tries("HunterXHunter"))
+        # Spec's "Spyxfamily Season 2", all one word with a small x.
+        self.assertIn("Spy x family Season 2", ds.search_tries("Spyxfamily Season 2"))
+        # A short word with an x isn't touched ("Max", "Boxer" stay whole).
+        self.assertEqual(ds.search_tries("Mad Max Boxer"), ["Mad Max Boxer"])
         self.assertIn("The 100 Girlfriends Who Really Love You", ds.search_tries("The 100 Girlfriend's Who Really Love You!"))
 
     def test_ordinary_posts_are_ignored(self):
