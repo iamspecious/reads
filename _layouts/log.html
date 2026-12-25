@@ -13,7 +13,13 @@ layout: default
 {% endcomment %}
 {% assign log_entries = site.entries | where: "log", page.slug | sort: "date" %}
 
-<section class="log-head{% if page.poster %} log-head-poster{% endif %}">
+{% comment %}
+  On a computer the page is two columns ("two-col", see reads.css): the
+  cover and details on the left, the character card and entries on the
+  right. On a phone they stack, as before.
+{% endcomment %}
+<div class="two-col log-cols">
+<section class="log-head side{% if page.poster %} log-head-poster{% endif %}">
   {% comment %} A film's poster (downloaded from Letterboxd by scripts/sync_letterboxd.py), beside its title. {% endcomment %}
   {% if page.poster %}<img class="log-poster" src="{{ page.poster | relative_url }}" alt="Poster for {{ page.title | escape }}" loading="lazy">{% endif %}
   <p class="label">{{ page.type }}</p>
@@ -45,6 +51,7 @@ layout: default
   {% if note != "" %}<div class="log-note">{{ content }}</div>{% endif %}
 </section>
 
+<div class="main-col">
 {% comment %} A game's character card (portrait, details, spec sheet), if the log has one. {% endcomment %}
 {% if page.character %}{% include character-card.html character=page.character slug=page.slug %}{% endif %}
 
@@ -67,3 +74,5 @@ layout: default
   {% endfor %}
 </section>
 {% endif %}
+</div>
+</div>

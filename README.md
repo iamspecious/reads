@@ -24,6 +24,7 @@ Each tab has its own **Latest** page (newest entries first), **Board**, **Logs**
 - **Each log** has its own page, oldest entry first, so it reads like the journey.
 - **Tap an entry's timestamp** to get a link to that one entry, to share it.
 - **The look:** always dark, whatever the phone's setting. Each half wears its logo's colours: a gradient band behind the header, a soft glow at the top, a gradient border round the Currently box, and its own link and tag colour.
+- **On a computer** (a screen 1000px wide or more) the page spreads out: the Currently box sits beside Latest, a log's cover and details sit beside its entries, and the Logs list is a grid of cards. Phones, and tablets held upright, keep the one-column look.
 
 Names, logos, which types go where, and words like "reading/playing" are all in `_data/sections.yml`. Colours are in `assets/css/reads.css` (`.theme-books` and `.theme-games`). The heading font is Bebas Neue, stored in the repo (free licence in `assets/fonts/OFL.txt`).
 
