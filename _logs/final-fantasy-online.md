@@ -30,10 +30,11 @@ character:
     - group: Healers
       rows:
         - {name: "White Mage", level: 64}
+        - {name: "Astrologian", level: 30}
     - group: DPS
       rows:
         - {name: "Samurai", level: 50}
-        - {name: "Black Mage", level: 56}
+        - {name: "Black Mage", level: 57}
         - {name: "Arcanist", level: 26}
         - {name: "Red Mage", level: 50}
         - {name: "Blue Mage", level: 12}
@@ -509,6 +510,54 @@ character:
         - {slot: "Head", name: "Augmented Ironworks Hood of Casting", item_level: 130, defense: 56, magic_defense: 98, bonuses: "Vitality +32, Intelligence +33, Determination +22, Spell Speed +31"}
         - {slot: "Body", name: "Evenstar Coat", item_level: 110, defense: 73, magic_defense: 127, bonuses: "Vitality +37, Intelligence +41, Critical Hit +29, Determination +42"}
         - {slot: "Hands", name: "Evenstar Gloves", item_level: 110, defense: 54, magic_defense: 95, bonuses: "Vitality +23, Intelligence +26, Critical Hit +27, Spell Speed +19"}
+        - {slot: "Legs", name: "Rainbow Slops of Casting", item_level: 115, defense: 74, magic_defense: 129, bonuses: "Vitality +41, Intelligence +44, Determination +31, Direct Hit Rate +44"}
+        - {slot: "Feet", name: "Archaeoskin Shoes of Casting", item_level: 115, defense: 55, magic_defense: 96, bonuses: "Vitality +25, Intelligence +27, Critical Hit +28, Spell Speed +20"}
+        - {slot: "Earrings", name: "Evenstar Earrings", item_level: 110, defense: 1, magic_defense: 1, bonuses: "Vitality +18, Intelligence +20, Determination +21, Direct Hit Rate +15"}
+        - {slot: "Necklace", name: "Evenstar Necklace", item_level: 110, defense: 1, magic_defense: 1, bonuses: "Vitality +18, Intelligence +20, Critical Hit +15, Spell Speed +21"}
+        - {slot: "Bracelets", name: "Evenstar Armillae", item_level: 110, defense: 1, magic_defense: 1, bonuses: "Vitality +18, Intelligence +20, Critical Hit +15, Determination +21"}
+        - {slot: "Ring", name: "Darklight Band of Casting", item_level: 70, defense: 1, magic_defense: 1, bonuses: "Vitality +10, Intelligence +10, Determination +10, Direct Hit Rate +14"}
+        - {slot: "Ring", name: "Ring of Divine Death", item_level: 80, defense: 1, magic_defense: 1, bonuses: "Vitality +13, Intelligence +13, Spell Speed +11, Direct Hit Rate +16"}
+    - level: 57
+      class: "Black Mage"
+      date: 2026-12-25
+      picture: /assets/images/characters/final-fantasy-online-black-mage-57.jpg
+      hp: 5151
+      mp: 10000
+      stats:
+        - group: "Attributes"
+          rows:
+            - {name: "Strength", value: 95}
+            - {name: "Dexterity", value: 216}
+            - {name: "Vitality", value: 505}
+            - {name: "Intelligence", value: 559}
+            - {name: "Mind", value: 163}
+        - group: "Offensive"
+          rows:
+            - {name: "Critical Hit", value: 490}
+            - {name: "Determination", value: 347}
+            - {name: "Direct Hit Rate", value: 495}
+        - group: "Defensive"
+          rows:
+            - {name: "Defense", value: 319}
+            - {name: "Magic Defense", value: 553}
+        - group: "Physical"
+          rows:
+            - {name: "Attack Power", value: 95}
+            - {name: "Skill Speed", value: 350}
+        - group: "Mental"
+          rows:
+            - {name: "Attack Magic Potency", value: 559}
+            - {name: "Healing Magic Potency", value: 163}
+            - {name: "Spell Speed", value: 477}
+        - group: "Role"
+          rows:
+            - {name: "Tenacity", value: 350}
+            - {name: "Piety", value: 214}
+      gear:
+        - {slot: "Weapon", name: "Augmented Ironworks Magitek Rod", item_level: 130, bonuses: "Vitality +52, Intelligence +54, Critical Hit +51, Direct Hit Rate +36"}
+        - {slot: "Head", name: "Augmented Ironworks Hood of Casting", item_level: 130, defense: 56, magic_defense: 98, bonuses: "Vitality +32, Intelligence +33, Determination +22, Spell Speed +31"}
+        - {slot: "Body", name: "Rainbow Robe of Casting", item_level: 115, defense: 74, magic_defense: 129, bonuses: "Vitality +41, Intelligence +44, Critical Hit +31, Spell Speed +44"}
+        - {slot: "Hands", name: "Archaeoskin Gloves of Casting", item_level: 115, defense: 55, magic_defense: 96, bonuses: "Vitality +25, Intelligence +27, Determination +28, Direct Hit Rate +20"}
         - {slot: "Legs", name: "Rainbow Slops of Casting", item_level: 115, defense: 74, magic_defense: 129, bonuses: "Vitality +41, Intelligence +44, Determination +31, Direct Hit Rate +44"}
         - {slot: "Feet", name: "Archaeoskin Shoes of Casting", item_level: 115, defense: 55, magic_defense: 96, bonuses: "Vitality +25, Intelligence +27, Critical Hit +28, Spell Speed +20"}
         - {slot: "Earrings", name: "Evenstar Earrings", item_level: 110, defense: 1, magic_defense: 1, bonuses: "Vitality +18, Intelligence +20, Determination +21, Direct Hit Rate +15"}
