@@ -1,0 +1,11 @@
+---
+date: 2026-12-25 15:42:18 +0100
+log: spyxfamily
+chapter:
+source_url: https://bsky.app/profile/animebyspec.bsky.social/post/3n5itegbil223
+videos:
+  - src: "/assets/images/entries/3n5itegbil223-1.mp4"
+    alt: "Anya Forger: Could you be any lamer? Yikes."
+    gif: true
+---
+I relate to Anya going shopping and the fucking fatigue and exhaustion.
