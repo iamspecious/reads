@@ -1,0 +1,11 @@
+---
+date: 2026-12-25 22:37:55 +0100
+log: my-hero-academia
+chapter:
+source_url: https://bsky.app/profile/animebyspec.bsky.social/post/3n5jklkkp7s2h
+videos:
+  - src: "/assets/images/entries/3n5jklkkp7s2h-1.mp4"
+    alt: "Steven Universe Kneeling in Field"
+    gif: true
+---
+🎵🎶 All I wanna do is see you turn into a giant woman 🎶🎵

@@ -1,0 +1,11 @@
+---
+date: 2026-12-25 22:47:59 +0100
+log: my-hero-academia
+chapter:
+source_url: https://bsky.app/profile/animebyspec.bsky.social/post/3n5jl5kvzqk2h
+videos:
+  - src: "/assets/images/entries/3n5jl5kvzqk2h-1.mp4"
+    alt: "Lizard"
+    gif: true
+---
+Inky sludge man that was non consensual!
