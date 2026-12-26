@@ -1,0 +1,11 @@
+---
+date: 2026-12-26 12:14:41 +0100
+log: dungeon-crawler-carl
+chapter: 23
+source_url: https://bsky.app/profile/booksbyspec.bsky.social/post/3n5kya2r7c22n
+videos:
+  - src: "/assets/images/entries/3n5kya2r7c22n-1.mp4"
+    alt: "Johnny Bravo's Bathroom Dance Routine"
+    gif: true
+---
+Ch23 is this where we're gonna meet swoll bimbos?
