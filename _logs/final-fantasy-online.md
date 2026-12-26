@@ -34,7 +34,7 @@ character:
     - group: DPS
       rows:
         - {name: "Samurai", level: 50}
-        - {name: "Black Mage", level: 58}
+        - {name: "Black Mage", level: 59}
         - {name: "Arcanist", level: 26}
         - {name: "Red Mage", level: 50}
         - {name: "Blue Mage", level: 12}
@@ -612,5 +612,53 @@ character:
         - {slot: "Necklace", name: "Evenstar Necklace", item_level: 110, defense: 1, magic_defense: 1, bonuses: "Vitality +18, Intelligence +20, Critical Hit +15, Spell Speed +21"}
         - {slot: "Bracelets", name: "Evenstar Armillae", item_level: 110, defense: 1, magic_defense: 1, bonuses: "Vitality +18, Intelligence +20, Critical Hit +15, Determination +21"}
         - {slot: "Ring", name: "Darklight Band of Casting", item_level: 70, defense: 1, magic_defense: 1, bonuses: "Vitality +10, Intelligence +10, Determination +10, Direct Hit Rate +14"}
+        - {slot: "Ring", name: "Ring of Divine Death", item_level: 80, defense: 1, magic_defense: 1, bonuses: "Vitality +13, Intelligence +13, Spell Speed +11, Direct Hit Rate +16"}
+    - level: 59
+      class: "Black Mage"
+      date: 2026-12-26
+      picture: /assets/images/characters/final-fantasy-online-black-mage-59.jpg
+      hp: 5501
+      mp: 10000
+      stats:
+        - group: "Attributes"
+          rows:
+            - {name: "Strength", value: 96}
+            - {name: "Dexterity", value: 219}
+            - {name: "Vitality", value: 527}
+            - {name: "Intelligence", value: 581}
+            - {name: "Mind", value: 165}
+        - group: "Offensive"
+          rows:
+            - {name: "Critical Hit", value: 508}
+            - {name: "Determination", value: 340}
+            - {name: "Direct Hit Rate", value: 540}
+        - group: "Defensive"
+          rows:
+            - {name: "Defense", value: 319}
+            - {name: "Magic Defense", value: 554}
+        - group: "Physical"
+          rows:
+            - {name: "Attack Power", value: 96}
+            - {name: "Skill Speed", value: 352}
+        - group: "Mental"
+          rows:
+            - {name: "Attack Magic Potency", value: 581}
+            - {name: "Healing Magic Potency", value: 165}
+            - {name: "Spell Speed", value: 452}
+        - group: "Role"
+          rows:
+            - {name: "Tenacity", value: 352}
+            - {name: "Piety", value: 217}
+      gear:
+        - {slot: "Weapon", name: "Augmented Ironworks Magitek Rod", item_level: 130, bonuses: "Vitality +52, Intelligence +54, Critical Hit +51, Direct Hit Rate +36"}
+        - {slot: "Head", name: "Augmented Ironworks Hood of Casting", item_level: 130, defense: 56, magic_defense: 98, bonuses: "Vitality +32, Intelligence +33, Determination +22, Spell Speed +31"}
+        - {slot: "Body", name: "Holy Rainbow Shirt of Casting", item_level: 125, defense: 74, magic_defense: 130, bonuses: "Vitality +47, Intelligence +49, Critical Hit +47, Direct Hit Rate +33"}
+        - {slot: "Hands", name: "Archaeoskin Gloves of Casting", item_level: 115, defense: 55, magic_defense: 96, bonuses: "Vitality +25, Intelligence +27, Determination +28, Direct Hit Rate +20"}
+        - {slot: "Legs", name: "Rainbow Slops of Casting", item_level: 115, defense: 74, magic_defense: 129, bonuses: "Vitality +41, Intelligence +44, Determination +31, Direct Hit Rate +44"}
+        - {slot: "Feet", name: "Archaeoskin Shoes of Casting", item_level: 115, defense: 55, magic_defense: 96, bonuses: "Vitality +25, Intelligence +27, Critical Hit +28, Spell Speed +20"}
+        - {slot: "Earrings", name: "Evenstar Earrings", item_level: 110, defense: 1, magic_defense: 1, bonuses: "Vitality +18, Intelligence +20, Determination +21, Direct Hit Rate +15"}
+        - {slot: "Necklace", name: "Evenstar Necklace", item_level: 110, defense: 1, magic_defense: 1, bonuses: "Vitality +18, Intelligence +20, Critical Hit +15, Spell Speed +21"}
+        - {slot: "Bracelets", name: "Evenstar Armillae", item_level: 110, defense: 1, magic_defense: 1, bonuses: "Vitality +18, Intelligence +20, Critical Hit +15, Determination +21"}
+        - {slot: "Ring", name: "Yeti Fang Ring of Casting", item_level: 125, defense: 1, magic_defense: 1, bonuses: "Vitality +23, Intelligence +24, Spell Speed +17, Direct Hit Rate +24"}
         - {slot: "Ring", name: "Ring of Divine Death", item_level: 80, defense: 1, magic_defense: 1, bonuses: "Vitality +13, Intelligence +13, Spell Speed +11, Direct Hit Rate +16"}
 ---
