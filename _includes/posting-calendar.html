@@ -1,9 +1,10 @@
 {% comment %}
   posting-calendar.html — a grid of little squares, one per day, for the
-  last 26 weeks (about half a year), like the green squares on GitHub.
-  A square is coloured on a day with at least one post in this half of
-  the site, and brighter the more posts that day. Above it: how many days
-  had a post, the streak going now and the longest streak.
+  last 26 weeks (about half a year), like the contributions calendar on
+  GitHub. A square is coloured on a day with at least one post in this
+  half of the site, and brighter the more posts that day. Above it: how
+  many posts there were in those 26 weeks. It shows how often Spec posts;
+  there's no streak or goal (Spec asked for it that way).
   Used on each half's front page (home.html). It needs sec_entries, which
   section-entries.html works out before this is included.
 
@@ -18,13 +19,8 @@
   HOW "TODAY" IS KNOWN
   The page is made when the site is built (site.time), not when someone
   opens it. A small workflow rebuilds the site just after midnight every
-  day (rebuild-site-daily.yml), so a day with no posts still shows up as
-  an empty square, and a streak stops when it should.
-
-  THE STREAK
-  The streak going now counts back from today. If there's no post yet
-  today, it counts back from yesterday, so the streak doesn't look broken
-  in the morning before the first post (GitHub does the same).
+  day (rebuild-site-daily.yml), so the calendar moves on to the new day
+  even when nothing new came in.
 
   Tripped me up (nearly): days are worked out by adding 24 hours at a
   time. In spring and autumn the clocks change, so a day is 23 or 25
@@ -52,21 +48,6 @@
 {%- assign since_midnight = site.time | date: "%-S" | plus: since_midnight -%}
 {%- assign today_s = now_s | minus: since_midnight | plus: 43200 -%}
 {%- assign today = today_s | date: "%Y-%m-%d" -%}
-{%- comment -%} The streaks: walk from the first day with a post up to yesterday, then add today. {%- endcomment -%}
-{%- assign first_day = cal_days | map: "name" | sort | first -%}
-{%- assign first_s = first_day | date: "%s" | plus: 43200 -%}
-{%- assign span = today_s | minus: first_s | plus: 43200 | divided_by: 86400 -%}
-{%- assign run = 0 -%}{%- assign best = 0 -%}
-{%- if span > 0 -%}
-  {%- assign last_i = span | minus: 1 -%}
-  {%- for i in (0..last_i) -%}
-    {%- assign d = i | times: 86400 | plus: first_s | date: "%Y-%m-%d" -%}
-    {%- assign key = "|" | append: d | append: "|" -%}
-    {%- if cal_has contains key -%}{%- assign run = run | plus: 1 -%}{%- if run > best -%}{%- assign best = run -%}{%- endif -%}{%- else -%}{%- assign run = 0 -%}{%- endif -%}
-  {%- endfor -%}
-{%- endif -%}
-{%- assign key = "|" | append: today | append: "|" -%}
-{%- if cal_has contains key -%}{%- assign run = run | plus: 1 -%}{%- if run > best -%}{%- assign best = run -%}{%- endif -%}{%- endif -%}
 {%- comment -%}
   The grid starts on the Monday 25 weeks before this week's Monday, so it
   shows 26 whole weeks, Monday at the top of each column (as in Europe).
@@ -75,43 +56,46 @@
 {%- assign back = weekday | plus: 175 -%}
 {%- assign start_s = back | times: 86400 -%}
 {%- assign start_s = today_s | minus: start_s -%}
-{%- assign last_cell = 181 -%}
+{%- comment -%} The squares are made first and counted as they go, so the total can go above them. {%- endcomment -%}
+{%- assign cal_total = 0 -%}
+{%- capture cal_squares -%}
+  {%- for i in (0..181) -%}
+    {%- assign cell_s = i | times: 86400 | plus: start_s -%}
+    {%- assign d = cell_s | date: "%Y-%m-%d" -%}
+    {%- if d > today -%}<span class="habit-day habit-future"></span>{%- continue -%}{%- endif -%}
+    {%- assign key = "|" | append: d | append: "|" -%}
+    {%- assign c = 0 -%}{%- assign lvl = 0 -%}
+    {%- if cal_has contains key -%}
+      {%- assign g = cal_days | where: "name", d | first -%}{%- assign c = g.size -%}
+      {%- assign cal_total = cal_total | plus: c -%}
+      {%- if c <= q1 -%}{%- assign lvl = 1 -%}{%- elsif c <= q2 -%}{%- assign lvl = 2 -%}{%- elsif c <= q3 -%}{%- assign lvl = 3 -%}{%- else -%}{%- assign lvl = 4 -%}{%- endif -%}
+    {%- endif -%}
+    <span class="habit-day habit-l{{ lvl }}" title="{{ cell_s | date: '%a %-d %b' }}: {% if c == 0 %}no posts{% elsif c == 1 %}1 post{% else %}{{ c }} posts{% endif %}"></span>
+  {%- endfor -%}
+{%- endcapture -%}
 <section class="habit" aria-labelledby="habit-h">
-  <h2 class="label" id="habit-h">Days posted</h2>
-  <p class="habit-facts">
-    <span><strong>{{ cal_days.size }}</strong> {% if cal_days.size == 1 %}day{% else %}days{% endif %}</span>
-    <span>Streak <strong>{{ run }}</strong> {% if run == 1 %}day{% else %}days{% endif %}</span>
-    <span>Longest <strong>{{ best }}</strong> {% if best == 1 %}day{% else %}days{% endif %}</span>
-  </p>
+  <h2 class="label" id="habit-h">{{ cal_total }} {% if cal_total == 1 %}post{% else %}posts{% endif %} in the last 26 weeks</h2>
   {% comment %}
-    The month names sit above the first column of each month. A column is
-    a week; it belongs to a month when its Monday is in the first 7 days.
+    Four parts in a small grid: the month names along the top, the days
+    of the week (Mon, Wed, Fri, as on GitHub) down the left, the squares.
+    A month name sits above the first week whose Monday is in that month's
+    first 7 days.
   {% endcomment %}
-  <div class="habit-months" aria-hidden="true">
-    {%- for w in (0..25) -%}
-      {%- assign mon_s = w | times: 604800 | plus: start_s -%}
-      {%- assign dom = mon_s | date: "%-d" | plus: 0 -%}
-      {%- if dom <= 7 -%}<span style="grid-column: {{ w | plus: 1 }}">{{ mon_s | date: "%b" }}</span>{%- endif -%}
-    {%- endfor -%}
-  </div>
-  {% comment %}
-    role="img" with a label: a screen reader hears one short summary
-    instead of 182 squares. Each square still has a tooltip (title) with
-    its date and count, for anyone pointing at it with a mouse.
-  {% endcomment %}
-  <div class="habit-grid" role="img" aria-label="{{ cal_days.size }} days with posts; streak {{ run }}, longest {{ best }}">
-    {%- for i in (0..last_cell) -%}
-      {%- assign cell_s = i | times: 86400 | plus: start_s -%}
-      {%- assign d = cell_s | date: "%Y-%m-%d" -%}
-      {%- if d > today -%}<span class="habit-day habit-future"></span>{%- continue -%}{%- endif -%}
-      {%- assign key = "|" | append: d | append: "|" -%}
-      {%- assign c = 0 -%}{%- assign lvl = 0 -%}
-      {%- if cal_has contains key -%}
-        {%- assign g = cal_days | where: "name", d | first -%}{%- assign c = g.size -%}
-        {%- if c <= q1 -%}{%- assign lvl = 1 -%}{%- elsif c <= q2 -%}{%- assign lvl = 2 -%}{%- elsif c <= q3 -%}{%- assign lvl = 3 -%}{%- else -%}{%- assign lvl = 4 -%}{%- endif -%}
-      {%- endif -%}
-      <span class="habit-day habit-l{{ lvl }}{% if d == today %} habit-today{% endif %}" title="{{ cell_s | date: '%a %-d %b' }}: {% if c == 0 %}no posts{% elsif c == 1 %}1 post{% else %}{{ c }} posts{% endif %}"></span>
-    {%- endfor -%}
+  <div class="habit-body">
+    <div class="habit-months" aria-hidden="true">
+      {%- for w in (0..25) -%}
+        {%- assign mon_s = w | times: 604800 | plus: start_s -%}
+        {%- assign dom = mon_s | date: "%-d" | plus: 0 -%}
+        {%- if dom <= 7 -%}<span style="grid-column: {{ w | plus: 1 }}">{{ mon_s | date: "%b" }}</span>{%- endif -%}
+      {%- endfor -%}
+    </div>
+    <div class="habit-weekdays" aria-hidden="true"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span></span></div>
+    {% comment %}
+      role="img" with a label: a screen reader hears one short summary
+      instead of 182 squares. Each square still has a tooltip (title) with
+      its date and count, for anyone pointing at it with a mouse.
+    {% endcomment %}
+    <div class="habit-grid" role="img" aria-label="Calendar of posts per day: {{ cal_total }} in the last 26 weeks">{{ cal_squares }}</div>
   </div>
   <p class="habit-key" aria-hidden="true">Less <span class="habit-day habit-l0"></span><span class="habit-day habit-l1"></span><span class="habit-day habit-l2"></span><span class="habit-day habit-l3"></span><span class="habit-day habit-l4"></span> More</p>
 </section>

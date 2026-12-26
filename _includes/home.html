@@ -10,8 +10,8 @@
   On a computer the two sit side by side ("two-col", see reads.css): the
   "Currently" box on the left, Latest on the right. With nothing on the go
   (Films), Latest is one centred column ("one-col").
-  3. "Days posted": a calendar of the last 26 weeks, one square a day
-     (posting-calendar.html). It sits under the "Currently" box.
+  3. A posting calendar like GitHub's: the last 26 weeks, one square a
+     day (posting-calendar.html). It sits under the "Currently" box.
 {% endcomment %}
 {% include section.html %}
 {% include section-entries.html %}
@@ -66,7 +66,7 @@
 {% endif %}
 
 <div class="main-col">
-{% comment %} With no "Currently" box (Films), the days-posted calendar goes here, above Latest. {% endcomment %}
+{% comment %} With no "Currently" box (Films), the posting calendar goes here, above Latest. {% endcomment %}
 {% unless now_on.size > 0 %}{% include posting-calendar.html %}{% endunless %}
 <h2 class="label">Latest</h2>
 <section class="feed" aria-label="Latest entries, newest first">
