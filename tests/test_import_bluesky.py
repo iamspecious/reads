@@ -196,6 +196,13 @@ class ImportTests(unittest.TestCase):
         self.assertIsNone(imp.find_chapter("10 reasons Nesta is insufferable"))
         self.assertIsNone(imp.find_chapter("It was 3:00 when I finished"))
         self.assertIsNone(imp.find_chapter("no chapter number here"))
+        # "C22" at the start: Spec's quick "Ch22". Never a C mid-sentence,
+        # or a word like "Carl", and a real "ch 9" later in the post wins.
+        self.assertEqual(imp.find_chapter("C22 finding these just sassing"), 22)
+        self.assertEqual(imp.find_chapter("c 23 ok"), 23)
+        self.assertIsNone(imp.find_chapter("Carl is great"))
+        self.assertIsNone(imp.find_chapter("The C22 bit"))
+        self.assertEqual(imp.find_chapter("C4 went off in ch 9"), 9)
         # Episodes, for shows (stored like chapters, shown as "Ep 47" on a show).
         self.assertEqual(imp.find_chapter("EP 12: Maomao is back"), 12)
         self.assertEqual(imp.find_chapter("Ep. 3 was fun"), 3)

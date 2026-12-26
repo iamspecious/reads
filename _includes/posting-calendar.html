@@ -1,0 +1,118 @@
+{% comment %}
+  posting-calendar.html — a grid of little squares, one per day, for the
+  last 26 weeks (about half a year), like the green squares on GitHub.
+  A square is coloured on a day with at least one post in this half of
+  the site, and brighter the more posts that day. Above it: how many days
+  had a post, the streak going now and the longest streak.
+  Used on each half's front page (home.html). It needs sec_entries, which
+  section-entries.html works out before this is included.
+
+  HOW THE COLOURS ARE PICKED
+  Each half posts very differently: Games is about 1 post a day, Books
+  about 8, and Anime has had days with over 100. So the shades are set
+  per half, the way GitHub does it: every day with posts is sorted by how
+  many, and split into four equal groups. The quietest quarter of days
+  gets the palest square, the busiest quarter the brightest. A quiet day
+  in Games and a quiet day in Anime look the same.
+
+  HOW "TODAY" IS KNOWN
+  The page is made when the site is built (site.time), not when someone
+  opens it. A small workflow rebuilds the site just after midnight every
+  day (rebuild-site-daily.yml), so a day with no posts still shows up as
+  an empty square, and a streak stops when it should.
+
+  THE STREAK
+  The streak going now counts back from today. If there's no post yet
+  today, it counts back from yesterday, so the streak doesn't look broken
+  in the morning before the first post (GitHub does the same).
+
+  Tripped me up (nearly): days are worked out by adding 24 hours at a
+  time. In spring and autumn the clocks change, so a day is 23 or 25
+  hours long, and adding 24 hours to midnight can land on the day before.
+  Every day here is counted from midday instead, which is safe either way.
+{% endcomment %}
+{%- assign cal_days = sec_entries | group_by_exp: "e", "e.date | date: '%Y-%m-%d'" -%}
+{%- if cal_days.size > 0 -%}
+{%- comment -%} Every day with a post, as one string "|2026-12-01|2026-12-03|", so "was there a post that day?" is a quick "contains". {%- endcomment -%}
+{%- assign cal_list = cal_days | map: "name" | join: "|" -%}
+{%- assign cal_has = "|" | append: cal_list | append: "|" -%}
+{%- comment -%} The four groups: the post counts a quarter, half and three quarters of the way up the sorted list. {%- endcomment -%}
+{%- assign cal_counts = cal_days | map: "size" | sort -%}
+{%- assign cal_n = cal_counts.size -%}
+{%- assign i1 = cal_n | times: 1 | divided_by: 4 -%}
+{%- assign i2 = cal_n | times: 2 | divided_by: 4 -%}
+{%- assign i3 = cal_n | times: 3 | divided_by: 4 -%}
+{%- assign q1 = cal_counts[i1] -%}
+{%- assign q2 = cal_counts[i2] -%}
+{%- assign q3 = cal_counts[i3] -%}
+{%- comment -%} Midday today, as seconds (see the note about the clocks above). {%- endcomment -%}
+{%- assign now_s = site.time | date: "%s" | plus: 0 -%}
+{%- assign since_midnight = site.time | date: "%-H" | times: 3600 -%}
+{%- assign since_midnight = site.time | date: "%-M" | times: 60 | plus: since_midnight -%}
+{%- assign since_midnight = site.time | date: "%-S" | plus: since_midnight -%}
+{%- assign today_s = now_s | minus: since_midnight | plus: 43200 -%}
+{%- assign today = today_s | date: "%Y-%m-%d" -%}
+{%- comment -%} The streaks: walk from the first day with a post up to yesterday, then add today. {%- endcomment -%}
+{%- assign first_day = cal_days | map: "name" | sort | first -%}
+{%- assign first_s = first_day | date: "%s" | plus: 43200 -%}
+{%- assign span = today_s | minus: first_s | plus: 43200 | divided_by: 86400 -%}
+{%- assign run = 0 -%}{%- assign best = 0 -%}
+{%- if span > 0 -%}
+  {%- assign last_i = span | minus: 1 -%}
+  {%- for i in (0..last_i) -%}
+    {%- assign d = i | times: 86400 | plus: first_s | date: "%Y-%m-%d" -%}
+    {%- assign key = "|" | append: d | append: "|" -%}
+    {%- if cal_has contains key -%}{%- assign run = run | plus: 1 -%}{%- if run > best -%}{%- assign best = run -%}{%- endif -%}{%- else -%}{%- assign run = 0 -%}{%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- assign key = "|" | append: today | append: "|" -%}
+{%- if cal_has contains key -%}{%- assign run = run | plus: 1 -%}{%- if run > best -%}{%- assign best = run -%}{%- endif -%}{%- endif -%}
+{%- comment -%}
+  The grid starts on the Monday 25 weeks before this week's Monday, so it
+  shows 26 whole weeks, Monday at the top of each column (as in Europe).
+{%- endcomment -%}
+{%- assign weekday = site.time | date: "%u" | minus: 1 -%}
+{%- assign back = weekday | plus: 175 -%}
+{%- assign start_s = back | times: 86400 -%}
+{%- assign start_s = today_s | minus: start_s -%}
+{%- assign last_cell = 181 -%}
+<section class="habit" aria-labelledby="habit-h">
+  <h2 class="label" id="habit-h">Days posted</h2>
+  <p class="habit-facts">
+    <span><strong>{{ cal_days.size }}</strong> {% if cal_days.size == 1 %}day{% else %}days{% endif %}</span>
+    <span>Streak <strong>{{ run }}</strong> {% if run == 1 %}day{% else %}days{% endif %}</span>
+    <span>Longest <strong>{{ best }}</strong> {% if best == 1 %}day{% else %}days{% endif %}</span>
+  </p>
+  {% comment %}
+    The month names sit above the first column of each month. A column is
+    a week; it belongs to a month when its Monday is in the first 7 days.
+  {% endcomment %}
+  <div class="habit-months" aria-hidden="true">
+    {%- for w in (0..25) -%}
+      {%- assign mon_s = w | times: 604800 | plus: start_s -%}
+      {%- assign dom = mon_s | date: "%-d" | plus: 0 -%}
+      {%- if dom <= 7 -%}<span style="grid-column: {{ w | plus: 1 }}">{{ mon_s | date: "%b" }}</span>{%- endif -%}
+    {%- endfor -%}
+  </div>
+  {% comment %}
+    role="img" with a label: a screen reader hears one short summary
+    instead of 182 squares. Each square still has a tooltip (title) with
+    its date and count, for anyone pointing at it with a mouse.
+  {% endcomment %}
+  <div class="habit-grid" role="img" aria-label="{{ cal_days.size }} days with posts; streak {{ run }}, longest {{ best }}">
+    {%- for i in (0..last_cell) -%}
+      {%- assign cell_s = i | times: 86400 | plus: start_s -%}
+      {%- assign d = cell_s | date: "%Y-%m-%d" -%}
+      {%- if d > today -%}<span class="habit-day habit-future"></span>{%- continue -%}{%- endif -%}
+      {%- assign key = "|" | append: d | append: "|" -%}
+      {%- assign c = 0 -%}{%- assign lvl = 0 -%}
+      {%- if cal_has contains key -%}
+        {%- assign g = cal_days | where: "name", d | first -%}{%- assign c = g.size -%}
+        {%- if c <= q1 -%}{%- assign lvl = 1 -%}{%- elsif c <= q2 -%}{%- assign lvl = 2 -%}{%- elsif c <= q3 -%}{%- assign lvl = 3 -%}{%- else -%}{%- assign lvl = 4 -%}{%- endif -%}
+      {%- endif -%}
+      <span class="habit-day habit-l{{ lvl }}{% if d == today %} habit-today{% endif %}" title="{{ cell_s | date: '%a %-d %b' }}: {% if c == 0 %}no posts{% elsif c == 1 %}1 post{% else %}{{ c }} posts{% endif %}"></span>
+    {%- endfor -%}
+  </div>
+  <p class="habit-key" aria-hidden="true">Less <span class="habit-day habit-l0"></span><span class="habit-day habit-l1"></span><span class="habit-day habit-l2"></span><span class="habit-day habit-l3"></span><span class="habit-day habit-l4"></span> More</p>
+</section>
+{%- endif -%}
