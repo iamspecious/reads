@@ -36,6 +36,7 @@ This is **Books by Spec**, **Tech by Spec**, **Films by Spec** and **Anime by Sp
 | Books / Tech halves | `_data/sections.yml` |
 | Bluesky import and sync | `scripts/import_bluesky.py`, `scripts/sync_bluesky.py` |
 | New books from Bluesky openers | `scripts/discover_books.py` (runs at the start of every sync) |
+| Posting calendar on each front page (like GitHub's, no streaks) | `_includes/posting-calendar.html` (built with the site; the *Rebuild the site daily* action moves it on each day) |
 | Films from Letterboxd | `scripts/sync_letterboxd.py` (the *Sync Letterboxd* action; posters in `assets/images/films/`) |
 
 Entries are `.txt` (not Markdown) so text shows exactly as written. A post Spec deletes on Bluesky is taken off the site at the next sync, with its log if that was the log's first post and nothing else is in it (`scripts/remove_deleted_posts.py`, run first by `sync_bluesky.py`). Text containing two curly braces or a curly brace followed by a percent sign is wrapped in raw markers (see `_includes/entry-text.html`).

@@ -298,6 +298,16 @@ def already_imported(entries_dir):
 # first rule needed the word "Ch" or "Chapter".
 BARE_CHAPTER_RE = re.compile(r"^\s*(\d{1,3})\s*(?:[-–—]\s*(\d{1,3})\s*)?[:]")
 
+# A post that STARTS with "C" and a number, like "C22 finding these…", is
+# that chapter: a quick way of typing "Ch22". Only at the very start, with
+# the number straight after the C (or one space), so "C4" in the middle of
+# a sentence, or a word like "Carl", never counts.
+# It's tried last, after every other rule, so a real "ch 9" later in the
+# same post wins.
+# Tripped me up: "C22" in Dungeon Crawler Carl came in untagged, so the
+# Currently box still said Ch 21.
+SHORT_CHAPTER_RE = re.compile(r"^\s*c\s?(\d{1,3})\b(?:\s*(?:-|–|—)\s*(\d{1,3})\b)?", re.IGNORECASE)
+
 
 # A post that STARTS with a named part of the book and a colon:
 #   "Chapter Azriel: …", "Prelude: …", "Prologue: …", "Epilogue: …"
@@ -374,7 +384,8 @@ def find_chapter(text):
         se = SEASON_EPISODE_RE.search(text)
         if se:
             return season_episode(se)
-        m = CHAPTER_RE.search(text) or EPISODE_RE.search(text)
+        # "C22" only as a last resort, so "C4 went off in ch 9" is chapter 9.
+        m = CHAPTER_RE.search(text) or EPISODE_RE.search(text) or SHORT_CHAPTER_RE.match(text)
     if not m:
         return None
     start, end = m.group(1), m.group(2)

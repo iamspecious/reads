@@ -24,6 +24,7 @@ Each tab has its own **Latest** page (newest entries first), **Board**, **Logs**
 - **Each log** has its own page, oldest entry first, so it reads like the journey.
 - **Tap an entry's timestamp** to get a link to that one entry, to share it.
 - **The look:** always dark, whatever the phone's setting. Each half wears its logo's colours: a gradient band behind the header, a soft glow at the top, a gradient border round the Currently box, and its own link and tag colour.
+- **Posting calendar:** under the Currently box on each front page, a calendar like GitHub's contributions: the last 26 weeks, one square per day. A square lights up on a day you posted in that tab, brighter the more you posted (compared with your own busy and quiet days in that tab, so Games and Anime both get bright squares). Above it: how many posts in those 26 weeks. It shows how often you post, with no streaks or goals. The *Rebuild the site daily* action moves it on to the new day just after midnight, even on a day with no posts.
 - **On a computer** (a screen 1000px wide or more) the page spreads out: the Currently box sits beside Latest, a log's cover and details sit beside its entries, and the Logs list is a grid of cards. Phones, and tablets held upright, keep the one-column look.
 
 Names, logos, which types go where, and words like "reading/playing" are all in `_data/sections.yml`. Colours are in `assets/css/reads.css` (`.theme-books` and `.theme-games`). The heading font is Bebas Neue, stored in the repo (free licence in `assets/fonts/OFL.txt`).
@@ -252,6 +253,7 @@ A post gets a chapter tag when it starts with or mentions one of these:
 - `Ch 12`, `Ch. 12`, `ch12`, `Chapter 12`
 - ranges: `Chapter 7 - 9`, `Chapters 12-14`, `Ch 7 to 9` → tagged `7-9`
 - a bare number and a colon at the very start: `31: kiss of life…`, `34-37:`
+- `C22` at the very start (a quick "Ch22"), only when the post names no other chapter: "C4 went off in ch 9" is chapter 9
 - a named part and a colon at the very start: `Chapter Azriel:`, `Prelude:`, `Prologue:`, `Epilogue:`, `Interlude:` → tagged exactly as written, and shown without "Ch" in front
 - **episodes, for shows:** `EP 12`, `Ep. 12`, `ep12`, `Episode 12`, `Episodes 47-49` → on a show's page the tag reads **Ep 12** (books keep **Ch 12**)
 - **a season and an episode together:** `S1 Ep9`, `S1E9`, `Season 2 Episode 3`, `S1 Ep 3-4` → the tag reads **S1 Ep 9**, so the season isn't lost

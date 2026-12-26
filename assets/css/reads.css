@@ -629,6 +629,40 @@ mark { background: color-mix(in srgb, #e06a95 25%, transparent); color: inherit;
 .board-text .chip, .board-text .rating { align-self: flex-start; font-size: 0.75rem; }
 .board-more { margin: 10px 0 0; font-size: 0.85rem; }
 
+/* ── Posting calendar (posting-calendar.html) ──
+   A calendar like GitHub's contributions: 26 columns (weeks) of 7 squares
+   (Monday at the top), the month names along the top and Mon, Wed, Fri
+   down the left. The squares stretch to the width they're given, so they
+   are as big as fit, on a phone or beside Latest on a computer.
+   Shades: a day with no posts is the quiet grey; days with posts are the
+   half's own link colour, from faint (level 1) to full (level 4). */
+/* At most 440px wide: in a wide column (Films, on a computer) the
+   squares would otherwise grow big and heavy. */
+.habit { margin-top: 18px; max-width: 440px; }
+.habit .label { margin: 0 0 8px; }
+/* Two columns (weekday names, squares) and two rows (month names, squares). */
+.habit-body { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 5px; }
+.habit-months { grid-column: 2; display: grid; grid-template-columns: repeat(26, minmax(0, 1fr)); column-gap: 3px;
+                font-size: 0.68rem; color: var(--muted); height: 1.2em; margin-bottom: 3px; }
+/* A month name is wider than one square, so it may run over the next ones. */
+.habit-months span { white-space: nowrap; }
+/* The weekday names stretch to the squares' height, one row per day. */
+.habit-weekdays { grid-column: 1; display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); row-gap: 3px;
+                  font-size: 0.6rem; line-height: 1; color: var(--muted); }
+.habit-weekdays span { display: flex; align-items: center; }
+.habit-grid { grid-column: 2; display: grid; grid-template-columns: repeat(26, minmax(0, 1fr)); grid-template-rows: repeat(7, auto);
+              grid-auto-flow: column; gap: 3px; }
+.habit-day { display: block; aspect-ratio: 1; border-radius: 2px; background: var(--quiet-bg); }
+.habit-l1, .habit-l2, .habit-l3, .habit-l4 { background: var(--accent); }
+.habit-l1 { opacity: 0.3; }
+.habit-l2 { opacity: 0.5; }
+.habit-l3 { opacity: 0.75; }
+.habit-future { visibility: hidden; }
+.habit-key { display: flex; align-items: center; justify-content: flex-end; gap: 3px; margin: 8px 0 0; font-size: 0.7rem; color: var(--muted); }
+.habit-key .habit-day { width: 10px; }
+.habit-key .habit-l0 { margin-left: 4px; }
+.habit-key .habit-l4 { margin-right: 4px; }
+
 /* ── On a computer ──
    On a phone everything is one column, and that's what was showing on big
    screens too: a 640px strip down the middle of a wide monitor, which
@@ -653,11 +687,12 @@ mark { background: color-mix(in srgb, #e06a95 25%, transparent); color: inherit;
   /* minmax(0, 1fr): the right column may shrink, so a wide picture or
      table can never push it wider than the page. */
   .two-col { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 40px; align-items: start; }
-  /* The front page's "Currently" box stays in view while Latest scrolls
-     past. If it's taller than the window, it scrolls inside itself, so
-     nothing in it is ever out of reach. */
-  .side-sticky { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; }
-  .now-box.side { margin-top: 28px; }
+  /* Tripped me up: the left column used to stay in view while Latest
+     scrolled past (position: sticky). With the posting calendar
+     under the "Currently" box, Games (three games and a season card) was
+     taller than the window, and the calendar was cut off at the bottom.
+     Now the column scrolls with the page. */
+  .side > .now-box { margin-top: 28px; }
   /* A log's details in the left column: the cover on top, bigger, with the
      title and facts under it, so long titles don't squeeze into a sliver. */
   .log-cols .log-head { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
