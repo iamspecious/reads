@@ -1,0 +1,11 @@
+---
+date: 2026-12-27 21:33:28 +0100
+log: dungeon-crawler-carl
+chapter: 29
+source_url: https://bsky.app/profile/booksbyspec.bsky.social/post/3n5ohw6a2722b
+videos:
+  - src: "/assets/images/entries/3n5ohw6a2722b-1.mp4"
+    alt: "Effie Trinket: May The Odds Be Ever In Your Favor"
+    gif: true
+---
+Ch29 it's like if Effie was more malicious and had a fake crab body

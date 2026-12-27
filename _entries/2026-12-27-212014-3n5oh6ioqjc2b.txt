@@ -1,0 +1,11 @@
+---
+date: 2026-12-27 21:20:14 +0100
+log: dungeon-crawler-carl
+chapter: 28
+source_url: https://bsky.app/profile/booksbyspec.bsky.social/post/3n5oh6ioqjc2b
+videos:
+  - src: "/assets/images/entries/3n5oh6ioqjc2b-1.mp4"
+    alt: "Jennifer Lawrence as Katniss: Mockingjay"
+    gif: true
+---
+Ch28 Donut doing her best Katniss at the Gamemasters scoring
