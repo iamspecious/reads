@@ -29,12 +29,12 @@ character:
         - {name: "Dark Knight", level: 30}
     - group: Healers
       rows:
-        - {name: "White Mage", level: 65}
+        - {name: "White Mage", level: 66}
         - {name: "Astrologian", level: 30}
     - group: DPS
       rows:
         - {name: "Samurai", level: 50}
-        - {name: "Black Mage", level: 60}
+        - {name: "Black Mage", level: 61}
         - {name: "Arcanist", level: 26}
         - {name: "Red Mage", level: 50}
         - {name: "Blue Mage", level: 12}
@@ -699,6 +699,54 @@ character:
             - {name: "Piety", value: 218}
       gear:
         - {slot: "Weapon", name: "Augmented Ironworks Magitek Rod", item_level: 130, bonuses: "Vitality +52, Intelligence +54, Critical Hit +51, Direct Hit Rate +36"}
+        - {slot: "Head", name: "Augmented Ironworks Hood of Casting", item_level: 130, defense: 56, magic_defense: 98, bonuses: "Vitality +32, Intelligence +33, Determination +22, Spell Speed +31"}
+        - {slot: "Body", name: "Holy Rainbow Shirt of Casting", item_level: 125, defense: 74, magic_defense: 130, bonuses: "Vitality +47, Intelligence +49, Critical Hit +47, Direct Hit Rate +33"}
+        - {slot: "Hands", name: "Wyvernskin Gloves of Casting", item_level: 125, defense: 56, magic_defense: 97, bonuses: "Vitality +30, Intelligence +31, Critical Hit +21, Determination +30"}
+        - {slot: "Legs", name: "Woad Skywicce's Breeches", item_level: 130, defense: 75, magic_defense: 132, bonuses: "Vitality +50, Intelligence +52, Critical Hit +49, Direct Hit Rate +34"}
+        - {slot: "Feet", name: "Wyvernskin Boots of Casting", item_level: 125, defense: 56, magic_defense: 97, bonuses: "Vitality +30, Intelligence +31, Critical Hit +21, Direct Hit Rate +30"}
+        - {slot: "Earrings", name: "Evenstar Earrings", item_level: 110, defense: 1, magic_defense: 1, bonuses: "Vitality +18, Intelligence +20, Determination +21, Direct Hit Rate +15"}
+        - {slot: "Necklace", name: "Mythrite Necklace of Casting", item_level: 125, defense: 1, magic_defense: 1, bonuses: "Vitality +23, Intelligence +24, Determination +17, Direct Hit Rate +24"}
+        - {slot: "Bracelets", name: "Evenstar Armillae", item_level: 110, defense: 1, magic_defense: 1, bonuses: "Vitality +18, Intelligence +20, Critical Hit +15, Determination +21"}
+        - {slot: "Ring", name: "Yeti Fang Ring of Casting", item_level: 125, defense: 1, magic_defense: 1, bonuses: "Vitality +23, Intelligence +24, Spell Speed +17, Direct Hit Rate +24"}
+        - {slot: "Ring", name: "Ring of Divine Death", item_level: 80, defense: 1, magic_defense: 1, bonuses: "Vitality +13, Intelligence +13, Spell Speed +11, Direct Hit Rate +16"}
+    - level: 61
+      class: "Black Mage"
+      date: 2026-12-28
+      picture: /assets/images/characters/final-fantasy-online-black-mage-61.jpg
+      hp: 5971
+      mp: 10000
+      stats:
+        - group: "Attributes"
+          rows:
+            - {name: "Strength", value: 99}
+            - {name: "Dexterity", value: 226}
+            - {name: "Vitality", value: 558}
+            - {name: "Intelligence", value: 610}
+            - {name: "Mind", value: 171}
+        - group: "Offensive"
+          rows:
+            - {name: "Critical Hit", value: 560}
+            - {name: "Determination", value: 371}
+            - {name: "Direct Hit Rate", value: 531}
+        - group: "Defensive"
+          rows:
+            - {name: "Defense", value: 322}
+            - {name: "Magic Defense", value: 559}
+        - group: "Physical"
+          rows:
+            - {name: "Attack Power", value: 99}
+            - {name: "Skill Speed", value: 359}
+        - group: "Mental"
+          rows:
+            - {name: "Attack Magic Potency", value: 610}
+            - {name: "Healing Magic Potency", value: 171}
+            - {name: "Spell Speed", value: 430}
+        - group: "Role"
+          rows:
+            - {name: "Tenacity", value: 355}
+            - {name: "Piety", value: 228}
+      gear:
+        - {slot: "Weapon", name: "Hardsilver Staff", item_level: 133, bonuses: "Vitality +52, Intelligence +55, Critical Hit +52, Determination +36"}
         - {slot: "Head", name: "Augmented Ironworks Hood of Casting", item_level: 130, defense: 56, magic_defense: 98, bonuses: "Vitality +32, Intelligence +33, Determination +22, Spell Speed +31"}
         - {slot: "Body", name: "Holy Rainbow Shirt of Casting", item_level: 125, defense: 74, magic_defense: 130, bonuses: "Vitality +47, Intelligence +49, Critical Hit +47, Direct Hit Rate +33"}
         - {slot: "Hands", name: "Wyvernskin Gloves of Casting", item_level: 125, defense: 56, magic_defense: 97, bonuses: "Vitality +30, Intelligence +31, Critical Hit +21, Determination +30"}
