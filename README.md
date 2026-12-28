@@ -25,6 +25,7 @@ Each tab has its own **Latest** page (newest entries first), **Board**, **Logs**
 - **Tap an entry's timestamp** to get a link to that one entry, to share it.
 - **The look:** always dark, whatever the phone's setting. Each half wears its logo's colours: a gradient band behind the header, a soft glow at the top, a gradient border round the Currently box, and its own link and tag colour.
 - **Posting calendar:** under the Currently box on each front page, a calendar like GitHub's contributions: the last 26 weeks, one square per day. A square lights up on a day you posted in that tab, brighter the more you posted (compared with your own busy and quiet days in that tab, so Games and Anime both get bright squares). Above it: how many posts in those 26 weeks. It shows how often you post, with no streaks or goals. The *Rebuild the site daily* action moves it on to the new day just after midnight, even on a day with no posts.
+- **How long each one took:** a finished book, show or game with both a start and a finish date says how long it took ("Took 8 days"), on its page and on its card in Logs. Both days count, so starting and finishing on the same day is 1 day. Films are left out (one sitting), and so are shows reviewed after watching and books from the reading list, since they have no start date. It's worked out in `_includes/time-taken.html`.
 - **On a computer** (a screen 1000px wide or more) the page spreads out: the Currently box sits beside Latest, a log's cover and details sit beside its entries, and the Logs list is a grid of cards. Phones, and tablets held upright, keep the one-column look.
 
 Names, logos, which types go where, and words like "reading/playing" are all in `_data/sections.yml`. Colours are in `assets/css/reads.css` (`.theme-books` and `.theme-games`). The heading font is Bebas Neue, stored in the repo (free licence in `assets/fonts/OFL.txt`).
@@ -340,6 +341,15 @@ The text, exactly as written.
 ## Checks
 
 The **Check** action runs on every push, including every post from `/new` and every sync. It tests the importer against a pretend Bluesky, and validates every log and entry file: the log exists, the date has a time zone, media files are in the repo, template code is safely wrapped. A red X on the Actions tab names the file that needs fixing. Run it yourself with `python -m unittest discover -s tests`.
+
+## Weekly health check
+
+Every Monday morning the *Weekly health check* action looks for anything broken (`scripts/check_site_health.py`):
+
+- **Every page and file on the live site.** It follows every link from the front page and asks for every picture, video, stylesheet and script. Anything that doesn't load is listed with a page that uses it. Links to other websites aren't checked.
+- **Every automatic job**, including GitHub's own site build: its latest run must have worked, a job on a timer must have run in the last 2 days, and GitHub mustn't have switched it off (it does that by itself after 60 days with no activity in the repo).
+
+If it finds something, it opens a GitHub issue labelled *weekly check* and assigns it to you, so GitHub emails you. While it's still open, each week's check updates that issue instead of opening another, and the first check that finds nothing closes it. If nothing's wrong, you hear nothing. To run it now: Actions tab, *Weekly health check*, Run workflow.
 
 ## If something looks wrong
 

@@ -67,7 +67,12 @@
         {% if log.rating %}{% include rating.html value=log.rating %}{% endif %}
         {% comment %} Books added from the reading list have no entries, so the count only shows when there's something to count. {% endcomment %}
         {% if n > 0 %}<span>{{ n }} {% if n == 1 %}entry{% else %}entries{% endif %}</span>{% endif %}
-        {% if log.started %}<span>Since {{ log.started | date: "%b %Y" }}</span>{% endif %}
+        {% comment %}
+          A finished one says how long it took ("Took 8 days", see time-taken.html).
+          Anything else with a start date says when it started.
+        {% endcomment %}
+        {% capture took %}{% include time-taken.html log=log %}{% endcapture %}{% assign took = took | strip %}
+        {% if took != "" %}<span>Took {{ took }}</span>{% elsif log.started %}<span>Since {{ log.started | date: "%b %Y" }}</span>{% endif %}
       </span>
     </li>
   {% else %}
