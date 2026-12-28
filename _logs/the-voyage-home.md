@@ -6,6 +6,6 @@ status: planned
 started:
 finished:
 tags: ["Myth retelling"]
-series: "Women of Troy"
+series: "The Women of Troy"
 series_number: 3
 ---

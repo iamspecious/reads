@@ -77,7 +77,7 @@ Where it comes from (`scripts/fetch_series.py`, after every sync):
 
 - **Books:** Wikidata, and only if both the title and the author match, so a comic called "The Martian" can't claim Andy Weir's book.
 - **Anime:** nothing is looked up. Logs with the same name once "Season 2" or "Part 1" is taken off are one show, numbered by season.
-- **By hand:** Wikidata doesn't know every series (Stephen Fry's Greek myths, Pat Barker's Troy books, A Court of Splintered Harmony), and some sequels don't say "Season 2" (Tokyo Ghoul √A). Those have `series:` and `series_number:` lines written into the log, and the script never changes a log that already has a `series:` line.
+- **By hand:** Wikidata doesn't know every series (Stephen Fry's Greek myths, Pat Barker's Troy books, A Court of Splintered Harmony), and some sequels don't say "Season 2" (Tokyo Ghoul √A). Those have `series:` and `series_number:` lines written into the log, with the publisher's name for the series, and the script never changes a log that already has a `series:` line.
 
 Numbers show only for books, and only whole ones: Wikidata numbers some in-between books like 3.1, so those keep their place without a number. Books Wikidata has no series for are listed in `scripts/.series-not-found.txt` (most books aren't in a series); delete a line to look again.
 
