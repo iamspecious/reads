@@ -224,15 +224,16 @@ character:
 
 Open **/reads/new/** (add it to your home screen). It's one page:
 
-1. **What are you reading or playing?** Tap the book or game. Ones marked `reading` are at the top.
+1. **What are you reading, playing or watching?** Tap the book, game or show. Ones on the go are at the top (a show you're watching too, so episode notes can go in here when Bluesky is down).
 2. Not there? Tap **Something else…** and pick another log, or **Start a new book, game or show**.
-3. Write. The chapter is filled in with the last one you logged.
+3. Write. The chapter (or episode, for a show) is filled in with the last one you logged. For a show, write it the way you do on Bluesky ("S2 Ep 30") so the episode bar moves on.
 4. Tap **Post**. GitHub opens with the file filled in. Tap **Commit changes**. It's on the site a minute or two later.
 
 You need to be signed in to GitHub in that browser or the GitHub app.
 
 - **Starting something new:** fill in the title, author/studio and type (and the Bluesky thread link if you're posting it there), and tap *Save the new log on GitHub*. Commit, then come back to `/new`: the write screen is ready for the first entry. Two quick commits, only when you start something.
 - **Finished?** First sync your last Bluesky posts in (**Sync from Bluesky**), because syncing stops once a book is finished. Then on the write screen, *Finished this one?* opens the log's file on GitHub. Change `status: reading` to `status: finished`, fill in `finished:` with the date, add `rating: 4` (out of 5; decimals like `2.53` are fine), and commit. Or just ask Claude to close it for you. The rating shows as stars on the book's page and in the Logs list.
+- **Posted here instead of Bluesky?** A note added here isn't on Bluesky, so don't post the same one there later, or it shows twice. If you do, ask Claude to take the copy from here off.
 - **Lost a post?** If the commit didn't go through (lost signal, tapped away), `/new` shows *Didn't commit it? Bring it back* for a day.
 - **Sync from Bluesky** and **Sync from Letterboxd** (bottom of `/new`, and the **Sync:** line at the foot of every Books and Films page): each opens its sync on GitHub. Tap **Run workflow** twice and new things appear a minute or two later. Bluesky brings in books and show reviews; Letterboxd brings in films.
 

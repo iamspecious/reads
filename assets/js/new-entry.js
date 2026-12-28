@@ -179,7 +179,7 @@
     $('reading-list').hidden = none;
     $('show-others').hidden = none;
     $('others').hidden = !none;
-    if (none) $('others').querySelector('.step-q').textContent = 'What are you reading or playing?';
+    if (none) $('others').querySelector('.step-q').textContent = 'What are you reading, playing or watching?';
     renderLastSent();
     show('step-pick');
   }
@@ -214,8 +214,13 @@
   function chooseLog(l) {
     current = l;
     // The number box is "Season" for games played in seasons (Wild Rift
-    // ranked), "Chapter" for everything else. Same box, same file field.
-    $('chapter-label').textContent = l.progress === 'season' ? 'Season' : 'Chapter';
+    // ranked), "Episode" for a show, "Chapter" for everything else. Same
+    // box, same file field.
+    // Tripped me up: it said "Chapter" for anime too, so the page looked
+    // like it was only for books, and Spec didn't know episode notes could
+    // go in here while Bluesky was down.
+    var isShow = l.type === 'show' || l.type === 'anime';
+    $('chapter-label').textContent = l.progress === 'season' ? 'Season' : isShow ? 'Episode' : 'Chapter';
     $('w-title').textContent = l.title + (l.creator ? ' — ' + l.creator : '');
     $('w-last').textContent = l.pending ? 'New log. If you tapped Commit for it on GitHub, you’re all set to write the first entry.'
       : l.count ? 'Last entry ' + l.lastDate + (l.lastChapter ? ', ' + label(l) + l.lastChapter : '') + ': “' + l.lastText + '”'
