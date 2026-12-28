@@ -1,0 +1,22 @@
+---
+date: 2026-12-28 11:31:00 +0100
+log: league-of-legends-wild-rift
+chapter: 23
+matches:
+  - result: loss
+    champion: Yuumi
+    kda: [1, 1, 16]
+    mode: Ranked
+    duration: "18:37"
+    gold: 11582
+    score: 513
+    badge: SVP
+  - result: win
+    champion: Yuumi
+    kda: [2, 2, 22]
+    mode: Ranked
+    duration: "19:50"
+    gold: 12642
+    score: 600
+    badge: MVP
+---
