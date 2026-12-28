@@ -29,17 +29,16 @@
   or more logs in this half, each in order (see series-list.html). Ones
   on the wish list count too, so a series with one read and one still to
   read shows up. The filter buttons below only change the list under
-  them, so the series cards are plain boxes, never "log-card"s.
+  them, so the series cards are plain boxes, never "log-card"s. Each one
+  starts closed, showing only its name and how many (Spec asked for that:
+  see series-list.html).
 {% endcomment %}
 {% assign series_names = sec_all_logs | where_exp: "l", "l.series" | map: "series" | uniq | sort %}
 {% capture series_cards %}
   {% for name in series_names %}
     {% assign members = sec_all_logs | where: "series", name %}
     {% if members.size > 1 %}
-    <li class="series-card">
-      <h3 class="series-name">{{ name }}</h3>
-      {% include series-list.html series=name type=members.first.type %}
-    </li>
+    <li>{% include series-list.html series=name type=members.first.type heading=name class="series-card" %}</li>
     {% endif %}
   {% endfor %}
 {% endcapture %}

@@ -52,15 +52,13 @@ layout: default
   {% endif %}
   {% comment %}
     The other books in its series (or seasons of its show), in order, when
-    Spec has logged more than one of them. See series-list.html.
+    Spec has logged more than one of them. It starts closed (see
+    series-list.html); the "Series" line above always shows.
   {% endcomment %}
   {% if page.series %}
     {% assign same_series = site.logs | where: "series", page.series | where: "type", page.type %}
     {% if same_series.size > 1 %}
-    <section class="log-series" aria-labelledby="series-h">
-      <h2 class="label" id="series-h">In this series</h2>
-      {% include series-list.html series=page.series type=page.type current=page.slug %}
-    </section>
+    {% include series-list.html series=page.series type=page.type current=page.slug heading="In this series" class="log-series" %}
     {% endif %}
   {% endif %}
   {% comment %} Anything written in the body of the log file (an optional note) shows here. {% endcomment %}

@@ -630,10 +630,19 @@ mark { background: color-mix(in srgb, #e06a95 25%, transparent); color: inherit;
 .board-more { margin: 10px 0 0; font-size: 0.85rem; }
 
 /* ── Series (series-list.html): one series' books, or one show's seasons, in order ──
-   On a log page it sits in the side column under the details; on Logs,
-   each series is a card like the log cards, above the list. */
+   Each series is a <details> box that starts closed: one line with its
+   name and how many, and a chevron that turns when it opens. On a log
+   page it sits in the side column under the details; on Logs, each
+   series is a card like the log cards, above the list. */
+.series-box summary { display: flex; align-items: baseline; gap: 8px; cursor: pointer; list-style: none; }
+.series-box summary::-webkit-details-marker { display: none; }
+.series-box summary::after { content: "›"; margin-left: auto; color: var(--muted); font-size: 1.2rem; line-height: 1; transition: transform 0.15s; }
+.series-box[open] summary::after { transform: rotate(90deg); }
+.series-box summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.series-count { color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
+.series-box[open] .series-list { margin-top: 10px; }
 .log-series { margin-top: 16px; }
-.log-series .label { margin: 0 0 6px; }
+.log-series .series-name { font: 400 1.15rem/1 var(--display); letter-spacing: 0.06em; color: var(--muted); }
 .series-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }
 .series-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 /* Numbers line up in a column, so #5, #6, #7 read down the left. */
@@ -644,9 +653,9 @@ mark { background: color-mix(in srgb, #e06a95 25%, transparent); color: inherit;
 .status-planned { background: var(--quiet-bg); color: var(--muted); }
 .series-section { margin: 0 0 24px; }
 .series-section .label { margin: 0 0 10px; }
-.series-cards { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
-.series-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 14px 16px; }
-.series-name { margin: 0 0 10px; font-size: 1.05rem; line-height: 1.3; }
+.series-cards { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.series-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 12px 16px; }
+.series-card .series-name { font-weight: 700; font-size: 1rem; line-height: 1.3; color: var(--ink); }
 .log-card-series { color: var(--muted); font-size: 0.85rem; }
 
 /* ── Posting calendar (posting-calendar.html) ──
@@ -720,7 +729,8 @@ mark { background: color-mix(in srgb, #e06a95 25%, transparent); color: inherit;
   .log-cols .log-poster { display: block; width: 180px; margin-top: 24px; }
   .log-cols .main-col { padding-top: 28px; }
   .log-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .series-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* align-items: start, so opening one series card doesn't stretch the cards beside it. */
+  .series-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
   /* The page is wide enough for the Board now, so it no longer needs to
      step out of the column (see "Board" above), and it lines up with its
      title. */

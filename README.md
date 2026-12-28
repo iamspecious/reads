@@ -69,8 +69,8 @@ Anything that couldn't be found (mostly small indie books) is listed in `scripts
 
 Books in the same series, and the seasons of one show, are shown together, in order:
 
-- **On Logs**, a *Series* section at the top has a card for each series with two or more logs, wish-list ones included. Throne of Glass, for example, lists #5 Empire of Storms, #6 Tower of Dawn and #7 Kingdom of Ash, each with its status. A show's card just says "Season 1", "Season 2", since the heading already names the show.
-- **On a log's page**, the details say which series it's in ("Throne of Glass #6"), and *In this series* lists the rest.
+- **On Logs**, a *Series* section at the top has a card for each series with two or more logs, wish-list ones included. Each card starts closed, showing just the name and how many ("Throne of Glass, 3 books"); tap it to open it. Throne of Glass, for example, then lists #5 Empire of Storms, #6 Tower of Dawn and #7 Kingdom of Ash, each with its status. A show's card just says "Season 1", "Season 2", since the heading already names the show.
+- **On a log's page**, the details say which series it's in ("Throne of Glass #6"), and *In this series* (also closed until tapped) lists the rest.
 - **On each card in Logs**, the series name sits under the author.
 
 Where it comes from (`scripts/fetch_series.py`, after every sync):

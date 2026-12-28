@@ -86,7 +86,7 @@ Anime has its own tab, **Anime by Spec** (`anime:` in `_data/sections.yml`; its 
 
 ## Series
 
-`series:` and `series_number:` in a log group a series' books (or one show's seasons) on Logs and on each log page (`_includes/series-list.html`; which numbers show is in `_includes/series-number.html`). `scripts/fetch_series.py` fills them in after each sync: Wikidata for books (title AND author must match), the season in the title for anime. It never changes a log that already has `series:`, so when Wikidata doesn't know a series or numbers it oddly, write the two lines by hand. The A Court of Thorns and Roses books use the shops' numbering (Frost and Starlight 4, Silver Flames 5, Splintered Harmony 6), not Wikidata's 3.1 and 4.
+`series:` and `series_number:` in a log group a series' books (or one show's seasons) on Logs and on each log page (`_includes/series-list.html`; which numbers show is in `_includes/series-number.html`). Each series list starts closed: Spec asked for that, because a series only matters when it's what you're looking for. `scripts/fetch_series.py` fills them in after each sync: Wikidata for books (title AND author must match), the season in the title for anime. It never changes a log that already has `series:`, so when Wikidata doesn't know a series or numbers it oddly, write the two lines by hand. The A Court of Thorns and Roses books use the shops' numbering (Frost and Starlight 4, Silver Flames 5, Splintered Harmony 6), not Wikidata's 3.1 and 4.
 
 ## Character cards
 
