@@ -8,6 +8,7 @@ finished: 2026-12-18
 rating: 3
 poster: "/assets/images/films/sword-art-online-season-2.jpg"
 anilist: https://anilist.co/anime/20594
+episodes: 24
 tags: ["Ceunchyroll"]
 genres: ["Action", "Adventure", "Fantasy", "Sci-fi"]
 series: "Sword Art Online"

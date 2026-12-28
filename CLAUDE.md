@@ -38,6 +38,7 @@ This is **Books by Spec**, **Tech by Spec**, **Films by Spec** and **Anime by Sp
 | New books from Bluesky openers | `scripts/discover_books.py` (runs at the start of every sync) |
 | Posting calendar on each front page (like GitHub's, no streaks) | `_includes/posting-calendar.html` (built with the site; the *Rebuild the site daily* action moves it on each day) |
 | Series (books of one series, seasons of one show) | `scripts/fetch_series.py`, `_includes/series-list.html` |
+| Episode progress for shows being watched | `scripts/fetch_episode_counts.py`, `_includes/episode-progress.html` |
 | Weekly health check (broken pages or pictures, failed or stopped jobs; opens an issue for Spec) | `scripts/check_site_health.py`, run by the *Weekly health check* action |
 | Films from Letterboxd | `scripts/sync_letterboxd.py` (the *Sync Letterboxd* action; posters in `assets/images/films/`) |
 
@@ -86,7 +87,11 @@ Anime has its own tab, **Anime by Spec** (`anime:` in `_data/sections.yml`; its 
 
 ## Series
 
-`series:` and `series_number:` in a log group a series' books (or one show's seasons) on Logs and on each log page (`_includes/series-list.html`; which numbers show is in `_includes/series-number.html`). Each series list starts closed: Spec asked for that, because a series only matters when it's what you're looking for. `scripts/fetch_series.py` fills them in after each sync: Wikidata for books (title AND author must match), the season in the title for anime. It never changes a log that already has `series:`, so when Wikidata doesn't know a series or numbers it oddly, write the two lines by hand. The A Court of Thorns and Roses books use the shops' numbering (Frost and Starlight 4, Silver Flames 5, Splintered Harmony 6), not Wikidata's 3.1 and 4.
+`series:` and `series_number:` in a log group a series' books (or one show's seasons) on Logs and on each log page (`_includes/series-list.html`; which numbers show is in `_includes/series-number.html`). Each series list starts closed: Spec asked for that, because a series only matters when it's what you're looking for. `scripts/fetch_series.py` fills them in after each sync: Wikidata for books (title AND author must match), the season in the title for anime. It never changes a log that already has `series:`, so when Wikidata doesn't know a series or numbers it oddly, write the two lines by hand. The A Court of Thorns and Roses books use the shops' numbering (Frost and Starlight 4, Silver Flames 5, Splintered Harmony 6), not Wikidata's 3.1 and 4. A series name written by hand is the publisher's (Penguin's "Stephen Fry's Greek Myths" and "The Women of Troy"): Spec asked for the real names, so look them up. A sequel that is its own manga and anime, set later, is its own series: Spec keeps Cardcaptor Sakura and Cardcaptor Sakura: Clear Card apart (Spec's example of the difference: Naruto and Naruto Shippuden). Seasons of one show are grouped, even with a name of their own: Spec confirmed Tokyo Ghoul √A is Tokyo Ghoul's second season.
+
+## Episode progress
+
+A show being watched gets a bar and "3 of 12 episodes" (`_includes/episode-progress.html`, in the Currently box and the log's facts). The count is `episodes:` in the log, from AniList by the log's `anilist:` link (`scripts/fetch_episode_counts.py`, after each sync; never overwrites). The episode is the newest entry's `chapter:`. Some shows keep counting across seasons (SpyXFamily Season 2 is episodes 26 to 37) and Spec's posts use those numbers, so a number above the season's count has the earlier seasons in its series taken off. AniList splits some seasons into parts: SpyXFamily's log covers all 25 episodes of season 1, so its `episodes: 25` is written by hand. If a bar looks wrong, compare the season's posted episode numbers with the earlier seasons' counts.
 
 ## Character cards
 

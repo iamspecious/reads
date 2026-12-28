@@ -8,6 +8,7 @@ finished: 2026-12-18
 rating: 0
 poster: "/assets/images/films/sword-art-online-season-4.jpg"
 anilist: https://anilist.co/anime/108759
+episodes: 12
 tags: ["Crunchyroll"]
 genres: ["Action", "Adventure", "Drama", "Fantasy"]
 series: "Sword Art Online"

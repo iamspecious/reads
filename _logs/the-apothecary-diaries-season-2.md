@@ -8,6 +8,7 @@ finished: 2026-12-18
 rating: 3
 poster: "/assets/images/films/the-apothecary-diaries-season-2.jpg"
 anilist: https://anilist.co/anime/176301
+episodes: 24
 tags: ["Crunchyroll"]
 genres: ["Seinen", "Drama", "Mystery"]
 series: "The Apothecary Diaries"

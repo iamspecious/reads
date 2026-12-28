@@ -8,6 +8,7 @@ finished:
 release: "2026"
 poster: "/assets/images/films/the-100-girlfriend-s-who-really-really-really-love-you-season-3.jpg"
 anilist: https://anilist.co/anime/200637
+episodes: 12
 tags: ["Crunchyroll"]
 genres: ["Seinen", "Comedy", "Romance"]
 series: "The 100 Girlfriends Who Really, Really, Really, Love You!"

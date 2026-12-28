@@ -8,6 +8,7 @@ finished: 2026-12-18
 rating: 3.5
 poster: "/assets/images/films/that-time-i-got-reincarnated-as-a-slime-season-2.jpg"
 anilist: https://anilist.co/anime/108511
+episodes: 12
 tags: ["Crunchyroll."]
 genres: ["Shonen", "Action", "Adventure", "Comedy"]
 series: "That Time I Got Reincarnated As A Slime"

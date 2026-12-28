@@ -57,6 +57,8 @@
         <span>{{ le.size }} {% if le.size == 1 %}entry{% else %}entries{% endif %}</span>
         {% if l.started %}<span>Since {{ l.started | date: "%-d %b" }}</span>{% endif %}
       </span>
+      {% comment %} A show also gets a bar for how far through the season Spec is (episode-progress.html). {% endcomment %}
+      {% include episode-progress.html log=l %}
       {% endif %}
     </a>
   {% endfor %}

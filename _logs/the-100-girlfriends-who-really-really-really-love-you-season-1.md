@@ -8,6 +8,7 @@ finished: 2026-12-19
 rating: 4
 poster: "/assets/images/films/the-100-girlfriends-who-really-really-really-love-you-season-1.png"
 anilist: https://anilist.co/anime/162694
+episodes: 12
 tags: ["Crunchyroll"]
 genres: ["Seinen", "Comedy", "Romance"]
 series: "The 100 Girlfriends Who Really, Really, Really, Love You!"

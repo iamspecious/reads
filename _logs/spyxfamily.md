@@ -7,6 +7,7 @@ started: 2026-12-22
 release: "2022"
 poster: "/assets/images/films/spyxfamily.jpg"
 anilist: https://anilist.co/anime/140960
+episodes: 25
 tags: ["Crunchyroll"]
 ignore_scores_in: ["3n5aqkcnv6k2z"]
 genres: ["Shonen", "Action", "Comedy", "Slice of life"]

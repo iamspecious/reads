@@ -7,7 +7,7 @@ started:
 finished:
 rating: 3
 tags: ["Historical Fiction"]
-series: "Women of Troy"
+series: "The Women of Troy"
 series_number: 2
 poster: "/assets/images/covers/women-of-troy.jpg"
 ---

@@ -8,6 +8,7 @@ finished: 2026-12-18
 rating: 3.5
 poster: "/assets/images/films/that-time-i-got-reincarnated-as-a-slime-season-3.jpg"
 anilist: https://anilist.co/anime/156822
+episodes: 24
 tags: ["Crunchyroll"]
 genres: ["Shonen", "Action", "Adventure", "Comedy"]
 series: "That Time I Got Reincarnated As A Slime"

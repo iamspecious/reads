@@ -8,6 +8,7 @@ finished: 2026-12-18
 rating: 1.5
 poster: "/assets/images/films/sword-art-online-season-3.jpg"
 anilist: https://anilist.co/anime/100182
+episodes: 24
 tags: ["Crunchyroll"]
 genres: ["Action", "Adventure", "Fantasy", "Sci-fi"]
 series: "Sword Art Online"

@@ -36,6 +36,9 @@ layout: default
     {% comment %} How long it took, from the two dates above (see time-taken.html). Only finished books, shows and games get it. {% endcomment %}
     {% capture took %}{% include time-taken.html log=page %}{% endcapture %}{% assign took = took | strip %}
     {% if took != "" %}<div><dt>Took</dt><dd>{{ took }}</dd></div>{% endif %}
+    {% comment %} A show on the go: how far through the season (episode-progress.html). {% endcomment %}
+    {% capture progress %}{% include episode-progress.html log=page %}{% endcapture %}{% assign progress = progress | strip %}
+    {% if progress != "" %}<div><dt>Progress</dt><dd>{{ progress }}</dd></div>{% endif %}
     {% if page.rating %}<div><dt>Rating</dt><dd>{% include rating.html value=page.rating %}</dd></div>{% endif %}
     {% if log_entries.size > 0 %}<div><dt>Entries</dt><dd>{{ log_entries.size }}</dd></div>{% endif %}
     {% if page.series %}<div><dt>Series</dt><dd>{{ page.series }} {% include series-number.html log=page %}</dd></div>{% endif %}

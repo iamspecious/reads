@@ -8,6 +8,7 @@ finished: 2026-12-18
 rating: 4
 poster: "/assets/images/films/sword-art-online-season-1.jpg"
 anilist: https://anilist.co/anime/11757
+episodes: 25
 tags: ["Crunchyroll"]
 genres: ["Action", "Adventure", "Fantasy", "Romance"]
 series: "Sword Art Online"
