@@ -1,0 +1,31 @@
+{% comment %}
+  time-taken.html — how long Spec took over one book, show or game, like
+  "8 days". Used on each log page and on the cards in Logs.
+  Give it the log, for example: include time-taken.html log=page
+
+  It prints nothing unless the log is finished and has both a start date
+  and a finish date, because without both we don't know how long it took:
+  - Films are left out. Spec watches a film in one sitting, so it would
+    always say 1 day, and Spec asked to skip them.
+  - Shows reviewed after watching have no start date (the review is the
+    only post), so they're left out by themselves.
+  - Books from the reading list have no dates at all, so they're left out
+    by themselves too.
+
+  Both days count: started and finished on the same day is "1 day", and
+  10 to 17 November is "8 days", the way you'd count it on a calendar.
+
+  The dates are always plain days (midnight), so the gap between them is
+  always a whole number of days. Tripped me up: I first rounded to the
+  nearest day in case a date was written in quotes, but a quoted date
+  breaks the whole build anyway (feed.xml can't sort it with the others),
+  so that case can't reach this page.
+{% endcomment %}
+{%- assign tt_log = include.log -%}
+{%- if tt_log.status == "finished" and tt_log.started and tt_log.finished and tt_log.type != "film" -%}
+{%- assign tt_from = tt_log.started | date: "%s" | plus: 0 -%}
+{%- assign tt_to = tt_log.finished | date: "%s" | plus: 0 -%}
+{%- assign tt_days = tt_to | minus: tt_from | divided_by: 86400 | plus: 1 -%}
+{%- comment -%} A finish date before the start date is a typo: show nothing rather than a nonsense number. {%- endcomment -%}
+{%- if tt_days > 0 -%}{{ tt_days }} {% if tt_days == 1 %}day{% else %}days{% endif %}{%- endif -%}
+{%- endif -%}

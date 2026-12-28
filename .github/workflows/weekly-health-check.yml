@@ -1,0 +1,63 @@
+# weekly-health-check.yml — once a week, look for anything broken on the
+# site, and tell Spec through a GitHub issue.
+#
+# Why: the site runs on automatic jobs that break quietly. The top of
+# scripts/check_site_health.py says what's checked and why.
+#
+# What happens after the check:
+#  - something's wrong and no issue is open: open one, assigned to Spec, so
+#    GitHub emails them (if their GitHub notifications go to email, which
+#    is the default);
+#  - something's wrong and last week's issue is still open: replace its
+#    list and add a short comment, so there's never a pile of issues;
+#  - nothing's wrong and an issue is open: close it with a note;
+#  - nothing's wrong and no issue is open: nothing at all.
+#
+# It only reads the site and the repo. The token is the one GitHub gives
+# every run by itself; nothing is stored.
+
+name: Weekly health check
+
+on:
+  schedule:
+    # Mondays at 06:41 UTC (07:41 in Berlin in winter). Not on the hour,
+    # because GitHub's timers are busiest then and run late.
+    - cron: "41 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read   # to read the script and _config.yml
+  actions: read    # to see how the other jobs' latest runs went
+  issues: write    # to open, update or close the issue
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Look for broken pages, files and jobs
+        run: python scripts/check_site_health.py health-report.md
+      - name: Open, update or close the issue
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          label="weekly check"
+          open=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')
+          if [ -s health-report.md ]; then
+            if [ -n "$open" ]; then
+              gh issue edit "$open" --body-file health-report.md
+              gh issue comment "$open" --body "This week's check still found problems. The list above is up to date."
+            else
+              gh label create "$label" --color FBCA04 --description "Opened by the weekly health check" --force
+              gh issue create --title "Something on the site needs fixing" --body-file health-report.md --label "$label" --assignee "$OWNER"
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "This week's check found nothing wrong, so this is closed."
+          fi
