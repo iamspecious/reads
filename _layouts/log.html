@@ -38,6 +38,7 @@ layout: default
     {% if took != "" %}<div><dt>Took</dt><dd>{{ took }}</dd></div>{% endif %}
     {% if page.rating %}<div><dt>Rating</dt><dd>{% include rating.html value=page.rating %}</dd></div>{% endif %}
     {% if log_entries.size > 0 %}<div><dt>Entries</dt><dd>{{ log_entries.size }}</dd></div>{% endif %}
+    {% if page.series %}<div><dt>Series</dt><dd>{{ page.series }} {% include series-number.html log=page %}</dd></div>{% endif %}
   </dl>
   {% if page.bluesky_thread %}<p class="log-thread"><a href="{{ page.bluesky_thread }}" rel="noopener">Thread on Bluesky ↗</a></p>{% endif %}
   {% if page.anilist %}<p class="log-thread"><a href="{{ page.anilist }}" rel="noopener">On AniList ↗</a></p>{% endif %}
@@ -48,6 +49,17 @@ layout: default
   {% endcomment %}
   {% if page.genres.size > 0 or page.tags.size > 0 or page.sample %}
     <p class="log-tags">{% if page.sample %}<span class="chip">Sample</span>{% endif %}{% if page.genres.size > 0 %}{% include genre-chips.html log=page %}{% endif %}{% for t in page.tags %}<span class="chip chip-quiet">{{ t }}</span>{% endfor %}</p>
+  {% endif %}
+  {% comment %}
+    The other books in its series (or seasons of its show), in order, when
+    Spec has logged more than one of them. It starts closed (see
+    series-list.html); the "Series" line above always shows.
+  {% endcomment %}
+  {% if page.series %}
+    {% assign same_series = site.logs | where: "series", page.series | where: "type", page.type %}
+    {% if same_series.size > 1 %}
+    {% include series-list.html series=page.series type=page.type current=page.slug heading="In this series" class="log-series" %}
+    {% endif %}
   {% endif %}
   {% comment %} Anything written in the body of the log file (an optional note) shows here. {% endcomment %}
   {% assign note = content | strip %}

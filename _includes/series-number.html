@@ -1,0 +1,14 @@
+{%- comment -%}
+  series-number.html — a log's place in its series, like "#5", or nothing.
+  Give it the log: include series-number.html log=page
+  Only a book gets one, and only a whole number: a show's seasons already
+  say "Season 2" in their titles, and Wikidata numbers some in-between
+  books like 3.1, which would only puzzle people (those keep their place
+  in the order, without a number). Used by series-list.html, the log page
+  and the cards in Logs, so the rule lives in one place.
+{%- endcomment -%}
+{%- assign sn_log = include.log -%}
+{%- if sn_log.type == "book" and sn_log.series_number -%}
+{%- assign sn_whole = sn_log.series_number | round -%}
+{%- if sn_log.series_number == sn_whole -%}#{{ sn_log.series_number }}{%- endif -%}
+{%- endif -%}

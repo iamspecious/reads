@@ -6,5 +6,7 @@ status: planned
 started:
 finished:
 tags: ["Sports/dark YA"]
+series: "All for the Game"
+series_number: 1
 poster: "/assets/images/covers/the-foxhole-court.jpg"
 ---

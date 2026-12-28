@@ -19,9 +19,36 @@
   The TBR / wish list ("planned") lives on the Board page, not here, so the
   long list of books still to read doesn't bury the ones actually read.
 {% endcomment %}
+{% assign sec_all_logs = sec_logs %}
 {% assign sec_logs = sec_logs | where_exp: "l", "l.status != 'planned'" %}
 
 <h1 class="page-title">Logs</h1>
+
+{% comment %}
+  Series first: every series (or show with several seasons) that has two
+  or more logs in this half, each in order (see series-list.html). Ones
+  on the wish list count too, so a series with one read and one still to
+  read shows up. The filter buttons below only change the list under
+  them, so the series cards are plain boxes, never "log-card"s. Each one
+  starts closed, showing only its name and how many (Spec asked for that:
+  see series-list.html).
+{% endcomment %}
+{% assign series_names = sec_all_logs | where_exp: "l", "l.series" | map: "series" | uniq | sort %}
+{% capture series_cards %}
+  {% for name in series_names %}
+    {% assign members = sec_all_logs | where: "series", name %}
+    {% if members.size > 1 %}
+    <li>{% include series-list.html series=name type=members.first.type heading=name class="series-card" %}</li>
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% assign series_cards = series_cards | strip %}
+{% if series_cards != "" %}
+<section class="series-section" aria-labelledby="series-h">
+  <h2 class="label" id="series-h">Series</h2>
+  <ul class="series-cards">{{ series_cards }}</ul>
+</section>
+{% endif %}
 
 <form class="filters" id="log-filters" hidden aria-label="Filter logs">
   {% comment %}
@@ -58,6 +85,8 @@
     <li class="log-card" data-type="{{ log.type }}" data-status="{{ log.status }}">
       <a class="log-card-title" href="{{ log.url | relative_url }}">{{ log.title }}</a>
       <span class="log-card-creator">{{ log.creator | default: log.year }}</span>
+      {% comment %} Its series, so books of one series are easy to spot in the list. {% endcomment %}
+      {% if log.series %}<span class="log-card-series">{{ log.series }} {% include series-number.html log=log %}</span>{% endif %}
       {% include genre-chips.html log=log limit=3 %}
       <span class="log-card-meta">
         <span class="status status-{{ log.status }}">{% include status-label.html status=log.status %}</span>

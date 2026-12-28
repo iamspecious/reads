@@ -10,5 +10,7 @@ poster: "/assets/images/films/sword-art-online-season-2.jpg"
 anilist: https://anilist.co/anime/20594
 tags: ["Ceunchyroll"]
 genres: ["Action", "Adventure", "Fantasy", "Sci-fi"]
+series: "Sword Art Online"
+series_number: 2
 bluesky_thread: https://bsky.app/profile/filmbyspec.bsky.social/post/3n4wmfsyzkc2d
 ---

@@ -65,6 +65,22 @@ They're also searchable: search "thriller" and the thrillers come up. They're lo
 
 Anything that couldn't be found (mostly small indie books) is listed in `scripts/.genres-not-found.txt`; delete a line to try again, or ask Claude to fill one in. To change a log's genres, edit its `genres:` line.
 
+## Series
+
+Books in the same series, and the seasons of one show, are shown together, in order:
+
+- **On Logs**, a *Series* section at the top has a card for each series with two or more logs, wish-list ones included. Each card starts closed, showing just the name and how many ("Throne of Glass, 3 books"); tap it to open it. Throne of Glass, for example, then lists #5 Empire of Storms, #6 Tower of Dawn and #7 Kingdom of Ash, each with its status. A show's card just says "Season 1", "Season 2", since the heading already names the show.
+- **On a log's page**, the details say which series it's in ("Throne of Glass #6"), and *In this series* (also closed until tapped) lists the rest.
+- **On each card in Logs**, the series name sits under the author.
+
+Where it comes from (`scripts/fetch_series.py`, after every sync):
+
+- **Books:** Wikidata, and only if both the title and the author match, so a comic called "The Martian" can't claim Andy Weir's book.
+- **Anime:** nothing is looked up. Logs with the same name once "Season 2" or "Part 1" is taken off are one show, numbered by season.
+- **By hand:** Wikidata doesn't know every series (Stephen Fry's Greek myths, Pat Barker's Troy books, A Court of Splintered Harmony), and some sequels don't say "Season 2" (Tokyo Ghoul √A). Those have `series:` and `series_number:` lines written into the log, and the script never changes a log that already has a `series:` line.
+
+Numbers show only for books, and only whole ones: Wikidata numbers some in-between books like 3.1, so those keep their place without a number. Books Wikidata has no series for are listed in `scripts/.series-not-found.txt` (most books aren't in a series); delete a line to look again.
+
 ## Films (from Letterboxd)
 
 The **Films** tab (Films by Spec) fills itself from your Letterboxd diary (letterboxd.com/filmsbyspec). Every 30 minutes the *Sync Letterboxd* action reads your public Letterboxd feed. No password or key is needed. For each film you log there:

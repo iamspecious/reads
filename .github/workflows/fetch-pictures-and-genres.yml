@@ -4,6 +4,8 @@
 #  - covers: books (Open Library) and wish-listed games (Steam, Wikipedia)
 #    that don't have a cover yet (scripts/fetch_covers.py)
 #  - genres: for anything without them yet (scripts/fetch_genres.py)
+#  - series: which series a book is in, and which seasons are one show
+#    (scripts/fetch_series.py)
 # Each script explains how and why. (It used to be called
 # fetch-champions.yml, back when champions were all it did; it was renamed
 # so the name says what it does.)
@@ -52,12 +54,14 @@ jobs:
       # hand to catch up on everything at once.
       - name: Find missing genres
         run: python scripts/fetch_genres.py || echo "Genres can wait for the next run."
+      - name: Find missing series
+        run: python scripts/fetch_series.py || echo "Series can wait for the next run."
       - name: Commit them
         id: commit
         run: |
           # _logs too: a found cover adds a "poster:" line to its log, and
           # found genres a "genres:" line.
-          git add assets/images/champions assets/images/characters assets/images/covers _logs scripts/.covers-not-found.txt scripts/.genres-not-found.txt
+          git add assets/images/champions assets/images/characters assets/images/covers _logs scripts/.covers-not-found.txt scripts/.genres-not-found.txt scripts/.series-not-found.txt
           if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
