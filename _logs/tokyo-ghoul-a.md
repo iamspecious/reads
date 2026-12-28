@@ -10,5 +10,7 @@ poster: "/assets/images/films/tokyo-ghoul-a.jpg"
 anilist: https://anilist.co/anime/20850
 tags: ["Crunchyroll"]
 genres: ["Seinen", "Action", "Drama", "Horror"]
+series: "Tokyo Ghoul"
+series_number: 2
 bluesky_thread: https://bsky.app/profile/filmbyspec.bsky.social/post/3n4xa5hjno222
 ---

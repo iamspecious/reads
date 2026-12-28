@@ -629,6 +629,26 @@ mark { background: color-mix(in srgb, #e06a95 25%, transparent); color: inherit;
 .board-text .chip, .board-text .rating { align-self: flex-start; font-size: 0.75rem; }
 .board-more { margin: 10px 0 0; font-size: 0.85rem; }
 
+/* ── Series (series-list.html): one series' books, or one show's seasons, in order ──
+   On a log page it sits in the side column under the details; on Logs,
+   each series is a card like the log cards, above the list. */
+.log-series { margin-top: 16px; }
+.log-series .label { margin: 0 0 6px; }
+.series-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }
+.series-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+/* Numbers line up in a column, so #5, #6, #7 read down the left. */
+.series-num { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 1.9em; }
+.series-current .series-title { font-weight: 700; color: var(--ink); }
+.series-list .status { font-size: 0.72rem; }
+/* "Want to read" has no colour of its own elsewhere; here it's quiet, so the read ones stand out. */
+.status-planned { background: var(--quiet-bg); color: var(--muted); }
+.series-section { margin: 0 0 24px; }
+.series-section .label { margin: 0 0 10px; }
+.series-cards { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.series-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 14px 16px; }
+.series-name { margin: 0 0 10px; font-size: 1.05rem; line-height: 1.3; }
+.log-card-series { color: var(--muted); font-size: 0.85rem; }
+
 /* ── Posting calendar (posting-calendar.html) ──
    A calendar like GitHub's contributions: 26 columns (weeks) of 7 squares
    (Monday at the top), the month names along the top and Mon, Wed, Fri
@@ -700,6 +720,7 @@ mark { background: color-mix(in srgb, #e06a95 25%, transparent); color: inherit;
   .log-cols .log-poster { display: block; width: 180px; margin-top: 24px; }
   .log-cols .main-col { padding-top: 28px; }
   .log-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .series-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* The page is wide enough for the Board now, so it no longer needs to
      step out of the column (see "Board" above), and it lines up with its
      title. */

@@ -10,5 +10,7 @@ poster: "/assets/images/films/that-time-i-got-reincarnated-as-a-slime-season-3.j
 anilist: https://anilist.co/anime/156822
 tags: ["Crunchyroll"]
 genres: ["Shonen", "Action", "Adventure", "Comedy"]
+series: "That Time I Got Reincarnated As A Slime"
+series_number: 3
 bluesky_thread: https://bsky.app/profile/filmbyspec.bsky.social/post/3n4wnmuo6uk2h
 ---

@@ -76,6 +76,11 @@ jobs:
       - name: Find genres for new anime, games and books
         run: python scripts/fetch_genres.py || echo "Genres can wait for the next run."
 
+      # Which series a new book is in (or which show a new season belongs
+      # to), so it joins its series on the site (scripts/fetch_series.py).
+      - name: Find series for new books and seasons
+        run: python scripts/fetch_series.py || echo "Series can wait for the next run."
+
       # Commit only if something new came in. Most runs find nothing and
       # finish quietly.
       # Tripped me up: you might post from /new while a sync is running.
@@ -90,7 +95,7 @@ jobs:
           # shows went live with their posters left behind on the runner.
           # "git add" on a folder also saves files taken away from it, so
           # posts Spec deleted on Bluesky (remove_deleted_posts.py) go too.
-          git add _entries assets/images/entries _logs assets/images/films assets/images/covers scripts/.covers-not-found.txt scripts/.genres-not-found.txt
+          git add _entries assets/images/entries _logs assets/images/films assets/images/covers scripts/.covers-not-found.txt scripts/.genres-not-found.txt scripts/.series-not-found.txt
           if git diff --cached --quiet; then
             echo "Nothing new."
             exit 0
@@ -107,7 +112,7 @@ jobs:
           if [ "$new_logs" -gt 0 ]; then parts+=("Start ${new_logs} new log(s) from Bluesky"); fi
           if [ "$count" -gt 0 ]; then parts+=("Sync ${count} new Bluesky post(s)"); fi
           if [ "$removed" -gt 0 ]; then parts+=("Remove ${removed} post(s) deleted on Bluesky"); fi
-          if [ ${#parts[@]} -eq 0 ]; then parts+=("Add missing pictures, covers or genres"); fi
+          if [ ${#parts[@]} -eq 0 ]; then parts+=("Add missing pictures, covers, genres or series"); fi
           msg=$(IFS=';'; echo "${parts[*]}" | sed 's/;/; /g')
           git commit -m "$msg"
           for attempt in 1 2 3; do

@@ -61,6 +61,16 @@ def title_key(t):
     return re.sub(r"[^a-z0-9]+", "", t)
 
 
+def show_name(title):
+    """A show's name without its season: "Sword Art Online: Season 2" ->
+    "Sword Art Online", "The Apothecary Diaries Season 3 - Part 2" -> "The
+    Apothecary Diaries". Everything from "Season 2", "Part 1" or "Cour 2"
+    onwards goes. Used to group the seasons of one show (each season is its
+    own log)."""
+    name = re.sub(r"[\s:,\-–—]*\b(?:season|part|cour)\s*\d+\b.*$", "", title or "", flags=re.IGNORECASE)
+    return name.strip(" :,-–—")
+
+
 def title_numbers(t):
     """The numbers in a title, in order, Roman numerals turned into digits."""
     return re.findall(r"\d+", title_key(t))

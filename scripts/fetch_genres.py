@@ -450,7 +450,7 @@ DEMOGRAPHICS = ("Shonen", "Shojo", "Seinen", "Josei", "Kids")
 def series_name(title):
     """The show's name without "Season 2", "Part 1" and so on, so every
     season of one show can be grouped together."""
-    t = re.sub(r"[\s:,\-–—]*\b(?:season|part|cour)\s*\d+\b", "", title or "", flags=re.IGNORECASE)
+    t = title_match.show_name(title)
     return title_match.title_key(t.replace("’", "'").replace("'s ", "s "))
 
 

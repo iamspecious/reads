@@ -6,5 +6,7 @@ status: finished
 started:
 finished:
 tags: ["Historical Fiction"]
+series: "Women of Troy"
+series_number: 1
 poster: "/assets/images/covers/the-silence-of-the-girls.jpg"
 ---

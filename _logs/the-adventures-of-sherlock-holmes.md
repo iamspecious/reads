@@ -6,5 +6,6 @@ status: planned
 started:
 finished:
 tags: ["Classic mystery"]
+series: "Sherlock Holmes novels"
 poster: "/assets/images/covers/the-adventures-of-sherlock-holmes.jpg"
 ---

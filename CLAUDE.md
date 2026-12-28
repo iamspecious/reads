@@ -37,6 +37,7 @@ This is **Books by Spec**, **Tech by Spec**, **Films by Spec** and **Anime by Sp
 | Bluesky import and sync | `scripts/import_bluesky.py`, `scripts/sync_bluesky.py` |
 | New books from Bluesky openers | `scripts/discover_books.py` (runs at the start of every sync) |
 | Posting calendar on each front page (like GitHub's, no streaks) | `_includes/posting-calendar.html` (built with the site; the *Rebuild the site daily* action moves it on each day) |
+| Series (books of one series, seasons of one show) | `scripts/fetch_series.py`, `_includes/series-list.html` |
 | Weekly health check (broken pages or pictures, failed or stopped jobs; opens an issue for Spec) | `scripts/check_site_health.py`, run by the *Weekly health check* action |
 | Films from Letterboxd | `scripts/sync_letterboxd.py` (the *Sync Letterboxd* action; posters in `assets/images/films/`) |
 
@@ -82,6 +83,10 @@ Anime has its own tab, **Anime by Spec** (`anime:` in `_data/sections.yml`; its 
 **Typos:** every title lookup (covers, genres, matching a post to a log) uses `scripts/title_match.py`: `close_title()` (90% alike, same numbers; Roman numerals count) and `wikipedia_spelling()` (Wikipedia's "did you mean"). A game whose title is a small typo gets its real name from Wikidata; anime from AniList. Spec shouldn't ever have to correct a one-letter slip.
 
 `genres:` in a log (e.g. `genres: ["Seinen", "Drama"]`) comes from `scripts/fetch_genres.py`: AniList for anime, Wikidata for films (by `tmdb:`, which `sync_letterboxd.py` saves) and games, Open Library for books with no genre tags of Spec's own (every edition it lists; if it has nothing, what at least half of Spec's other books by the same author share, given two or more). It runs after each sync and in *Fetch covers, portraits and genres*. `_includes/genre-chips.html` shows them; books without `genres:` show Spec's own tags instead. `genres:` is a separate line from `tags:`, so Spec's tags are never changed. Misses go in `scripts/.genres-not-found.txt`. Genres will feed a yearly "Wrapped" page later.
+
+## Series
+
+`series:` and `series_number:` in a log group a series' books (or one show's seasons) on Logs and on each log page (`_includes/series-list.html`; which numbers show is in `_includes/series-number.html`). `scripts/fetch_series.py` fills them in after each sync: Wikidata for books (title AND author must match), the season in the title for anime. It never changes a log that already has `series:`, so when Wikidata doesn't know a series or numbers it oddly, write the two lines by hand. The A Court of Thorns and Roses books use the shops' numbering (Frost and Starlight 4, Silver Flames 5, Splintered Harmony 6), not Wikidata's 3.1 and 4.
 
 ## Character cards
 

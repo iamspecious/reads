@@ -1,0 +1,49 @@
+{% comment %}
+  series-list.html — the books of one series (or the seasons of one show),
+  in order, each with its status. Used in two places:
+  - on a log's page, for its own series, with that log marked as the one
+    you're looking at (give current=page.slug);
+  - at the top of Logs, once for every series with two or more logs.
+  Give it the series name and the type, for example:
+    include series-list.html series=page.series type=page.type current=page.slug
+  The type is there so a book series and a show with the same name never
+  mix.
+
+  Where "series:" and "series_number:" come from: scripts/fetch_series.py
+  (Wikidata for books, the season in the title for anime), or written by
+  hand in the log.
+
+  Short titles: under a heading that already names the show, "Sword Art
+  Online: Season 2" only needs to say "Season 2". So when a title starts
+  with the series name (capitals ignored), only the rest is shown, without
+  the ":" or "-" in between. A title that doesn't start with it (or would
+  be left empty, like "SpyXFamily" in the SpyXFamily series) is shown in
+  full. The full title is still there for screen readers and on hover.
+
+  Order: by series_number. One with no number goes last. Which numbers
+  are shown is decided in series-number.html.
+{% endcomment %}
+{%- assign sl_name = include.series | downcase -%}{%- assign sl_name_size = sl_name | size -%}
+{%- assign sl_logs = site.logs | where: "series", include.series | where: "type", include.type | sort: "series_number", "last" -%}
+<ol class="series-list">
+  {%- for s in sl_logs %}
+  <li{% if s.slug == include.current %} class="series-current"{% endif %}>
+    {%- capture sl_num %}{% include series-number.html log=s %}{% endcapture -%}
+    {%- if sl_num != "" %}<span class="series-num">{{ sl_num }}</span>{% endif -%}
+    {%- assign sl_short = s.title -%}
+    {%- assign sl_start = s.title | downcase | slice: 0, sl_name_size -%}
+    {%- if sl_start == sl_name -%}
+      {%- assign sl_rest = s.title | slice: sl_name_size, 500 -%}
+      {%- comment -%} Take off what joined the two: spaces, ":" and dashes, up to 4 of them. {%- endcomment -%}
+      {%- for i in (1..4) -%}
+        {%- assign sl_first = sl_rest | slice: 0 -%}
+        {%- if sl_first == " " or sl_first == ":" or sl_first == "-" or sl_first == "–" or sl_first == "—" -%}{%- assign sl_rest = sl_rest | slice: 1, 500 -%}{%- endif -%}
+      {%- endfor -%}
+      {%- if sl_rest != "" -%}{%- assign sl_short = sl_rest -%}{%- endif -%}
+    {%- endif -%}
+    {%- if s.slug == include.current %}<span class="series-title" aria-current="page"{% if sl_short != s.title %} title="{{ s.title | escape }}"{% endif %}>{{ sl_short }}</span>
+    {%- else %}<a class="series-title" href="{{ s.url | relative_url }}"{% if sl_short != s.title %} title="{{ s.title | escape }}" aria-label="{{ s.title | escape }}"{% endif %}>{{ sl_short }}</a>{% endif %}
+    <span class="status status-{{ s.status }}">{% include status-label.html status=s.status release=s.release %}</span>
+  </li>
+  {%- endfor %}
+</ol>

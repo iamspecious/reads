@@ -10,5 +10,7 @@ poster: "/assets/images/films/sword-art-online-season-4.jpg"
 anilist: https://anilist.co/anime/108759
 tags: ["Crunchyroll"]
 genres: ["Action", "Adventure", "Drama", "Fantasy"]
+series: "Sword Art Online"
+series_number: 4
 bluesky_thread: https://bsky.app/profile/filmbyspec.bsky.social/post/3n4wmrqoya22d
 ---

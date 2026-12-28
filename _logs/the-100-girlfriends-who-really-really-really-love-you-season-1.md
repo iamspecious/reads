@@ -10,5 +10,7 @@ poster: "/assets/images/films/the-100-girlfriends-who-really-really-really-love-
 anilist: https://anilist.co/anime/162694
 tags: ["Crunchyroll"]
 genres: ["Seinen", "Comedy", "Romance"]
+series: "The 100 Girlfriends Who Really, Really, Really, Love You!"
+series_number: 1
 bluesky_thread: https://bsky.app/profile/filmbyspec.bsky.social/post/3n4yksgyi6c2l
 ---

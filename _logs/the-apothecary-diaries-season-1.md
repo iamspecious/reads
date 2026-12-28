@@ -10,5 +10,7 @@ poster: "/assets/images/films/the-apothecary-diaries-season-1.jpg"
 anilist: https://anilist.co/anime/161645
 tags: ["Crunchyroll"]
 genres: ["Seinen", "Drama", "Mystery"]
+series: "The Apothecary Diaries"
+series_number: 1
 bluesky_thread: https://bsky.app/profile/filmbyspec.bsky.social/post/3n4wdnx7agk2l
 ---
