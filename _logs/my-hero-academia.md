@@ -10,6 +10,8 @@ anilist: https://anilist.co/anime/21459
 episodes: 13
 tags: ["Crunchyroll"]
 genres: ["Shonen", "Action", "Adventure", "Comedy"]
+series: "My Hero Academia"
+series_number: 1
 bluesky_thread: https://bsky.app/profile/animebyspec.bsky.social/post/3n5jkbj4f4c2c
 finished: 2026-12-28
 rating: 4
