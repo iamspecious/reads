@@ -6,6 +6,8 @@
 #  - genres: for anything without them yet (scripts/fetch_genres.py)
 #  - series: which series a book is in, and which seasons are one show
 #    (scripts/fetch_series.py)
+#  - episode counts: how many episodes each show has
+#    (scripts/fetch_episode_counts.py)
 # Each script explains how and why. (It used to be called
 # fetch-champions.yml, back when champions were all it did; it was renamed
 # so the name says what it does.)
@@ -56,6 +58,8 @@ jobs:
         run: python scripts/fetch_genres.py || echo "Genres can wait for the next run."
       - name: Find missing series
         run: python scripts/fetch_series.py || echo "Series can wait for the next run."
+      - name: Find missing episode counts
+        run: python scripts/fetch_episode_counts.py || echo "Episode counts can wait for the next run."
       - name: Commit them
         id: commit
         run: |

@@ -527,8 +527,8 @@ mark { background: color-mix(in srgb, #e06a95 25%, transparent); color: inherit;
 .sheet-title { margin: 0 0 4px; font: 400 0.95rem/1 var(--display); letter-spacing: 0.06em; color: var(--muted); }
 .sheet-row { display: grid; grid-template-columns: minmax(7em, 1fr) 2fr 2.5em; gap: 8px; align-items: center; font-size: 0.85rem; padding: 2px 0; }
 .sheet-name { overflow-wrap: anywhere; }
-.sheet-bar { height: 6px; border-radius: 999px; background: var(--quiet-bg); overflow: hidden; }
-.sheet-bar span { display: block; height: 100%; background: var(--gradient); }
+.sheet-bar, .ep-bar { height: 6px; border-radius: 999px; background: var(--quiet-bg); overflow: hidden; }
+.sheet-bar span, .ep-bar span { display: block; height: 100%; background: var(--gradient); }
 .sheet-lvl { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 .sheet-main .sheet-name { font-weight: 700; color: var(--accent); }
 .char-credit { margin: 10px 0 0; font-size: 0.72rem; color: var(--muted); }
@@ -657,6 +657,22 @@ mark { background: color-mix(in srgb, #e06a95 25%, transparent); color: inherit;
 .series-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 12px 16px; }
 .series-card .series-name { font-weight: 700; font-size: 1rem; line-height: 1.3; color: var(--ink); }
 .log-card-series { color: var(--muted); font-size: 0.85rem; }
+
+/* ── Episode progress (episode-progress.html): a thin bar and "3 of 12 episodes" ──
+   The bar itself shares its look with the character sheet's level bars
+   (.sheet-bar, .ep-bar above). */
+.ep-progress { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 0.82rem; color: var(--muted); }
+/* min-width: in the details list on a show's page the space around the bar
+   is only as wide as what's in it, so without one the bar shrank to nothing. */
+.ep-bar { flex: 1 1 120px; min-width: 80px; max-width: 180px; }
+.ep-count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* On a show's page the details sit beside the poster, so on a phone there
+   isn't room for a long bar and the words side by side. A short bar, and
+   the words drop under it when they don't fit.
+   Tripped me up: with a 120px bar the row was wider than a phone, and it
+   pushed the genre chips off the right edge too. */
+.log-facts .ep-progress { margin-top: 0; flex-wrap: wrap; row-gap: 4px; }
+.log-facts .ep-bar { flex: 0 0 72px; min-width: 72px; }
 
 /* ── Posting calendar (posting-calendar.html) ──
    A calendar like GitHub's contributions: 26 columns (weeks) of 7 squares

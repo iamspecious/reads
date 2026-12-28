@@ -8,6 +8,7 @@ finished:
 release: "2027-04"
 poster: "/assets/images/films/the-apothecary-diaries-season-3-part-2.jpg"
 anilist: https://anilist.co/anime/200927
+episodes: 12
 tags: ["Crunchyroll"]
 genres: ["Seinen", "Drama", "Mystery"]
 series: "The Apothecary Diaries"

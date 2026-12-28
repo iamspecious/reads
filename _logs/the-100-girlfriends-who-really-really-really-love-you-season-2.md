@@ -13,4 +13,5 @@ series_number: 2
 bluesky_thread: https://bsky.app/profile/filmbyspec.bsky.social/post/3n4ykugf2ac2l
 poster: "/assets/images/films/the-100-girlfriends-who-really-really-really-love-you-season-2.jpg"
 anilist: https://anilist.co/anime/172258
+episodes: 12
 ---

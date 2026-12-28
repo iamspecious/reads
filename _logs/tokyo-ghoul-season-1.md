@@ -8,6 +8,7 @@ finished: 2026-12-18
 rating: 4
 poster: "/assets/images/films/tokyo-ghoul-season-1.jpg"
 anilist: https://anilist.co/anime/20605
+episodes: 12
 tags: ["Crunchyroll"]
 genres: ["Seinen", "Action", "Drama", "Horror"]
 series: "Tokyo Ghoul"

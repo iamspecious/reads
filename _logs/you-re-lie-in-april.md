@@ -11,4 +11,5 @@ genres: ["Shonen", "Drama", "Music", "Romance"]
 bluesky_thread: https://bsky.app/profile/filmbyspec.bsky.social/post/3n4xh3jqnak2a
 poster: "/assets/images/films/you-re-lie-in-april.png"
 anilist: https://anilist.co/anime/20665
+episodes: 22
 ---

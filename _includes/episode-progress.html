@@ -1,0 +1,44 @@
+{%- comment -%}
+  episode-progress.html — how far through a season Spec is, for a show
+  that's on the go: a thin bar and "3 of 12 episodes". Used in the
+  "Currently watching" box (home.html) and on the show's own page
+  (log.html). Give it the log:
+    include episode-progress.html log=l
+  It prints nothing unless the show is being watched, its log has an
+  "episodes:" count (scripts/fetch_episode_counts.py writes that, from
+  AniList), and Spec has posted about a numbered episode.
+
+  Which episode: the newest entry that has one ("S2 Ep 28", "Ep 7" or
+  "Ep 3-4"; for a range, the last one). The text is cut at spaces and
+  dashes, and the last piece is the number.
+
+  Numbers that carry on: some shows keep counting from one season into
+  the next (SpyXFamily Season 2 is episodes 26 to 37), and Spec's posts
+  use those numbers ("S2 Ep28"). So when the number is bigger than this
+  season's count, the episodes of the earlier seasons in its series
+  (series-list.html) are taken off: 28 - 25 = episode 3 of Season 2.
+  If it still doesn't fit, nothing is shown, because a wrong bar is worse
+  than none.
+{%- endcomment -%}
+{%- assign ep_log = include.log -%}
+{%- if ep_log.status == "reading" and ep_log.episodes -%}
+  {%- assign ep_entries = site.entries | where: "log", ep_log.slug | sort: "date" -%}
+  {%- assign ep_last = nil -%}
+  {%- for x in ep_entries reversed -%}{%- if x.chapter -%}{%- assign ep_last = x.chapter -%}{%- break -%}{%- endif -%}{%- endfor -%}
+  {%- if ep_last -%}
+    {%- comment -%} "plus: 0" turns the text into a number; a name like "Prelude" becomes 0, so it's left out. {%- endcomment -%}
+    {%- assign ep_num = ep_last | append: "" | split: " " | last | split: "-" | last | plus: 0 -%}
+    {%- if ep_num > ep_log.episodes and ep_log.series -%}
+      {%- assign ep_before = 0 -%}
+      {%- assign ep_seasons = site.logs | where: "series", ep_log.series | where: "type", ep_log.type -%}
+      {%- for s in ep_seasons -%}
+        {%- if s.series_number < ep_log.series_number and s.episodes -%}{%- assign ep_before = ep_before | plus: s.episodes -%}{%- endif -%}
+      {%- endfor -%}
+      {%- assign ep_num = ep_num | minus: ep_before -%}
+    {%- endif -%}
+    {%- if ep_num > 0 and ep_num <= ep_log.episodes -%}
+      {%- assign ep_pct = ep_num | times: 100 | divided_by: ep_log.episodes -%}
+<span class="ep-progress"><span class="ep-bar" aria-hidden="true"><span style="width: {{ ep_pct }}%"></span></span><span class="ep-count">{{ ep_num }} of {{ ep_log.episodes }} episodes</span></span>
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}
