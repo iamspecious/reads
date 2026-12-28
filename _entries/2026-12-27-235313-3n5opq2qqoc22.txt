@@ -1,0 +1,11 @@
+---
+date: 2026-12-27 23:53:13 +0100
+log: my-hero-academia
+chapter: "S1 Ep 12"
+source_url: https://bsky.app/profile/animebyspec.bsky.social/post/3n5opq2qqoc22
+videos:
+  - src: "/assets/images/entries/3n5opq2qqoc22-1.mp4"
+    alt: "Might Guy Unleashes Eight Gates of Death"
+    gif: true
+---
+S1 Ep12 ii know this is a bit left field but I'm kinda wishing that All might had gates to go through similar to how Rock Lee and Guy had in Naruto.
