@@ -225,7 +225,7 @@ character:
 Open **/reads/new/** (add it to your home screen). It's one page:
 
 1. **What are you reading, playing or watching?** Tap the book, game or show. Ones on the go are at the top (a show you're watching too, so episode notes can go in here when Bluesky is down).
-2. Not there? Tap **Something else…** and pick another log, or **Start a new book, game or show**.
+2. Not there? Tap **Something else…**. **Start a new book, game or show** is at the top. Under it, a search box finds any log (finished ones and wish-list cards too), and the list shows what you've posted to in the last 30 days, leaving out finished ones.
 3. Write. The chapter (or episode, for a show) is filled in with the last one you logged. For a show, write it the way you do on Bluesky ("S2 Ep 30") so the episode bar moves on.
 4. Tap **Post**. GitHub opens with the file filled in. Tap **Commit changes**. It's on the site a minute or two later.
 

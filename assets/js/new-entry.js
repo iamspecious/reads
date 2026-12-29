@@ -46,6 +46,9 @@
   // A started book that never shows up on the site (the Commit was never
   // tapped) is forgotten after this long, so it doesn't hang around forever.
   var PENDING_MAX_MS = 2 * 24 * 60 * 60 * 1000;
+  // "Something else" lists the logs posted to in this many days. Anything
+  // older is found with the search box.
+  var RECENT_DAYS = 30;
   // Very long links can get cut off by browsers or by GitHub.
   // About 8,000 characters is a safe ceiling.
   var MAX_URL = 8000;
@@ -86,6 +89,12 @@
   function slugify(s) {
     return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
       .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+  }
+
+  // Text made plain for searching: lower case, accents dropped, so "pokemon"
+  // finds "Pokémon". (\u0300-\u036f are the accent marks NFD splits off.)
+  function plain(s) {
+    return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   }
 
   // Text in the front matter goes in double quotes, JSON style, which is
@@ -164,15 +173,44 @@
     return b;
   }
 
+  // The "Something else" list. With nothing typed in the search box, it's
+  // the logs posted to in the last 30 days, newest first. Finished ones are
+  // left out: a finished book or season hardly ever gets another post, and
+  // the search box still finds it. (Spec asked for both: the last 30 days
+  // first, finished things left out, and everything else by search.)
+  // With something typed, it's every log whose title or author matches,
+  // A to Z, whatever its status.
+  function renderOthers() {
+    var typed = plain($('log-search').value.trim());
+    var list, hint;
+    if (typed) {
+      list = allLogs().filter(function (l) { return plain(l.title + ' ' + (l.creator || '')).indexOf(typed) !== -1; })
+        .sort(function (a, b) { return a.title.localeCompare(b.title); });
+      hint = list.length === 0 ? 'No log matches that. Start a new one above.'
+        : list.length === 1 ? '1 log found.' : list.length + ' logs found.';
+    } else {
+      // Dates like 2026-12-28 sort the same as text, so a plain comparison
+      // with the day 30 days ago is enough.
+      var since = ymd(new Date(Date.now() - RECENT_DAYS * 24 * 60 * 60 * 1000));
+      list = allLogs().filter(function (l) {
+        return l.status !== 'reading' && l.status !== 'finished' && l.lastDay && l.lastDay >= since;
+      }).sort(function (a, b) { return b.lastDay.localeCompare(a.lastDay); });
+      hint = list.length ? 'Posted to in the last 30 days, finished ones left out. Search to find any other log.'
+        : 'Nothing else posted to in the last 30 days. Search to find any log.';
+    }
+    $('other-list').replaceChildren.apply($('other-list'), list.map(logButton));
+    $('other-hint').textContent = hint;
+  }
+
   function renderPick() {
     var logs = allLogs();
     var reading = logs.filter(function (l) { return l.status === 'reading'; })
       .sort(function (a, b) { return (b.started || '').localeCompare(a.started || ''); });
-    var others = logs.filter(function (l) { return l.status !== 'reading'; })
-      .sort(function (a, b) { return a.title.localeCompare(b.title); });
 
     $('reading-list').replaceChildren.apply($('reading-list'), reading.map(logButton));
-    $('other-list').replaceChildren.apply($('other-list'), others.map(logButton));
+    // Coming back to this step starts the search fresh.
+    $('log-search').value = '';
+    renderOthers();
 
     // Nothing on the go? Skip straight to the full list.
     var none = reading.length === 0;
@@ -366,6 +404,7 @@
   // ─── Wiring it all up ──────────────────────────────────────────────────
 
   $('show-others').addEventListener('click', function () { $('others').hidden = false; $('show-others').hidden = true; });
+  $('log-search').addEventListener('input', renderOthers);
   $('start-new').addEventListener('click', function () {
     $('nl-started').value = ymd(new Date());
     show('step-newlog');

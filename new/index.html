@@ -13,8 +13,9 @@ csp: true
   The flow, one step at a time on the same page:
     1. "What are you reading?" Tap the book. Books marked "reading" are big
        buttons at the top, because that's almost always the answer.
-    2. Not there? "Something else" shows every other log, plus
-       "Start a new one", which asks for title, author/studio and type.
+    2. Not there? "Something else" opens "Start a new one" (it asks for
+       title, author/studio and type), a search box that finds any log,
+       and the logs posted to in the last 30 days.
     3. Write: chapter (filled in with the last chapter you logged), the text,
        and Post. GitHub's "new file" screen opens with it all filled in, and
        you tap "Commit changes". The site updates a minute or two later.
@@ -42,7 +43,8 @@ csp: true
 
   For each log we also include the last chapter and a short bit of the last
   entry, so the write step can say "Last time: Ch 17, 'Nesta is still…'"
-  and fill in the chapter for you.
+  and fill in the chapter for you. "lastDay" is the day of the last entry
+  (like 2026-12-28), so the list can show what was posted to lately.
 {% endcomment %}
 {% comment %}
   The data is built first, then every "</" becomes "<\/" (which means the same in JSON).
@@ -63,7 +65,7 @@ csp: true
     {%- capture last_text -%}{% if last %}{% include entry-text.html entry=last %}{% endif %}{%- endcapture -%}
     {%- assign last_ch = nil -%}
     {%- for x in le reversed -%}{%- if x.chapter -%}{%- assign last_ch = x.chapter -%}{%- break -%}{%- endif -%}{%- endfor -%}
-    {"slug":{{ l.slug | jsonify }},"title":{{ l.title | jsonify }},"creator":{{ l.creator | default: l.year | jsonify }},"type":{{ l.type | jsonify }},"status":{{ l.status | jsonify }},"started":{{ l.started | date: "%Y-%m-%d" | jsonify }},"count":{{ le.size }},"lastChapter":{{ last_ch | jsonify }},"progress":{{ l.progress | default: "chapter" | jsonify }},"currentSeason":{% if l.seasons %}{{ cur_season.season | jsonify }}{% else %}null{% endif %},"lastText":{{ last_text | truncate: 90 | jsonify }},"lastDate":{{ last.date | date: "%-d %b" | jsonify }}}{% unless forloop.last %},{% endunless %}
+    {"slug":{{ l.slug | jsonify }},"title":{{ l.title | jsonify }},"creator":{{ l.creator | default: l.year | jsonify }},"type":{{ l.type | jsonify }},"status":{{ l.status | jsonify }},"started":{{ l.started | date: "%Y-%m-%d" | jsonify }},"count":{{ le.size }},"lastChapter":{{ last_ch | jsonify }},"progress":{{ l.progress | default: "chapter" | jsonify }},"currentSeason":{% if l.seasons %}{{ cur_season.season | jsonify }}{% else %}null{% endif %},"lastText":{{ last_text | truncate: 90 | jsonify }},"lastDate":{{ last.date | date: "%-d %b" | jsonify }},"lastDay":{{ last.date | date: "%Y-%m-%d" | jsonify }}}{% unless forloop.last %},{% endunless %}
   {%- endfor -%}
   ]
 }
@@ -86,10 +88,21 @@ csp: true
   <h2 class="step-q">What are you reading, playing or watching?</h2>
   <div id="reading-list" class="pick-list"></div>
   <button type="button" class="button button-quiet" id="show-others">Something else…</button>
+  {% comment %}
+    "Something else". Starting something new comes first, then a search box
+    that finds any log, then the logs posted to lately (the script picks
+    those). Tripped me up: this used to list all 300-odd logs, with "Start a
+    new one" underneath, so Spec had to scroll past every book, film and
+    wish-list card to start a new game.
+  {% endcomment %}
   <div id="others" hidden>
-    <h2 class="step-q">Pick another log</h2>
-    <div id="other-list" class="pick-list"></div>
     <button type="button" class="button" id="start-new">＋ Start a new book, game or show</button>
+    <h2 class="step-q">Pick another log</h2>
+    <div class="search-form">
+      <input id="log-search" type="search" autocomplete="off" placeholder="Search all logs" aria-label="Search all logs">
+    </div>
+    <p class="hint" id="other-hint" aria-live="polite"></p>
+    <div id="other-list" class="pick-list"></div>
   </div>
   {% comment %}
     One-tap syncs. GitHub's timer for the automatic syncs is unreliable (see
