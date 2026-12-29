@@ -151,6 +151,22 @@ class LetterboxdTests(unittest.TestCase):
             self.assertIn(part, text)
         self.assertNotIn("status: reading", text)
 
+    def test_film_scored_in_its_thread_before_letterboxd(self):
+        # A "4/5" in the thread closes the log first (close_books.py), then
+        # Spec logs it on Letterboxd with no stars. The post had a typo, so
+        # the two titles only match with typos forgiven.
+        lb.start_watching_film(self.repo, {"title": "Jon Wick chapter 2", "year": "2017", "watched": False}, "2026-12-29", "https://bsky.app/t")
+        log = self.repo / "_logs" / "jon-wick-chapter-2-2017.md"
+        text = log.read_text().replace("status: reading", "status: finished").replace("finished:\n", "finished: 2026-12-29\nrating: 4\n")
+        log.write_text(text)
+        lb.sync(self.repo, "filmsbyspec", feed(item(title="John Wick: Chapter 2", year="2017", watched="2026-12-29", rating="")))
+        self.assertEqual([p.name for p in (self.repo / "_logs").iterdir()], ["jon-wick-chapter-2-2017.md"])
+        text = log.read_text()
+        for part in ["status: finished", "finished: 2026-12-29", "rating: 4", "letterboxd: https://letterboxd.com/", "tmdb: 687163"]:
+            self.assertIn(part, text)
+        self.assertEqual(text.count("rating:"), 1)
+        self.assertEqual(text.count("finished:"), 1)
+
     def test_watching_a_film_from_the_watch_list_moves_its_card(self):
         lb.start_watchlist_film(self.repo, {"title": "Violent Night", "year": "2022", "release": "2022"}, "https://bsky.app/w")
         line = lb.start_watching_film(self.repo, {"title": "Violent Night", "year": "2022", "watched": False}, "2026-12-29", "https://bsky.app/t")
