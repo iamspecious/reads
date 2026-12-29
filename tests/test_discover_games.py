@@ -36,6 +36,16 @@ class ReadTests(unittest.TestCase):
         d = dg.read_post("Hades\n4.5/5\nSwitch\nRelease: 2020\n\nLoved it")
         self.assertEqual((d["kind"], d["rating"], d["platform"]), ("played", "4.5", "Switch"))
 
+    def test_tbd_where_the_score_goes(self):
+        # Spec's real post, in the anime review shape: TBD means "no score yet".
+        w = dg.read_post("The Witch's Bakery\nTBD\nNintendo Switch 2 \nRelease Date: 2026")
+        self.assertEqual((w["kind"], w["title"], w["platform"], w["release"], w["rating"]),
+                         ("playing", "The Witch's Bakery", "Nintendo Switch 2", "2026", None))
+        # A release that's still to be announced, with or without the TBD score.
+        self.assertEqual(dg.read_post("Some Game\nTBD\nPS5\nTBA")["platform"], "PS5")
+        self.assertEqual(dg.read_post("Some Game\nTBD\nPS5\nTBA")["release"], "TBA")
+        self.assertEqual(dg.read_post("Some Game\nPS5\nTBA")["platform"], "PS5")
+
     def test_chat_is_ignored(self):
         for text in ["Played some games tonight", "New patch is out\nIt's great", "I think 2025 was a great year\nfor games\nhonestly"]:
             self.assertIsNone(dg.read_post(text), text)

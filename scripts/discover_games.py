@@ -22,6 +22,8 @@ THE SHAPES OF A POST (a top post, not a reply)
         Platform
         Release date
     -> "Played", with the stars.
+    With "TBD" where the score goes (the same shape as Spec's anime
+    reviews), it's shape 2: a game being played, not scored yet.
  The lines are read loosely, like the anime reviews: "Release date:",
  "Release:" or just a year all work, and score/platform can swap places.
  What makes shapes 2 and 3 a game post (so a chatty post never counts):
@@ -122,9 +124,17 @@ def read_post(text):
     head = lines[:4]
     if len(head) < 3:
         return None
+    # The release line: one that starts with "Release", or a bare year. Only
+    # if there's neither does a bare "TBA" (or TBC, TBD) count, and then the
+    # last one, because a "TBD" straight after the title means "no score yet".
+    # Tripped me up: "The Witch's Bakery / TBD / Nintendo Switch 2 / Release
+    # Date: 2026" (the anime review shape) had its "TBD" taken for the
+    # release date. That left no platform above it, so the game never showed.
+    not_yet = re.compile(r"(tba|tbc|tbd)\.?", re.IGNORECASE)
     release_i = next((i for i in range(1, len(head))
-                      if re.match(r"^\s*release", head[i], re.IGNORECASE) or YEAR_RE.fullmatch(head[i].strip(" .")) or
-                      re.fullmatch(r"(tba|tbc|tbd)\.?", head[i], re.IGNORECASE)), None)
+                      if re.match(r"^\s*release", head[i], re.IGNORECASE) or YEAR_RE.fullmatch(head[i].strip(" ."))), None)
+    if release_i is None:
+        release_i = next((i for i in reversed(range(1, len(head))) if not_yet.fullmatch(head[i])), None)
     if release_i is None:
         return None
     rating = None
@@ -133,6 +143,8 @@ def read_post(text):
         m = SCORE_RE.search(head[i])
         if m and SCORE_RE.sub("", head[i]).strip(" stars.") == "":
             rating = m.group(1)
+        elif not_yet.fullmatch(head[i]):
+            continue  # "TBD" where the score goes: still playing, so no stars
         elif not platform:
             platform = head[i].strip(" -–—:|")
     if not platform:
