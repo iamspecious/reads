@@ -1,0 +1,7 @@
+---
+date: 2026-12-30 00:19:59 +0100
+log: john-wick-chapter-2
+chapter:
+source_url: https://bsky.app/profile/filmbyspec.bsky.social/post/3n5ts5se5gc2i
+---
+A weirdly noble way to go

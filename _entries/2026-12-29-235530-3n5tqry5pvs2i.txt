@@ -1,0 +1,7 @@
+---
+date: 2026-12-29 23:55:30 +0100
+log: john-wick-chapter-2
+chapter:
+source_url: https://bsky.app/profile/filmbyspec.bsky.social/post/3n5tqry5pvs2i
+---
+Well let’s hope John doesn’t go two for two on dogs huh

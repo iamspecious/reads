@@ -1,0 +1,7 @@
+---
+date: 2026-12-30 00:08:05 +0100
+log: john-wick-chapter-2
+chapter:
+source_url: https://bsky.app/profile/filmbyspec.bsky.social/post/3n5triiklcs2i
+---
+I will say whatever audio balance they have on prime is weird. It’s like across scenes the audio changes so much. It’s like no one did a full audio balance listen at the final proofs. They all sound stitched together
