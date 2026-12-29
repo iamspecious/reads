@@ -1,0 +1,7 @@
+---
+date: 2026-12-30 00:47:40 +0100
+log: john-wick-chapter-2
+chapter:
+source_url: https://bsky.app/profile/filmbyspec.bsky.social/post/3n5ttpb3q3d2i
+---
+Pretty sure this is just Friday night on the redline.
