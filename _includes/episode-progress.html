@@ -13,12 +13,31 @@
   dashes, and the last piece is the number.
 
   Numbers that carry on: some shows keep counting from one season into
-  the next (SpyXFamily Season 2 is episodes 26 to 37), and Spec's posts
-  use those numbers ("S2 Ep28"). So when the number is bigger than this
-  season's count, the episodes of the earlier seasons in its series
-  (series-list.html) are taken off: 28 - 25 = episode 3 of Season 2.
-  If it still doesn't fit, nothing is shown, because a wrong bar is worse
-  than none.
+  the next, and Spec's posts use those numbers. SpyXFamily Season 2 is
+  episodes 26 to 37, so "S2 Ep28" is episode 3 of Season 2. My Hero
+  Academia Season 2 is episodes 14 to 38, so "S2 Ep16" is episode 3 too.
+  To turn such a number into the season's own, the episodes of the
+  earlier seasons in its series (series-list.html) are taken off:
+  28 - 25 = 3, and 16 - 13 = 3.
+
+  How we tell which kind of number it is, using the earlier seasons'
+  total (25 for SpyXFamily, 13 for My Hero Academia):
+    - Bigger than this season's own count: it must carry on.
+    - From 2 up to the earlier total: it must be the season's own count,
+      because a number that carries on always starts after that total.
+    - In between (14 to 25 for My Hero Academia Season 2), it could be
+      either, so we look at Spec's other posts about this season. If any
+      of them is numbered from 2 up to the earlier total, Spec is counting
+      the season on its own, so this one is too. If none is, it carries on.
+    - Ep 1 is never used as a clue. Spec called SpyXFamily Season 2's
+      first episode "Ep1" and then counted on (27, 28), so an Ep 1 says
+      nothing about the posts after it.
+  Tripped me up: at first only numbers bigger than the season's count
+  were taken down. My Hero Academia Season 2 has 25 episodes, so "S2 Ep16"
+  fitted, and the bar said "16 of 25" when Spec was on the third episode.
+
+  If the number still doesn't fit, nothing is shown, because a wrong bar
+  is worse than none.
 {%- endcomment -%}
 {%- assign ep_log = include.log -%}
 {%- if ep_log.status == "reading" and ep_log.episodes -%}
@@ -28,14 +47,30 @@
   {%- if ep_last -%}
     {%- comment -%} "plus: 0" turns the text into a number; a name like "Prelude" becomes 0, so it's left out. {%- endcomment -%}
     {%- assign ep_num = ep_last | append: "" | split: " " | last | split: "-" | last | plus: 0 -%}
-    {%- if ep_num > ep_log.episodes and ep_log.series -%}
-      {%- assign ep_before = 0 -%}
+    {%- comment -%} The earlier seasons' total: every season before this one in its series, added up. {%- endcomment -%}
+    {%- assign ep_before = 0 -%}
+    {%- if ep_log.series -%}
       {%- assign ep_seasons = site.logs | where: "series", ep_log.series | where: "type", ep_log.type -%}
       {%- for s in ep_seasons -%}
         {%- if s.series_number < ep_log.series_number and s.episodes -%}{%- assign ep_before = ep_before | plus: s.episodes -%}{%- endif -%}
       {%- endfor -%}
-      {%- assign ep_num = ep_num | minus: ep_before -%}
     {%- endif -%}
+    {%- comment -%} Does the number carry on? The three cases from the note at the top. {%- endcomment -%}
+    {%- assign ep_carries_on = false -%}
+    {%- if ep_before > 0 -%}
+      {%- if ep_num > ep_log.episodes -%}
+        {%- assign ep_carries_on = true -%}
+      {%- elsif ep_num > ep_before -%}
+        {%- assign ep_carries_on = true -%}
+        {%- for x in ep_entries -%}
+          {%- if x.chapter -%}
+            {%- assign x_num = x.chapter | append: "" | split: " " | last | split: "-" | last | plus: 0 -%}
+            {%- if x_num >= 2 and x_num <= ep_before -%}{%- assign ep_carries_on = false -%}{%- break -%}{%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    {%- endif -%}
+    {%- if ep_carries_on -%}{%- assign ep_num = ep_num | minus: ep_before -%}{%- endif -%}
     {%- if ep_num > 0 and ep_num <= ep_log.episodes -%}
       {%- assign ep_pct = ep_num | times: 100 | divided_by: ep_log.episodes -%}
 <span class="ep-progress"><span class="ep-bar" aria-hidden="true"><span style="width: {{ ep_pct }}%"></span></span><span class="ep-count">{{ ep_num }} of {{ ep_log.episodes }} episodes</span></span>
