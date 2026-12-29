@@ -38,7 +38,7 @@ Cards move by themselves:
 - **A book on your TBR** moves to *Reading* when you post its "My thoughts as I read through…" opener (a small difference in the title is fine), then to *Read* when you post your "x/5".
 - **Games** come from **techbyspec.bsky.social**:
   - `Wishlist: Game title` (or `Watchlist:`), then optionally a platform line and a release line (`Release Date: Jan 2027`, a full date, a year, or `TBA`), then your thoughts → *Want to play*, or **Coming Jan 2027**. Your thoughts (and any replies) show under Games' **Latest**, labelled with the wish-list status. An aside in brackets after the platform stays in your post but not in the platform tag.
-  - `Title / Platform / Release date`, then your thoughts as replies → *Playing*. A later reply with "x/5" → *Played*.
+  - `Title / Platform / Release date`, then your thoughts as replies → *Playing*. A later reply with "x/5" → *Played*. `Title / TBD / Platform / Release date` (the anime review shape) works the same.
   - `Title / Score / Platform / Release date` → *Played*, with stars.
   
   Starting a wish-list game moves the same card. Wild Rift is never touched by these posts; its sessions keep working the usual way.
