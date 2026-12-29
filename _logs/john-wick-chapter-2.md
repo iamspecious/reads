@@ -1,7 +1,7 @@
 ---
 title: "John Wick chapter 2"
 year: 2017
-type: show
+type: film
 status: reading
 started: 2026-12-29
 finished:
