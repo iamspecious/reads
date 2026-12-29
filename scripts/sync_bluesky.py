@@ -137,10 +137,11 @@ def main(argv=None):
 
     # Then show reviews and watch lists (discover_shows.py).
     try:
-        # Anime reviews come from the Anime by Spec account now; the films
-        # account is still checked, for older reviews (or one posted there
-        # out of habit). Reviews go on the Anime tab. A "Watchlist:" post on
-        # the films account is a FILM, so it goes on the Films tab's Board.
+        # Anime reviews come from the Anime by Spec account and go on the
+        # Anime tab. On the films account, a "Watchlist:" post is a FILM for
+        # the Films tab's Board, and a review post is a film being watched
+        # (TBD) or watched (a score), with its thread synced like a book's
+        # (see sync_letterboxd.start_watching_film).
         config = (Path(args.repo) / "_config.yml").read_text(encoding="utf-8")
         for key in ("bluesky_anime", "bluesky_films"):
             account = re.search(rf"^{key}:\s*(\S+)", config, re.MULTILINE)

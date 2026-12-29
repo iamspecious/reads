@@ -130,6 +130,37 @@ class LetterboxdTests(unittest.TestCase):
         lb.sync(self.repo, "filmsbyspec", feed(item(title="Avengers: Doomsday", year="2027")))
         self.assertEqual([p.name for p in (self.repo / "_logs").iterdir()], ["avengers-domsday-2026.md"])
 
+    def test_film_watched_on_bluesky_then_logged_on_letterboxd(self):
+        # Spec's real post on the films account: "John Wick chapter 2 / TBD /
+        # Amazon Prime / Release Date 2017", then thoughts as replies.
+        film = {"title": "John Wick chapter 2", "year": "2017", "platform": "Amazon Prime", "rating": None, "watched": False}
+        thread = "https://bsky.app/profile/filmbyspec.bsky.social/post/jw"
+        line = lb.start_watching_film(self.repo, film, "2026-12-29", thread)
+        self.assertEqual(line, "Started film 'John Wick chapter 2' (2017), watching")
+        log = self.repo / "_logs" / "john-wick-chapter-2-2017.md"
+        for text in ["type: film", "status: reading", "started: 2026-12-29", "finished:\n", 'tags: ["Amazon Prime"]', f"bluesky_thread: {thread}"]:
+            self.assertIn(text, log.read_text())
+        self.assertIsNone(lb.start_watching_film(self.repo, film, "2026-12-29", thread))  # never twice
+        # Then Spec logs it on Letterboxd, under Letterboxd's own title: the same log moves to Watched.
+        done = lb.sync(self.repo, "filmsbyspec", feed(item(title="John Wick: Chapter 2", year="2017", watched="2026-12-30")))
+        self.assertTrue(done[0].startswith("Watched (after the Bluesky thread): John Wick: Chapter 2 (2017)"), done)
+        self.assertEqual([p.name for p in (self.repo / "_logs").iterdir()], ["john-wick-chapter-2-2017.md"])
+        text = log.read_text()
+        for part in ["status: finished", "started: 2026-12-29", "finished: 2026-12-30", "rating: 4", f"bluesky_thread: {thread}",
+                     "letterboxd: https://letterboxd.com/", "tmdb: 687163", "poster:"]:
+            self.assertIn(part, text)
+        self.assertNotIn("status: reading", text)
+
+    def test_watching_a_film_from_the_watch_list_moves_its_card(self):
+        lb.start_watchlist_film(self.repo, {"title": "Violent Night", "year": "2022", "release": "2022"}, "https://bsky.app/w")
+        line = lb.start_watching_film(self.repo, {"title": "Violent Night", "year": "2022", "watched": False}, "2026-12-29", "https://bsky.app/t")
+        self.assertEqual(line, "Moved film 'Violent Night' from the watch list to Watching")
+        self.assertEqual([p.name for p in (self.repo / "_logs").iterdir()], ["violent-night-2022.md"])
+        text = (self.repo / "_logs" / "violent-night-2022.md").read_text()
+        for part in ["status: reading", "started: 2026-12-29", "bluesky_thread: https://bsky.app/t"]:
+            self.assertIn(part, text)
+        self.assertNotIn("bsky.app/w", text)
+
     def test_ratings(self):
         self.assertEqual(lb.tidy_rating("4.0"), "4")
         self.assertEqual(lb.tidy_rating("3.5"), "3.5")

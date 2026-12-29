@@ -14,6 +14,9 @@ WHAT IT DOES
       still shows in Latest with its rating);
    3. downloads the poster into assets/images/films/ (once per film).
  A rewatch adds a second entry to the same film's log, labelled "Rewatch".
+ A film already on the site that isn't marked watched yet (a "Want to
+ watch" card, or one Spec is watching with a thread on the films Bluesky
+ account) is moved to Watched, so each film keeps one log.
 
 WHY A FEED AND NOT A LOGIN
  The feed is public, so nothing secret is needed: no keys or passwords,
@@ -175,10 +178,12 @@ def write_or_update_log(repo, slug, film, poster, dry_run):
     if path.exists():
         text = path.read_text(encoding="utf-8")
         head, sep, rest = text[4:].partition("\n---\n")
-        # A card from the watch list: it's been watched now, so it moves to
-        # Watched, and gets the Letterboxd link (and poster, if it had none).
+        # A card from the watch list, or a film Spec was posting about as they
+        # watched it: it's been watched now, so it moves to Watched, and gets
+        # the Letterboxd link (and poster, if it had none).
         was_planned = bool(re.search(r"^status:\s*planned\s*$", head, re.MULTILINE))
-        if was_planned:
+        was_watching = bool(re.search(r"^status:\s*reading\s*$", head, re.MULTILINE))
+        if was_planned or was_watching:
             head = re.sub(r"(?m)^status:.*$", "status: finished", head, count=1)
             extra = [f"letterboxd: {film['link']}"] if not re.search(r"^letterboxd:", head, re.MULTILINE) else []
             if film.get("tmdb", "").isdigit() and not re.search(r"^tmdb:", head, re.MULTILINE):
@@ -196,9 +201,11 @@ def write_or_update_log(repo, slug, film, poster, dry_run):
             head += f"\nfinished: {film['watched']}"
             if film["rating"]:
                 head += f"\nrating: {film['rating']}"
-        if (newer or was_planned) and not dry_run:
+        if (newer or was_planned or was_watching) and not dry_run:
             path.write_text("---\n" + head + sep + rest, encoding="utf-8")
-        return "Watched (from the watch list):" if was_planned else "Rewatch of"
+        if was_planned:
+            return "Watched (from the watch list):"
+        return "Watched (after the Bluesky thread):" if was_watching else "Rewatch of"
     lines = [
         "---",
         f"title: {json.dumps(film['title'], ensure_ascii=False)}",
@@ -263,16 +270,19 @@ def add_tmdb(repo, slug, film, dry_run):
     path.write_text("---\n" + "\n".join(lines) + sep + rest, encoding="utf-8")
 
 
-def watchlist_card(repo, film):
-    """The film's card on the watch list (a "Want to watch" film log), or None.
+def unwatched_card(repo, film, statuses=("planned", "reading")):
+    """The film's log if it isn't marked watched yet, or None: a "Want to
+    watch" card (status: planned) or a film Spec is watching with a Bluesky
+    thread (status: reading). statuses narrows it to one of those.
 
     Matched by title, typos forgiven (title_match.close_title), and by year
     if both have one. A year either side is allowed, because a film that
     comes out in late December in one country is often January elsewhere.
     """
+    wanted = "|".join(statuses)
     for path in sorted((repo / "_logs").glob("*.md")):
         head = path.read_text(encoding="utf-8")[4:].partition("\n---\n")[0]
-        if not (re.search(r"^type:\s*film\s*$", head, re.MULTILINE) and re.search(r"^status:\s*planned\s*$", head, re.MULTILINE)):
+        if not (re.search(r"^type:\s*film\s*$", head, re.MULTILINE) and re.search(rf"^status:\s*({wanted})\s*$", head, re.MULTILINE)):
             continue
         title = re.search(r"^title:\s*(.*)$", head, re.MULTILINE)
         year = re.search(r"^year:\s*(\d{4})\s*$", head, re.MULTILINE)
@@ -289,12 +299,12 @@ def start_watchlist_film(repo, film, thread, dry_run=False):
     film: {"title", "year", "release", "platform"} as read from the post.
     It's named the same way a Letterboxd log is (title + year), and when
     Spec later logs the film on Letterboxd, sync() finds this card
-    (watchlist_card) and moves it to Watched instead of starting a new one.
+    (unwatched_card) and moves it to Watched instead of starting a new one.
     The poster and genres come by themselves afterwards (fetch_covers.py,
     fetch_genres.py). Returns a line for the run's report, or None if the
     film already has a log.
     """
-    if watchlist_card(repo, film):
+    if unwatched_card(repo, film):
         return None
     slug = film_slug(repo, film)
     path = repo / "_logs" / f"{slug}.md"
@@ -318,12 +328,69 @@ def start_watchlist_film(repo, film, thread, dry_run=False):
     return f"Added film '{film['title']}' to the watch list"
 
 
+def start_watching_film(repo, film, day, thread, dry_run=False):
+    """A film Spec is watching, from a review post on the films Bluesky
+    account (found by discover_shows.py), shaped like the anime reviews:
+        John Wick chapter 2
+        TBD                     <- or a score, "4/5", if it's already watched
+        Amazon Prime
+        Release Date 2017
+    The replies in its thread come in like a book's posts. Then when Spec logs
+    the film on Letterboxd, sync() finds this log (unwatched_card) and moves
+    it to Watched, so the film keeps one log.
+
+    film: what discover_shows.read_review() read ("title", "year", "release",
+    "platform", "rating", "watched"). day: the post's date, "2026-12-29".
+    If the film is on the watch list, that card moves instead of a new log
+    starting. Returns a line for the run's report, or None if there's
+    nothing to do.
+    Tripped me up: on the films account, review posts were always taken for
+    shows, from back when Spec posted anime there. Spec's John Wick Chapter 2
+    watch-through would have started a show on the Anime tab. Spec posts
+    anime on the anime account now, so a review here is a film.
+    """
+    status = "finished" if film.get("watched") else "reading"
+    dates = [("started", "" if film.get("watched") else day), ("finished", day if film.get("watched") else "")]
+    card = unwatched_card(repo, film, statuses=("planned",))
+    if card:
+        text = card.read_text(encoding="utf-8")
+        head, sep, rest = text[4:].partition("\n---\n")
+        head = re.sub(r"(?m)^status:.*$", f"status: {status}", head, count=1)
+        for name, value in dates:
+            head = re.sub(rf"(?m)^{name}:.*$", f"{name}: {value}".rstrip(), head, count=1)
+        if film.get("rating"):
+            head += f"\nrating: {film['rating']}"
+        head = re.sub(r"(?m)^bluesky_thread:.*$", f"bluesky_thread: {thread}", head, count=1) if "bluesky_thread:" in head \
+            else head + f"\nbluesky_thread: {thread}"
+        if not dry_run:
+            card.write_text("---\n" + head + sep + rest, encoding="utf-8")
+        return f"Moved film '{film['title']}' from the watch list to {'Watched' if film.get('watched') else 'Watching'}"
+    if unwatched_card(repo, film, statuses=("reading",)):
+        return None  # already being watched
+    slug = film_slug(repo, film)
+    path = repo / "_logs" / f"{slug}.md"
+    if path.exists():
+        return None
+    lines = ["---", f"title: {json.dumps(film['title'], ensure_ascii=False)}",
+             f"year: {film['year']}" if film.get("year") else "year:", "type: film", f"status: {status}"]
+    lines += [f"{name}: {value}".rstrip() for name, value in dates]
+    if film.get("release"):
+        lines.append(f"release: {json.dumps(film['release'])}")
+    if film.get("rating"):
+        lines.append(f"rating: {film['rating']}")
+    lines += [f"tags: {json.dumps([film['platform']] if film.get('platform') else [], ensure_ascii=False)}",
+              f"bluesky_thread: {thread}", "---"]
+    if not dry_run:
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return f"Started film '{film['title']}' ({film.get('year') or 'no year'}), {'watched' if film.get('watched') else 'watching'}"
+
+
 def film_slug(repo, film):
     """The film's log name. The year is part of it, so two films with the same
     title (remakes) stay apart. If a book or game already has that name, add
     "-film" so the two can never share a log. A film already on the watch
-    list keeps its card's name, so watching it moves that card."""
-    card = watchlist_card(repo, film)
+    list, or being watched, keeps its log's name, so watching it moves that log."""
+    card = unwatched_card(repo, film)
     if card:
         return card.stem
     slug = slugify(f"{film['title']} {film['year']}")

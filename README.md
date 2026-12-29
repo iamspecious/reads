@@ -44,6 +44,7 @@ Cards move by themselves:
   Starting a wish-list game moves the same card. Wild Rift is never touched by these posts; its sessions keep working the usual way.
 - **Anime** moves as you post reviews (TBD → *Watching*, a score → *Watched*). For a show you want to watch, post `Watchlist: Show title` (or `Wishlist:`, both work) on **animebyspec.bsky.social**, then optionally a platform line and a release line, then your thoughts → *Want to watch*, or **Coming April 2027**. When you later post its review, the same card moves.
 - **Films** you want to watch: post `Watchlist: Film title` (or `Wishlist:`) on **filmbyspec.bsky.social**, then optionally a platform line and a release line, then your thoughts → *Want to watch* on the Films Board, with a poster from Wikipedia. When you log the film on Letterboxd, the same card moves to *Watched* (a small difference in the title, or a year out, is fine).
+- **Watching a film with a Bluesky thread:** on **filmbyspec.bsky.social**, post it the same way as an anime review (`John Wick chapter 2` / `TBD` / `Amazon Prime` / `Release Date 2017`) and reply with your thoughts as you watch. It shows as *Watching* on the Films tab, your replies come in like a book's, and a poster comes from Wikipedia. When you log the film on Letterboxd, the same log moves to *Watched* with your rating. A review post on filmbyspec is always a film.
 - **Anything else:** ask Claude to add, move or remove a card.
 
 Covers come by themselves (the *Fetch covers, portraits and genres* action): books from **Open Library**; games from **Steam's** tall cover, then **Wikipedia**, then Steam's wide banner (for games not out yet); watch-list films from **Wikipedia**. Small indie books often have no cover anywhere; those show as text cards (Claude can add one if you point at it). A book or game it couldn't find a cover for is listed in `scripts/.covers-not-found.txt` so it isn't searched for again; delete its line to make it try again.
@@ -94,7 +95,7 @@ Only films you log from now on come in (the feed holds your newest ~50). Lists a
 
 ### Shows and anime (from Bluesky)
 
-Letterboxd doesn't do anime, so shows are reviewed on the anime Bluesky account (**animebyspec.bsky.social**; older reviews on filmbyspec still count) and appear on the **Anime** tab looking just like a Letterboxd film. The Bluesky sync spots a review when a **top post** (not a reply) starts like this:
+Letterboxd doesn't do anime, so shows are reviewed on the anime Bluesky account (**animebyspec.bsky.social**; the older ones from filmbyspec are already on the site) and appear on the **Anime** tab looking just like a Letterboxd film. The Bluesky sync spots a review when a **top post** (not a reply) starts like this:
 
 ```
 The Apothecary Diaries Season 2

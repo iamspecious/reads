@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 fetch_covers.py: find a cover for every book, every wish-listed game and
-every film on the watch list that doesn't have one yet.
+every film on the watch list (or being watched) that doesn't have one yet.
 
 WHERE COVERS COME FROM (all public, no keys)
  Books: Open Library (openlibrary.org), a free library catalogue. We search
@@ -9,9 +9,9 @@ WHERE COVERS COME FROM (all public, no keys)
  Games: Steam first (its store search, then the tall "library" cover
         art), then Wikipedia (the game's page picture) for games that
         aren't on Steam, like Nintendo ones.
- Films on the watch list: Wikipedia (the film's page picture, which is
-        nearly always its poster). Films Spec has watched get theirs from
-        Letterboxd instead.
+ Films on the watch list, or being watched with a Bluesky thread:
+        Wikipedia (the film's page picture, which is nearly always its
+        poster). Films Spec has watched get theirs from Letterboxd instead.
 
 WHAT IT CHANGES
  It saves the picture as assets/images/covers/<log file name>.jpg and adds
@@ -204,7 +204,7 @@ def logs_needing_covers(repo):
             out.append((path, "book"))
         elif f.get("type") == "game" and "seasons:" not in head and "character:" not in head:
             out.append((path, "game"))
-        elif f.get("type") == "film" and f.get("status") == "planned":
+        elif f.get("type") == "film" and f.get("status") in ("planned", "reading"):
             out.append((path, "film"))
     return out
 
