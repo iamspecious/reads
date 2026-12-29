@@ -13,6 +13,8 @@ What counts as "off":
     could break the whole site build
   - a log with a type or status the site doesn't know about
   - template code inside a template's own comments (this broke the build once)
+  - a step after "Fetch new posts" in the Bluesky sync that would be skipped
+    when some shows fail, so the posts that did come in wouldn't be saved
 
 Python can't read YAML (the front matter format) without an extra library,
 so this reads the few simple fields by hand. The files are written by our own
@@ -145,6 +147,22 @@ class ContentTests(unittest.TestCase):
             self.assertRegex(m, r"^result: (win|loss)\b", f"match {i}: result must be win or loss")
             self.assertRegex(m, r"\n    champion: \S", f"match {i}: needs a champion")
             self.assertRegex(m, r"\n    kda: \[\d+, \d+, \d+\]", f"match {i}: kda must look like [1, 2, 14]")
+
+    def test_bluesky_sync_saves_what_worked(self):
+        # Every step after "Fetch new posts" must say "!cancelled()" in its
+        # "if:" line. Without it, GitHub skips the step whenever some shows
+        # failed to sync, and the posts that did come in are never saved
+        # (this happened on 28 Dec 2026; see .github/workflows/bluesky-sync.yml).
+        text = (REPO / ".github" / "workflows" / "bluesky-sync.yml").read_text(encoding="utf-8")
+        steps = text.split("\n      - ")
+        names = [re.match(r"name: (.+)", s) for s in steps]
+        start = next(n for n, m in enumerate(names) if m and m.group(1).strip() == "Fetch new posts")
+        later = steps[start + 1:]
+        self.assertTrue(later, "no steps after Fetch new posts")
+        for step in later:
+            name = step.splitlines()[0]
+            # assertTrue, so a failure names the step without printing all of it.
+            self.assertTrue(re.search(r"(?m)^        if: .*!cancelled\(\)", step), f"{name}: needs !cancelled() in its if: line")
 
     def test_no_template_code_in_template_comments(self):
         pattern = re.compile(r"\{%-?\s*comment\s*-?%\}(.*?)\{%-?\s*endcomment\s*-?%\}", re.S)

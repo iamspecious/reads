@@ -261,8 +261,9 @@ If a log has a `bluesky_thread:` line (a link to the **first post** of the threa
   - anything too big stays on Bluesky, and the entry's *Bluesky* link still gets you to it.
 - **Older entries get their media back:** if an entry is missing a GIF or picture its post has, the next sync adds it. The text is never changed.
 - **Safe to re-run:** posts already on the site are skipped (matched by the post's ID).
+- **Bluesky having a bad moment?** If some threads can't be reached, the posts that did come in are still saved. The run shows as failed (a red cross in the Actions tab), and the threads that failed are tried again at the next sync.
 - **Deleted a post on Bluesky?** The next sync takes it off the site too, with its pictures. If it was the first post of a log (a review, a watch-list post, a thread opener) and nothing else is in that log, the log goes as well. Posts from the last 30 days and every log's first post are checked. If Bluesky seems to be having a bad moment (more than half of an account's posts look missing at once), nothing is removed.
-- **Posting in both places?** The same thing posted on Bluesky *and* on `/new` shows up twice. Pick one place per post.
+- **Posting in both places?** The same thing posted on Bluesky *and* on `/new` shows up twice. Pick one place per post. If it happens, ask Claude: the `/new` copy is taken off and the Bluesky one stays.
 - **Paused?** GitHub pauses timed jobs after 60 days with no activity in the repo. If the Actions tab says so, press the button there to turn it back on.
 
 ### Chapter tags
