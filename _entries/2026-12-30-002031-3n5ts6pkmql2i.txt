@@ -1,0 +1,7 @@
+---
+date: 2026-12-30 00:20:31 +0100
+log: john-wick-chapter-2
+chapter:
+source_url: https://bsky.app/profile/filmbyspec.bsky.social/post/3n5ts6pkmql2i
+---
+Oh the timer says there’s still an hour to go. I guess not.

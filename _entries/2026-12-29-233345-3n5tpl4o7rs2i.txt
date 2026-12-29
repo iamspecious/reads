@@ -1,0 +1,10 @@
+---
+date: 2026-12-29 23:33:45 +0100
+log: john-wick-chapter-2
+chapter:
+source_url: https://bsky.app/profile/filmbyspec.bsky.social/post/3n5tpl4o7rs2i
+images:
+  - src: "/assets/images/entries/3n5tpl4o7rs2i-1.webp"
+    alt: ""
+---
+All things considered there are worse companions to have for this movie

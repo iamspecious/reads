@@ -1,0 +1,10 @@
+---
+date: 2026-12-29 23:26:41 +0100
+log: john-wick-chapter-2
+chapter: 2
+source_url: https://bsky.app/profile/filmbyspec.bsky.social/post/3n5tp6gxw6s2i
+---
+John Wick chapter 2 
+TBD
+Amazon Prime 
+Release Date 2017

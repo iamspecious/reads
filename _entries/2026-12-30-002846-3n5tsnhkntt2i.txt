@@ -1,0 +1,7 @@
+---
+date: 2026-12-30 00:28:46 +0100
+log: john-wick-chapter-2
+chapter:
+source_url: https://bsky.app/profile/filmbyspec.bsky.social/post/3n5tsnhkntt2i
+---
+Credit where credits due. Cass can fight.
