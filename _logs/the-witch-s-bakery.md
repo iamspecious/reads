@@ -3,7 +3,7 @@ title: "The Witch's Bakery"
 year: 2026
 type: game
 status: reading
-started: 2026-12-29
+started: 2026-12-27
 finished:
 release: "2026"
 tags: ["Nintendo Switch 2"]
