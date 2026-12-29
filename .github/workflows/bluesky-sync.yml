@@ -65,25 +65,40 @@ jobs:
       - name: Fetch new posts
         run: python scripts/sync_bluesky.py
 
+      # Every step below has "if: !cancelled()": run even if a step before it
+      # failed, unless the run was cancelled. Without it, GitHub skips every
+      # step after a failed one.
+      # Tripped me up: on 28 Dec 2026 Bluesky kept answering "504" (too slow)
+      # for the first few minutes, so 7 shows couldn't be checked and the step
+      # above failed. GitHub then skipped the save, and the 2 new Spy x Family
+      # posts it had fetched were thrown away. Now what worked is saved. The
+      # run still shows as failed, so the weekly health check still notices,
+      # and the shows that failed are tried again at the next sync.
+      # tests/test_content.py checks that every step below keeps this line.
+
       # Covers for anything new (a game from Tech by Spec, a book), straight
       # away. A job's own save never starts another job on GitHub, so the
       # covers job alone wouldn't notice these until the next update.
       - name: Find covers for new books and games
+        if: ${{ !cancelled() }}
         run: python scripts/fetch_covers.py
 
       # Genres (Shonen, Thriller…) for anything new, the same way.
       # Never stops the sync: a site being busy just means next time.
       - name: Find genres for new anime, games and books
+        if: ${{ !cancelled() }}
         run: python scripts/fetch_genres.py || echo "Genres can wait for the next run."
 
       # Which series a new book is in (or which show a new season belongs
       # to), so it joins its series on the site (scripts/fetch_series.py).
       - name: Find series for new books and seasons
+        if: ${{ !cancelled() }}
         run: python scripts/fetch_series.py || echo "Series can wait for the next run."
 
       # How many episodes a new show has, for the "3 of 12 episodes" bar
       # (scripts/fetch_episode_counts.py).
       - name: Find episode counts for new shows
+        if: ${{ !cancelled() }}
         run: python scripts/fetch_episode_counts.py || echo "Episode counts can wait for the next run."
 
       # Commit only if something new came in. Most runs find nothing and
@@ -93,6 +108,7 @@ jobs:
       # our commit on top of yours and we try again (up to 3 times).
       - name: Commit new entries
         id: commit
+        if: ${{ !cancelled() }}
         run: |
           # _logs too: a new reading thread starts a new book's log.
           # assets/images/films: cover art for show reviews (discover_shows.py).
@@ -130,8 +146,10 @@ jobs:
       # Why: commits made by a workflow don't always start a Pages rebuild by
       # themselves, so we ask for one directly. If one was already starting,
       # this does no harm.
+      # Tripped me up: an "if:" without "!cancelled()" in it quietly means
+      # "and only if everything before worked", so this needs both.
       - name: Rebuild the site
-        if: steps.commit.outputs.pushed == 'true'
+        if: ${{ !cancelled() && steps.commit.outputs.pushed == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" --silent || echo "Couldn't request a rebuild; the next push will rebuild the site."
