@@ -157,6 +157,18 @@ class DiscoverTests(unittest.TestCase):
         ds.discover(self.repo, "animebyspec.bsky.social")
         self.assertIn("type: anime", (self.repo / "_logs" / "sanda.md").read_text())
 
+    def test_review_on_films_account_is_a_film(self):
+        def post(rkey, text, created):
+            return {"post": {"uri": f"at://did:plc:x/app.bsky.feed.post/{rkey}", "record": {"text": text, "createdAt": created}}}
+        self.feed = [post("jw", "John Wick chapter 2 \nTBD\nAmazon Prime \nRelease Date 2017", "2026-12-29T22:26:00Z")]
+        done = ds.discover(self.repo, "filmbyspec.bsky.social", films_account=True)
+        self.assertEqual(done, ["Started film 'John Wick chapter 2' (2017), watching"])
+        log = (self.repo / "_logs" / "john-wick-chapter-2-2017.md").read_text()
+        for line in ["type: film", "status: reading", "started: 2026-12-29", "post/jw"]:
+            self.assertIn(line, log)
+        self.assertNotIn("anilist", log)
+        self.assertEqual(ds.discover(self.repo, "filmbyspec.bsky.social", films_account=True), [])
+
     def test_missing_poster_is_fetched_again(self):
         real_save = ds.save_poster
         ds.save_poster = lambda url, slug, repo: f"/assets/images/films/{slug}.jpg"  # "forgets" to write the file

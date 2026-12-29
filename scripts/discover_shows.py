@@ -466,7 +466,11 @@ def discover(repo, handle, dry_run=False, films_account=False):
     films_account: True for the Films by Spec account. There, a "Watchlist:"
     post is a film Spec wants to see, so it becomes a card on the Films
     tab's Board (sync_letterboxd.start_watchlist_film), not an anime card.
-    Reviews on that account are still shows, as before.
+    A review post there is a film too: one Spec is watching ("TBD"), with
+    the thread's replies coming in, or one already watched (a score)
+    (sync_letterboxd.start_watching_film). Spec posts anime on the anime
+    account now; the old anime reviews from the films account are already
+    on the site, so they're skipped like any post already there.
     """
     repaired = fill_missing_posters(repo, dry_run) + fix_recent_matches(repo, dry_run=dry_run)
     logs = {p: discover_books.read_front_matter(p) for p in sorted((repo / "_logs").glob("*.md"))}
@@ -491,6 +495,12 @@ def discover(repo, handle, dry_run=False, films_account=False):
         thread = f"https://bsky.app/profile/{handle}/post/{rkey}"
         if films_account and review.get("planned"):
             line = sync_letterboxd.start_watchlist_film(repo, review, thread, dry_run)
+            if line:
+                done.append(line)
+            linked.add(rkey)
+            continue
+        if films_account:
+            line = sync_letterboxd.start_watching_film(repo, review, date, thread, dry_run)
             if line:
                 done.append(line)
             linked.add(rkey)
@@ -639,20 +649,23 @@ def fix_recent_matches(repo, today=None, dry_run=False):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Start logs for show reviews posted on the films Bluesky account.")
+    parser = argparse.ArgumentParser(description="Start logs for review and watch-list posts on the anime and films Bluesky accounts.")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--repo", default=str(REPO), help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     repo = Path(args.repo)
     config = (repo / "_config.yml").read_text(encoding="utf-8")
-    accounts = [m.group(1) for key in ("bluesky_anime", "bluesky_films")
+    # (account, is it the films account?), the same as sync_bluesky.py does.
+    # Tripped me up: this by-hand run used to treat the films account like
+    # the anime one, so a dry run here could say "show" for a film.
+    accounts = [(m.group(1), key == "bluesky_films") for key in ("bluesky_anime", "bluesky_films")
                 for m in [re.search(rf"^{key}:\s*(\S+)", config, re.MULTILINE)] if m]
     if not accounts:
         print("No 'bluesky_anime:' or 'bluesky_films:' account in _config.yml.")
         return 0
     done = []
-    for account in accounts:
-        done += discover(repo, account, dry_run=args.dry_run)
+    for account, films_account in accounts:
+        done += discover(repo, account, dry_run=args.dry_run, films_account=films_account)
     for line in done or ["No new show reviews."]:
         print(line)
     return 0
