@@ -1,0 +1,7 @@
+---
+date: 2026-12-30 01:13:42 +0100
+log: john-wick-chapter-2
+chapter:
+source_url: https://bsky.app/profile/filmbyspec.bsky.social/post/3n5tv5slq4t2i
+---
+Well at least they didn’t kill the dog
