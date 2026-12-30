@@ -1,0 +1,11 @@
+---
+date: 2026-12-30 20:55:50 +0100
+log: dungeon-crawler-carl
+chapter: 33
+source_url: https://bsky.app/profile/booksbyspec.bsky.social/post/3n5vx7mpock2u
+videos:
+  - src: "/assets/images/entries/3n5vx7mpock2u-1.mp4"
+    alt: "Cthulhu Illithids"
+    gif: true
+---
+Ch 33 feels like a blend of ocotodad and chthulu

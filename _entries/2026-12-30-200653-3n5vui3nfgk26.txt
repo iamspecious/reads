@@ -1,0 +1,9 @@
+---
+date: 2026-12-30 20:06:53 +0100
+log: the-witch-s-bakery
+chapter:
+source_url: https://bsky.app/profile/techbyspec.bsky.social/post/3n5vui3nfgk26
+---
+What an excellent little game. 3.5/5 
+
+There were a few bugs that I'm sure the team will squish over time to make it a 4. Like days ending earlier or dialogue not triggering properly or duplicating itself but it was lovely.
