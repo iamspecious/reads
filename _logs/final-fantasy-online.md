@@ -757,4 +757,52 @@ character:
         - {slot: "Bracelets", name: "Evenstar Armillae", item_level: 110, defense: 1, magic_defense: 1, bonuses: "Vitality +18, Intelligence +20, Critical Hit +15, Determination +21"}
         - {slot: "Ring", name: "Yeti Fang Ring of Casting", item_level: 125, defense: 1, magic_defense: 1, bonuses: "Vitality +23, Intelligence +24, Spell Speed +17, Direct Hit Rate +24"}
         - {slot: "Ring", name: "Ring of Divine Death", item_level: 80, defense: 1, magic_defense: 1, bonuses: "Vitality +13, Intelligence +13, Spell Speed +11, Direct Hit Rate +16"}
+    - level: 66
+      class: "White Mage"
+      date: 2026-12-30
+      picture: /assets/images/characters/final-fantasy-online-white-mage-66.jpg
+      hp: 7304
+      mp: 10000
+      stats:
+        - group: "Attributes"
+          rows:
+            - {name: "Strength", value: 142}
+            - {name: "Dexterity", value: 275}
+            - {name: "Vitality", value: 672}
+            - {name: "Intelligence", value: 274}
+            - {name: "Mind", value: 760}
+        - group: "Offensive"
+          rows:
+            - {name: "Critical Hit", value: 556}
+            - {name: "Determination", value: 471}
+            - {name: "Direct Hit Rate", value: 378}
+        - group: "Defensive"
+          rows:
+            - {name: "Defense", value: 563}
+            - {name: "Magic Defense", value: 983}
+        - group: "Physical"
+          rows:
+            - {name: "Attack Power", value: 142}
+            - {name: "Skill Speed", value: 360}
+        - group: "Mental"
+          rows:
+            - {name: "Attack Magic Potency", value: 760}
+            - {name: "Healing Magic Potency", value: 760}
+            - {name: "Spell Speed", value: 463}
+        - group: "Role"
+          rows:
+            - {name: "Tenacity", value: 360}
+            - {name: "Piety", value: 554}
+      gear:
+        - {slot: "Weapon", name: "Martial Crook", item_level: 120, bonuses: "Vitality +45, Mind +48, Critical Hit +47, Determination +33"}
+        - {slot: "Head", name: "Orison Hood", item_level: 210, defense: 98, magic_defense: 172, bonuses: "Vitality +42, Mind +48, Spell Speed +36, Piety +51"}
+        - {slot: "Body", name: "Orison Robe", item_level: 210, defense: 132, magic_defense: 231, bonuses: "Vitality +68, Mind +76, Critical Hit +81, Piety +57"}
+        - {slot: "Hands", name: "Orison Fingerless Gloves", item_level: 210, defense: 98, magic_defense: 172, bonuses: "Vitality +42, Mind +48, Determination +36, Piety +51"}
+        - {slot: "Legs", name: "Orison Skirt", item_level: 210, defense: 132, magic_defense: 231, bonuses: "Vitality +68, Mind +76, Determination +57, Piety +81"}
+        - {slot: "Feet", name: "Orison Thighboots", item_level: 210, defense: 98, magic_defense: 172, bonuses: "Vitality +42, Mind +48, Critical Hit +36, Determination +51"}
+        - {slot: "Earrings", name: "Augmented Ironworks Earrings of Healing", item_level: 130, defense: 1, magic_defense: 1, bonuses: "Vitality +25, Mind +26, Spell Speed +24, Direct Hit Rate +5, Piety +17"}
+        - {slot: "Necklace", name: "Bogatyr's Necklace of Healing", item_level: 100, defense: 1, magic_defense: 1, bonuses: "Vitality +16, Mind +18, Critical Hit +13, Spell Speed +19, Direct Hit Rate +4"}
+        - {slot: "Bracelets", name: "Bogatyr's Armillae of Healing", item_level: 100, defense: 1, magic_defense: 1, bonuses: "Vitality +16, Mind +18, Critical Hit +19, Direct Hit Rate +4, Piety +13"}
+        - {slot: "Ring", name: "Woad Skydruid's Ring", item_level: 130, defense: 1, magic_defense: 1, bonuses: "Vitality +25, Mind +26, Determination +17, Spell Speed +24"}
+        - {slot: "Ring", name: "Augmented Ironworks Ring of Healing", item_level: 130, defense: 1, magic_defense: 1, bonuses: "Vitality +25, Mind +26, Determination +17, Direct Hit Rate +5, Piety +24"}
 ---
