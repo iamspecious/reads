@@ -16,7 +16,7 @@ ITEM = """<item><title>{title}</title><link>https://letterboxd.com/filmsbyspec/f
 <letterboxd:watchedDate>{watched}</letterboxd:watchedDate><letterboxd:rewatch>{rewatch}</letterboxd:rewatch>
 <letterboxd:filmTitle>{title}</letterboxd:filmTitle><letterboxd:filmYear>{year}</letterboxd:filmYear>
 {rating}<description><![CDATA[ <p><img src="https://a.ltrbxd.com/resized/film-poster/{slug}.jpg?v=1"/></p> {body} ]]></description>
-<tmdb:movieId>687163</tmdb:movieId><dc:creator>Someone's Full Name</dc:creator></item>"""
+<tmdb:movieId>{tmdb}</tmdb:movieId><dc:creator>Someone's Full Name</dc:creator></item>"""
 
 
 def feed(*items):
@@ -25,10 +25,14 @@ def feed(*items):
 
 
 def item(title="Project Hail Mary", year="2026", guid="letterboxd-review-1", pub="Thu, 17 Dec 2026 23:14:46 +1300",
-         watched="2026-03-19", rewatch="No", rating="4.0", body="<p>I&#039;m glad they kept it true to the books.</p>"):
+         watched="2026-03-19", rewatch="No", rating="4.0", body="<p>I&#039;m glad they kept it true to the books.</p>",
+         tmdb="687163"):
+    # tmdb: each real film has its own number, so a test with two different
+    # films gives them different ones (the sync finds a film by it).
     slug = title.lower().replace(" ", "-")
     r = f"<letterboxd:memberRating>{rating}</letterboxd:memberRating>" if rating else ""
-    return ITEM.format(title=title, slug=slug, guid=guid, pub=pub, watched=watched, rewatch=rewatch, year=year, rating=r, body=body)
+    return ITEM.format(title=title, slug=slug, guid=guid, pub=pub, watched=watched, rewatch=rewatch, year=year, rating=r, body=body,
+                       tmdb=tmdb)
 
 
 class LetterboxdTests(unittest.TestCase):
@@ -89,9 +93,9 @@ class LetterboxdTests(unittest.TestCase):
 
     def test_no_review_spoilers_and_lists(self):
         lb.sync(self.repo, "filmsbyspec", feed(
-            item(title="Quiet One", guid="letterboxd-watch-3", rating="", body="<p>Watched on Sunday March 19, 2026.</p>"),
-            item(title="Twisty", guid="letterboxd-review-4", body="<p><em>This review may contain spoilers.</em></p> <p>Wow.</p>"),
-            item(title="My List", guid="letterboxd-list-5"),
+            item(title="Quiet One", guid="letterboxd-watch-3", rating="", body="<p>Watched on Sunday March 19, 2026.</p>", tmdb="3"),
+            item(title="Twisty", guid="letterboxd-review-4", body="<p><em>This review may contain spoilers.</em></p> <p>Wow.</p>", tmdb="4"),
+            item(title="My List", guid="letterboxd-list-5", tmdb="5"),
         ))
         quiet = next((self.repo / "_entries").glob("*quiet-one*")).read_text()
         self.assertTrue(quiet.endswith("---\n"))  # Letterboxd's "Watched on" text isn't Spec's, so it's left out
@@ -166,6 +170,25 @@ class LetterboxdTests(unittest.TestCase):
             self.assertIn(part, text)
         self.assertEqual(text.count("rating:"), 1)
         self.assertEqual(text.count("finished:"), 1)
+
+    def test_second_letterboxd_entry_finds_a_bluesky_log_with_its_own_name(self):
+        # John Wick Chapter 2's log was named john-wick-chapter-2 (no year),
+        # was missed by the genre search, then got two Letterboxd entries:
+        # the review, and a "rewatch" 14 seconds later.
+        log = self.repo / "_logs" / "john-wick-chapter-2.md"
+        log.write_text('---\ntitle: "John Wick chapter 2"\nyear: 2017\ntype: film\nstatus: reading\nstarted: 2026-12-29\n'
+                       'finished:\ntags: []\nbluesky_thread: https://bsky.app/t\n---\n')
+        (self.repo / "scripts").mkdir()
+        missed = self.repo / "scripts" / ".genres-not-found.txt"
+        missed.write_text("some-other-log\njohn-wick-chapter-2\n")
+        lb.sync(self.repo, "filmsbyspec", feed(
+            item(title="John Wick: Chapter 2", year="2017", guid="letterboxd-review-9", watched="2026-12-29", rating="3.5"),
+            item(title="John Wick: Chapter 2", year="2017", guid="letterboxd-watch-10", watched="2026-12-29", rating="3.5", rewatch="Yes", body="",
+                 pub="Wed, 30 Dec 2026 13:31:20 +1300")))
+        self.assertEqual([p.name for p in (self.repo / "_logs").iterdir()], ["john-wick-chapter-2.md"])
+        self.assertEqual(sorted(e.read_text().count("log: john-wick-chapter-2\n") for e in (self.repo / "_entries").iterdir()), [1, 1])
+        self.assertEqual(missed.read_text(), "some-other-log\n")  # the genres get another try
+        self.assertEqual(log.read_text().count("letterboxd:"), 1)
 
     def test_watching_a_film_from_the_watch_list_moves_its_card(self):
         lb.start_watchlist_film(self.repo, {"title": "Violent Night", "year": "2022", "release": "2022"}, "https://bsky.app/w")

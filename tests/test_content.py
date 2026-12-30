@@ -118,9 +118,13 @@ class ContentTests(unittest.TestCase):
                 # as long as it has something to show.
                 # Tripped me up: this used to reject every empty text, and the
                 # first GIF-only post from Bluesky turned the Check run red.
+                # A Letterboxd watch with no review is fine too: sync_letterboxd.py
+                # keeps it on purpose, so the watch and its stars still show.
+                # Tripped me up: the first one (a John Wick Chapter 2 "Rewatch"
+                # with only stars) failed here.
                 raw = path.read_text(encoding="utf-8")
-                has_media = re.search(r"^(images|videos|matches):", raw, re.MULTILINE)
-                self.assertTrue(text or has_media, "entry has no text, no pictures or GIFs, and no matches")
+                has_media = re.search(r"^(images|videos|matches|letterboxd_id):", raw, re.MULTILINE)
+                self.assertTrue(text or has_media, "entry has no text, no pictures or GIFs, no matches, and isn't a Letterboxd watch")
                 if re.search(r"^matches:", raw, re.MULTILINE):
                     self.check_matches(raw)
                 if "{{" in text or "{%" in text:

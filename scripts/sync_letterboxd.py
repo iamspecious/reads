@@ -54,6 +54,7 @@ from pathlib import Path
 
 import import_bluesky as imp  # for site_timezone() and yaml_str(), shared on purpose
 import title_match  # the shared "same title, typos and all?" check
+import fetch_genres  # for try_again(): a film with a TMDB number now gets another genre lookup
 
 REPO = Path(__file__).resolve().parent.parent
 LB = "{https://letterboxd.com}"
@@ -194,6 +195,10 @@ def write_or_update_log(repo, slug, film, poster, dry_run):
             if poster and not re.search(r"^poster:", head, re.MULTILINE):
                 extra.append(f"poster: {json.dumps(poster)}")
             head = head.rstrip("\n") + "".join("\n" + line for line in extra)
+            # With a TMDB number the genre lookup can work where a search by
+            # title failed, so a log that missed before is tried again.
+            if not dry_run:
+                fetch_genres.try_again(repo, slug)
         # Tripped me up: "\s*" here also matched the line break after an
         # empty "finished:" (a watch-list card has one), so the NEXT line was
         # read as the date. Only a real date counts now.
@@ -401,12 +406,34 @@ def start_watching_film(repo, film, day, thread, dry_run=False):
     return f"Started film '{film['title']}' ({film.get('year') or 'no year'}), {'watched' if film.get('watched') else 'watching'}"
 
 
+def film_log_by_tmdb(repo, tmdb):
+    """The film log with this TMDB number (the film database number that
+    Letterboxd's feed gives every film), or None. Each film has its own
+    number, and remakes have different ones."""
+    if not str(tmdb).isdigit():
+        return None
+    for path in sorted((repo / "_logs").glob("*.md")):
+        head = path.read_text(encoding="utf-8")[4:].partition("\n---\n")[0]
+        if re.search(r"^type:\s*film\s*$", head, re.MULTILINE) and re.search(rf"^tmdb:\s*{tmdb}\s*$", head, re.MULTILINE):
+            return path
+    return None
+
+
 def film_slug(repo, film):
     """The film's log name. The year is part of it, so two films with the same
     title (remakes) stay apart. If a book or game already has that name, add
     "-film" so the two can never share a log. A film already on the watch
     list, or watched with a Bluesky thread, keeps its log's name, so logging
-    it on Letterboxd moves that log."""
+    it on Letterboxd moves that log. A film already on the site from
+    Letterboxd is found by its TMDB number first, whatever its log is called.
+    Tripped me up: John Wick Chapter 2's log was started from Bluesky as
+    john-wick-chapter-2. The first Letterboxd entry found it by title and gave
+    it the Letterboxd link, so it wasn't waiting any more, and the second
+    entry, 14 seconds later, looked for john-wick-chapter-2-2017 and started
+    a second log."""
+    known = film_log_by_tmdb(repo, film.get("tmdb", ""))
+    if known:
+        return known.stem
     card = waiting_for_letterboxd(repo, film)
     if card:
         return card.stem
