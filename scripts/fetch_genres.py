@@ -412,6 +412,22 @@ def genres_of(head):
     return list_line(head, "genres")
 
 
+def try_again(repo, slug):
+    """Take a log off the "not found, won't ask again" list, so the next run
+    looks it up again. Called when a log gains something that makes a better
+    lookup, like a film's TMDB number once Spec logs it on Letterboxd.
+    Tripped me up: John Wick Chapter 2 started from Bluesky with no TMDB
+    number, a search by its title found nothing, and the log went on the
+    list. When Letterboxd then gave it the number, it was never tried again.
+    """
+    path = repo / "scripts" / ".genres-not-found.txt"
+    if not path.exists():
+        return
+    names = path.read_text(encoding="utf-8").split()
+    if slug in names:
+        path.write_text("".join(name + "\n" for name in names if name != slug), encoding="utf-8")
+
+
 def logs_needing_genres(repo):
     """(path, kind) for every log that should get genres and has none yet."""
     skip = set(NOT_FOUND.read_text().split()) if NOT_FOUND.exists() else set()
