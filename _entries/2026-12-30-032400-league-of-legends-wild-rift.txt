@@ -1,0 +1,34 @@
+---
+date: 2026-12-30 03:24:00 +0100
+log: league-of-legends-wild-rift
+chapter: 23
+matches:
+  - result: win
+    champion: Yuumi
+    kda: [2, 2, 21]
+    mode: Ranked
+    duration: "17:34"
+    gold: 11992
+    score: 588
+  - result: win
+    champion: Lulu
+    kda: [0, 2, 16]
+    mode: Ranked
+    duration: "15:26"
+    gold: 9524
+    score: 313
+  - result: win
+    champion: Yuumi
+    kda: [0, 1, 35]
+    mode: Ranked
+    duration: "18:03"
+    gold: 11865
+    score: 615
+  - result: loss
+    champion: Yuumi
+    kda: [0, 4, 19]
+    mode: Ranked
+    duration: "18:05"
+    gold: 9747
+    score: 390
+---
