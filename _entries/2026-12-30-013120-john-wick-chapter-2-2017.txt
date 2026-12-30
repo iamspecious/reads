@@ -1,0 +1,9 @@
+---
+date: 2026-12-30 01:31:20 +0100
+log: john-wick-chapter-2-2017
+chapter: "Rewatch"
+source_url: https://letterboxd.com/filmsbyspec/film/john-wick-chapter-2/1/
+letterboxd_id: letterboxd-watch-1665317693
+watched: 2026-12-29
+rating: 3.5
+---

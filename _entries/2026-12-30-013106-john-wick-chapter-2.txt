@@ -1,0 +1,10 @@
+---
+date: 2026-12-30 01:31:06 +0100
+log: john-wick-chapter-2
+chapter:
+source_url: https://letterboxd.com/filmsbyspec/film/john-wick-chapter-2/
+letterboxd_id: letterboxd-review-1665317200
+watched: 2026-12-29
+rating: 3.5
+---
+This was a super interesting film for me. Because there’s no doubt that it’s beautifully shot. but it’s weirdly the audio editing, or at least however they have put it together for Amazon prime, that really botches the experience. The audio for me was so disjointed, it was very clear that the scenes were worked on individually from an audio perspective, and then stitched together without somebody ever really going through the entire thing. Making it feel like a bunch of set pieces rather than one cohesive story. I found it funny and entertaining. This pieces were good, if not a little repetitive. Some of the sequences did borderline on bits with the way that they repeated themselves. But this was a good turn your brain off for two hours, kind of deal.
