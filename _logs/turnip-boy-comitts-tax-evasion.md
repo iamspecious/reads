@@ -1,5 +1,5 @@
 ---
-title: "Turnip Boy Comitts Tax Evasion"
+title: "Turnip Boy Commits Tax Evasion"
 year: 2021
 type: game
 status: finished

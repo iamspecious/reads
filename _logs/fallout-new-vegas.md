@@ -1,5 +1,5 @@
 ---
-title: "Fallout : New Vegas"
+title: "Fallout: New Vegas"
 year: 2010
 type: game
 status: finished
