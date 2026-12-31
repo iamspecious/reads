@@ -1,0 +1,11 @@
+---
+date: 2026-12-31 02:48:22 +0100
+log: spyxfamily-season-2
+chapter: "S2 Ep 33"
+source_url: https://bsky.app/profile/animebyspec.bsky.social/post/3n5wkw2kh3s2v
+videos:
+  - src: "/assets/images/entries/3n5wkw2kh3s2v-1.mp4"
+    alt: "Keanu Reeves Smiling and Waving"
+    gif: true
+---
+S2 Ep33 Just some great action sequences. I wanna see a death battle of Yor vs John Wick

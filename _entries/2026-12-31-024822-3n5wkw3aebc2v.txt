@@ -1,0 +1,11 @@
+---
+date: 2026-12-31 02:48:22 +0100
+log: spyxfamily-season-2
+chapter: "S2 Ep 34"
+source_url: https://bsky.app/profile/animebyspec.bsky.social/post/3n5wkw3aebc2v
+videos:
+  - src: "/assets/images/entries/3n5wkw3aebc2v-1.mp4"
+    alt: "Hollis Robinson: \"He's a Good Man\""
+    gif: true
+---
+S2 Ep34 Loid carrying everyone back.

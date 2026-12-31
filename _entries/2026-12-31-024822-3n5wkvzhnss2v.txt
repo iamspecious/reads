@@ -1,0 +1,11 @@
+---
+date: 2026-12-31 02:48:22 +0100
+log: spyxfamily-season-2
+chapter: "S2 Ep 32"
+source_url: https://bsky.app/profile/animebyspec.bsky.social/post/3n5wkvzhnss2v
+videos:
+  - src: "/assets/images/entries/3n5wkvzhnss2v-1.mp4"
+    alt: "Spectacular Flying Trapeze Power Duo"
+    gif: true
+---
+S2 Ep32 Anya coming in with her best act of trying to convince everyone this is circ de solege
