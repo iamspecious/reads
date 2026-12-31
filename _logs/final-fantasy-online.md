@@ -29,7 +29,7 @@ character:
         - {name: "Dark Knight", level: 30}
     - group: Healers
       rows:
-        - {name: "White Mage", level: 66}
+        - {name: "White Mage", level: 67}
         - {name: "Astrologian", level: 30}
     - group: DPS
       rows:
