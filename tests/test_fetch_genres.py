@@ -31,6 +31,10 @@ class PlainNameTests(unittest.TestCase):
         self.assertEqual(fg.plain_genres(["massively multiplayer online role-playing game"]), ["MMORPG"])
         self.assertEqual(fg.plain_genres(["multiplayer online battle arena"]), ["MOBA"])
         self.assertEqual(fg.plain_genres(["action role-playing game"]), ["RPG", "Action"])
+        # Animal Crossing: New Horizons' only genre on Wikidata.
+        self.assertEqual(fg.plain_genres(["life simulation game"]), ["Simulation"])
+        self.assertEqual(fg.plain_genres(["construction and management simulation"]), ["Simulation"])
+        self.assertEqual(fg.plain_genres(["Computer simulation"], count_hits=True), [])  # a book subject, not a genre
 
     def test_book_subjects(self):
         # Real Open Library subjects for The Martian: shelved under "Science

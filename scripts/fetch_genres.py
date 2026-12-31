@@ -81,6 +81,11 @@ GENRE_WORDS = [
     ("RPG", ["role-playing", "role playing"]),
     ("Visual novel", ["visual novel"]),
     ("Puzzle", ["puzzle"]),
+    # Games only: "simulation game" and not plain "simulation", because Open
+    # Library has book subjects like "Computer simulation" that aren't a genre.
+    # Tripped me up: Animal Crossing: New Horizons got no genres, because its
+    # only Wikidata genre, "life simulation game", matched nothing here.
+    ("Simulation", ["simulation game", "simulation video game", "management simulation"]),
     ("Action", ["action", "action-adventure"]),
     ("Adventure", ["adventure", "action-adventure"]),
     ("Dystopian", ["dystopia", "dystopian", "dystopias", "post-apocalyptic"]),
