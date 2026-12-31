@@ -44,7 +44,7 @@ character:
     - group: Gatherers
       rows:
         - {name: "Miner", level: 7}
-        - {name: "Botanist", level: 20}
+        - {name: "Botanist", level: 26}
         - {name: "Fisher", level: 8}
   levels:
     - level: 13
@@ -805,4 +805,48 @@ character:
         - {slot: "Bracelets", name: "Bogatyr's Armillae of Healing", item_level: 100, defense: 1, magic_defense: 1, bonuses: "Vitality +16, Mind +18, Critical Hit +19, Direct Hit Rate +4, Piety +13"}
         - {slot: "Ring", name: "Woad Skydruid's Ring", item_level: 130, defense: 1, magic_defense: 1, bonuses: "Vitality +25, Mind +26, Determination +17, Spell Speed +24"}
         - {slot: "Ring", name: "Augmented Ironworks Ring of Healing", item_level: 130, defense: 1, magic_defense: 1, bonuses: "Vitality +25, Mind +26, Determination +17, Direct Hit Rate +5, Piety +24"}
+    - level: 26
+      class: "Botanist"
+      date: 2026-12-31
+      picture: /assets/images/characters/final-fantasy-online-botanist-26.jpg
+      hp: 389
+      gp: 401
+      stats:
+        - group: "Attributes"
+          rows:
+            - {name: "Strength", value: 73}
+            - {name: "Dexterity", value: 85}
+            - {name: "Vitality", value: 73}
+            - {name: "Intelligence", value: 86}
+            - {name: "Mind", value: 79}
+        - group: "Offensive"
+          rows:
+            - {name: "Critical Hit", value: 150}
+            - {name: "Determination", value: 83}
+            - {name: "Direct Hit Rate", value: 151}
+        - group: "Defensive"
+          rows:
+            - {name: "Defense", value: 45}
+            - {name: "Magic Defense", value: 85}
+        - group: "Physical"
+          rows:
+            - {name: "Attack Power", value: 73}
+            - {name: "Skill Speed", value: 150}
+        - group: "Gathering"
+          rows:
+            - {name: "Gathering", value: 83}
+            - {name: "Perception", value: 105}
+      gear:
+        - {slot: "Weapon", name: "Initiate's Hatchet", item_level: 19, bonuses: "Gathering +46, Perception +26"}
+        - {slot: "Head", name: "Cotton Coif of Gathering", item_level: 19, defense: 10, magic_defense: 21, bonuses: "Perception +26"}
+        - {slot: "Body", name: "Hempen Dalmatica of Gathering", item_level: 1, defense: 7, magic_defense: 14, bonuses: "Gathering +13"}
+        - {slot: "Hands", name: "Miqo'te Gloves", item_level: 5, defense: 8, magic_defense: 14}
+        - {slot: "Legs", name: "Miqo'te Loincloth", item_level: 5, defense: 11, magic_defense: 20}
+        - {slot: "Feet", name: "Hard Leather Shoes", item_level: 11, defense: 8, magic_defense: 15, bonuses: "Perception +11"}
+        - {slot: "Off-hand", name: "Recruit's Scythe", item_level: 16, bonuses: "Gathering +24, Perception +42, GP +1"}
+        - {slot: "Earrings", name: "Copper Ear Cuffs", item_level: 11, defense: 0, magic_defense: 0, bonuses: "Strength +1, Dexterity +1, Vitality +1"}
+        - {slot: "Necklace", name: "Bone Necklace", item_level: 8, defense: 0, magic_defense: 0, bonuses: "Intelligence +1, Mind +1"}
+        - {slot: "Bracelets", name: "Copper Wristlets", item_level: 8, defense: 0, magic_defense: 0, bonuses: "Intelligence +1, Mind +1"}
+        - {slot: "Ring", name: "Aetherial Coral Ring", item_level: 19, defense: 1, magic_defense: 1, bonuses: "Vitality +2, Intelligence +2, Mind +2, Determination +2, Spell Speed +1, Direct Hit Rate +1"}
+        - {slot: "Ring", name: "Copper Ring", item_level: 9, defense: 0, magic_defense: 0, bonuses: "Strength +1, Dexterity +1"}
 ---
