@@ -1,0 +1,33 @@
+---
+date: 2026-12-31 02:05:00 +0100
+log: league-of-legends-wild-rift
+chapter: 23
+matches:
+  - result: win
+    champion: Nami
+    kda: [0, 2, 13]
+    mode: Ranked
+    gold: 11614
+    score: 257
+  - result: win
+    champion: Lulu
+    kda: [0, 2, 21]
+    mode: Ranked
+    duration: "19:28"
+    gold: 12165
+    score: 363
+  - result: win
+    champion: Yuumi
+    kda: [2, 3, 15]
+    mode: Ranked
+    duration: "15:47"
+    gold: 8948
+    score: 492
+  - result: loss
+    champion: Yuumi
+    kda: [0, 3, 11]
+    mode: Ranked
+    duration: "18:26"
+    gold: 9950
+    score: 299
+---
