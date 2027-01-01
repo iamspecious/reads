@@ -34,7 +34,7 @@ character:
     - group: DPS
       rows:
         - {name: "Samurai", level: 50}
-        - {name: "Black Mage", level: 61}
+        - {name: "Black Mage", level: 62}
         - {name: "Arcanist", level: 26}
         - {name: "Red Mage", level: 50}
         - {name: "Blue Mage", level: 12}
@@ -44,7 +44,7 @@ character:
     - group: Gatherers
       rows:
         - {name: "Miner", level: 7}
-        - {name: "Botanist", level: 52}
+        - {name: "Botanist", level: 64}
         - {name: "Fisher", level: 8}
   levels:
     - level: 13
@@ -893,4 +893,52 @@ character:
         - {slot: "Bracelets", name: "Copper Wristlets", item_level: 8, defense: 0, magic_defense: 0, bonuses: "Intelligence +1, Mind +1"}
         - {slot: "Ring", name: "Aetherial Coral Ring", item_level: 19, defense: 1, magic_defense: 1, bonuses: "Vitality +2, Intelligence +2, Mind +2, Determination +2, Spell Speed +1, Direct Hit Rate +1"}
         - {slot: "Ring", name: "Copper Ring", item_level: 9, defense: 0, magic_defense: 0, bonuses: "Strength +1, Dexterity +1"}
+    - level: 67
+      class: "White Mage"
+      date: 2027-01-01
+      picture: /assets/images/characters/final-fantasy-online-white-mage-67.jpg
+      hp: 7366
+      mp: 10000
+      stats:
+        - group: "Attributes"
+          rows:
+            - {name: "Strength", value: 146}
+            - {name: "Dexterity", value: 283}
+            - {name: "Vitality", value: 680}
+            - {name: "Intelligence", value: 282}
+            - {name: "Mind", value: 769}
+        - group: "Offensive"
+          rows:
+            - {name: "Critical Hit", value: 557}
+            - {name: "Determination", value: 479}
+            - {name: "Direct Hit Rate", value: 379}
+        - group: "Defensive"
+          rows:
+            - {name: "Defense", value: 563}
+            - {name: "Magic Defense", value: 983}
+        - group: "Physical"
+          rows:
+            - {name: "Attack Power", value: 146}
+            - {name: "Skill Speed", value: 361}
+        - group: "Mental"
+          rows:
+            - {name: "Attack Magic Potency", value: 769}
+            - {name: "Healing Magic Potency", value: 769}
+            - {name: "Spell Speed", value: 464}
+        - group: "Role"
+          rows:
+            - {name: "Tenacity", value: 361}
+            - {name: "Piety", value: 562}
+      gear:
+        - {slot: "Weapon", name: "Martial Crook", item_level: 120, bonuses: "Vitality +45, Mind +48, Critical Hit +47, Determination +33"}
+        - {slot: "Head", name: "Orison Hood", item_level: 210, defense: 98, magic_defense: 172, bonuses: "Vitality +42, Mind +48, Spell Speed +36, Piety +51"}
+        - {slot: "Body", name: "Orison Robe", item_level: 210, defense: 132, magic_defense: 231, bonuses: "Vitality +68, Mind +76, Critical Hit +81, Piety +57"}
+        - {slot: "Hands", name: "Orison Fingerless Gloves", item_level: 210, defense: 98, magic_defense: 172, bonuses: "Vitality +42, Mind +48, Determination +36, Piety +51"}
+        - {slot: "Legs", name: "Orison Skirt", item_level: 210, defense: 132, magic_defense: 231, bonuses: "Vitality +68, Mind +76, Determination +57, Piety +81"}
+        - {slot: "Feet", name: "Orison Thighboots", item_level: 210, defense: 98, magic_defense: 172, bonuses: "Vitality +42, Mind +48, Critical Hit +36, Determination +51"}
+        - {slot: "Earrings", name: "Augmented Ironworks Earrings of Healing", item_level: 130, defense: 1, magic_defense: 1, bonuses: "Vitality +25, Mind +26, Spell Speed +24, Direct Hit Rate +5, Piety +17"}
+        - {slot: "Necklace", name: "Bogatyr's Necklace of Healing", item_level: 100, defense: 1, magic_defense: 1, bonuses: "Vitality +16, Mind +18, Critical Hit +13, Spell Speed +19, Direct Hit Rate +4"}
+        - {slot: "Bracelets", name: "Bogatyr's Armillae of Healing", item_level: 100, defense: 1, magic_defense: 1, bonuses: "Vitality +16, Mind +18, Critical Hit +19, Direct Hit Rate +4, Piety +13"}
+        - {slot: "Ring", name: "Woad Skydruid's Ring", item_level: 130, defense: 1, magic_defense: 1, bonuses: "Vitality +25, Mind +26, Determination +17, Spell Speed +24"}
+        - {slot: "Ring", name: "Augmented Ironworks Ring of Healing", item_level: 130, defense: 1, magic_defense: 1, bonuses: "Vitality +25, Mind +26, Determination +17, Direct Hit Rate +5, Piety +24"}
 ---
