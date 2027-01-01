@@ -44,7 +44,7 @@ character:
     - group: Gatherers
       rows:
         - {name: "Miner", level: 7}
-        - {name: "Botanist", level: 26}
+        - {name: "Botanist", level: 52}
         - {name: "Fisher", level: 8}
   levels:
     - level: 13
@@ -844,6 +844,50 @@ character:
         - {slot: "Legs", name: "Miqo'te Loincloth", item_level: 5, defense: 11, magic_defense: 20}
         - {slot: "Feet", name: "Hard Leather Shoes", item_level: 11, defense: 8, magic_defense: 15, bonuses: "Perception +11"}
         - {slot: "Off-hand", name: "Recruit's Scythe", item_level: 16, bonuses: "Gathering +24, Perception +42, GP +1"}
+        - {slot: "Earrings", name: "Copper Ear Cuffs", item_level: 11, defense: 0, magic_defense: 0, bonuses: "Strength +1, Dexterity +1, Vitality +1"}
+        - {slot: "Necklace", name: "Bone Necklace", item_level: 8, defense: 0, magic_defense: 0, bonuses: "Intelligence +1, Mind +1"}
+        - {slot: "Bracelets", name: "Copper Wristlets", item_level: 8, defense: 0, magic_defense: 0, bonuses: "Intelligence +1, Mind +1"}
+        - {slot: "Ring", name: "Aetherial Coral Ring", item_level: 19, defense: 1, magic_defense: 1, bonuses: "Vitality +2, Intelligence +2, Mind +2, Determination +2, Spell Speed +1, Direct Hit Rate +1"}
+        - {slot: "Ring", name: "Copper Ring", item_level: 9, defense: 0, magic_defense: 0, bonuses: "Strength +1, Dexterity +1"}
+    - level: 52
+      class: "Botanist"
+      date: 2027-01-01
+      picture: /assets/images/characters/final-fantasy-online-botanist-52.jpg
+      hp: 1190
+      gp: 406
+      stats:
+        - group: "Attributes"
+          rows:
+            - {name: "Strength", value: 185}
+            - {name: "Dexterity", value: 209}
+            - {name: "Vitality", value: 185}
+            - {name: "Intelligence", value: 210}
+            - {name: "Mind", value: 191}
+        - group: "Offensive"
+          rows:
+            - {name: "Critical Hit", value: 344}
+            - {name: "Determination", value: 207}
+            - {name: "Direct Hit Rate", value: 345}
+        - group: "Defensive"
+          rows:
+            - {name: "Defense", value: 155}
+            - {name: "Magic Defense", value: 306}
+        - group: "Physical"
+          rows:
+            - {name: "Attack Power", value: 185}
+            - {name: "Skill Speed", value: 344}
+        - group: "Gathering"
+          rows:
+            - {name: "Gathering", value: 296}
+            - {name: "Perception", value: 286}
+      gear:
+        - {slot: "Weapon", name: "Forager's Hatchet", item_level: 70, bonuses: "Gathering +143, Perception +82"}
+        - {slot: "Head", name: "Forager's Hat", item_level: 70, defense: 42, magic_defense: 84, bonuses: "Gathering +4, Perception +82, GP +3"}
+        - {slot: "Body", name: "Woolen Doublet", item_level: 46, defense: 38, magic_defense: 75, bonuses: "Gathering +47, Perception +23"}
+        - {slot: "Hands", name: "Fingerless Peisteskin Gloves of Gathering", item_level: 40, defense: 23, magic_defense: 45, bonuses: "Gathering +32"}
+        - {slot: "Legs", name: "Botanist's Slops", item_level: 55, defense: 43, magic_defense: 86, bonuses: "Gathering +28, Perception +14"}
+        - {slot: "Feet", name: "Hard Leather Shoes", item_level: 11, defense: 8, magic_defense: 15, bonuses: "Perception +11"}
+        - {slot: "Off-hand", name: "Apprentice's Scythe", item_level: 40, bonuses: "Gathering +42, Perception +74, GP +3"}
         - {slot: "Earrings", name: "Copper Ear Cuffs", item_level: 11, defense: 0, magic_defense: 0, bonuses: "Strength +1, Dexterity +1, Vitality +1"}
         - {slot: "Necklace", name: "Bone Necklace", item_level: 8, defense: 0, magic_defense: 0, bonuses: "Intelligence +1, Mind +1"}
         - {slot: "Bracelets", name: "Copper Wristlets", item_level: 8, defense: 0, magic_defense: 0, bonuses: "Intelligence +1, Mind +1"}
