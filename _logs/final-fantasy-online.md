@@ -29,7 +29,7 @@ character:
         - {name: "Dark Knight", level: 30}
     - group: Healers
       rows:
-        - {name: "White Mage", level: 67}
+        - {name: "White Mage", level: 68}
         - {name: "Astrologian", level: 30}
     - group: DPS
       rows:
@@ -939,6 +939,54 @@ character:
         - {slot: "Earrings", name: "Augmented Ironworks Earrings of Healing", item_level: 130, defense: 1, magic_defense: 1, bonuses: "Vitality +25, Mind +26, Spell Speed +24, Direct Hit Rate +5, Piety +17"}
         - {slot: "Necklace", name: "Bogatyr's Necklace of Healing", item_level: 100, defense: 1, magic_defense: 1, bonuses: "Vitality +16, Mind +18, Critical Hit +13, Spell Speed +19, Direct Hit Rate +4"}
         - {slot: "Bracelets", name: "Bogatyr's Armillae of Healing", item_level: 100, defense: 1, magic_defense: 1, bonuses: "Vitality +16, Mind +18, Critical Hit +19, Direct Hit Rate +4, Piety +13"}
+        - {slot: "Ring", name: "Woad Skydruid's Ring", item_level: 130, defense: 1, magic_defense: 1, bonuses: "Vitality +25, Mind +26, Determination +17, Spell Speed +24"}
+        - {slot: "Ring", name: "Augmented Ironworks Ring of Healing", item_level: 130, defense: 1, magic_defense: 1, bonuses: "Vitality +25, Mind +26, Determination +17, Direct Hit Rate +5, Piety +24"}
+    - level: 68
+      class: "White Mage"
+      date: 2027-01-02
+      picture: /assets/images/characters/final-fantasy-online-white-mage-68.jpg
+      hp: 7649
+      mp: 10000
+      stats:
+        - group: "Attributes"
+          rows:
+            - {name: "Strength", value: 150}
+            - {name: "Dexterity", value: 291}
+            - {name: "Vitality", value: 704}
+            - {name: "Intelligence", value: 290}
+            - {name: "Mind", value: 795}
+        - group: "Offensive"
+          rows:
+            - {name: "Critical Hit", value: 510}
+            - {name: "Determination", value: 480}
+            - {name: "Direct Hit Rate", value: 371}
+        - group: "Defensive"
+          rows:
+            - {name: "Defense", value: 563}
+            - {name: "Magic Defense", value: 983}
+        - group: "Physical"
+          rows:
+            - {name: "Attack Power", value: 150}
+            - {name: "Skill Speed", value: 362}
+        - group: "Mental"
+          rows:
+            - {name: "Attack Magic Potency", value: 795}
+            - {name: "Healing Magic Potency", value: 795}
+            - {name: "Spell Speed", value: 513}
+        - group: "Role"
+          rows:
+            - {name: "Tenacity", value: 362}
+            - {name: "Piety", value: 604}
+      gear:
+        - {slot: "Weapon", name: "Dark Chestnut Rod", item_level: 133, bonuses: "Vitality +52, Mind +55, Spell Speed +52, Piety +36"}
+        - {slot: "Head", name: "Orison Hood", item_level: 210, defense: 98, magic_defense: 172, bonuses: "Vitality +42, Mind +48, Spell Speed +36, Piety +51"}
+        - {slot: "Body", name: "Orison Robe", item_level: 210, defense: 132, magic_defense: 231, bonuses: "Vitality +68, Mind +76, Critical Hit +81, Piety +57"}
+        - {slot: "Hands", name: "Orison Fingerless Gloves", item_level: 210, defense: 98, magic_defense: 172, bonuses: "Vitality +42, Mind +48, Determination +36, Piety +51"}
+        - {slot: "Legs", name: "Orison Skirt", item_level: 210, defense: 132, magic_defense: 231, bonuses: "Vitality +68, Mind +76, Determination +57, Piety +81"}
+        - {slot: "Feet", name: "Orison Thighboots", item_level: 210, defense: 98, magic_defense: 172, bonuses: "Vitality +42, Mind +48, Critical Hit +36, Determination +51"}
+        - {slot: "Earrings", name: "Opal Earrings of Healing", item_level: 139, defense: 1, magic_defense: 1, bonuses: "Vitality +25, Mind +27, Spell Speed +20, Piety +28"}
+        - {slot: "Necklace", name: "Bogatyr's Necklace of Healing", item_level: 100, defense: 1, magic_defense: 1, bonuses: "Vitality +16, Mind +18, Critical Hit +13, Spell Speed +19, Direct Hit Rate +4"}
+        - {slot: "Bracelets", name: "Orthodox Bracelet of Healing", item_level: 136, defense: 1, magic_defense: 1, bonuses: "Vitality +25, Mind +27, Critical Hit +18, Determination +26"}
         - {slot: "Ring", name: "Woad Skydruid's Ring", item_level: 130, defense: 1, magic_defense: 1, bonuses: "Vitality +25, Mind +26, Determination +17, Spell Speed +24"}
         - {slot: "Ring", name: "Augmented Ironworks Ring of Healing", item_level: 130, defense: 1, magic_defense: 1, bonuses: "Vitality +25, Mind +26, Determination +17, Direct Hit Rate +5, Piety +24"}
 ---
